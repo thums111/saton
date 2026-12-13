@@ -59,6 +59,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}
 .tabs button{border:0;border-radius:0;background:none;border-bottom:3px solid transparent;font-family:var(--f-disp);font-size:1.05rem;font-weight:600;padding:8px 12px;white-space:nowrap}
 .tabs button.act{border-bottom-color:var(--accent);color:var(--accent)}
+.modebar{margin:8px 0 4px}.modebar button{font-family:var(--f-disp);font-weight:600;padding:6px 18px}
 .body{padding:12px;display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1 1 auto;min-height:0}
 
 h2{font-family:var(--f-disp);font-weight:600;font-size:1.25rem;margin:0}
@@ -133,6 +134,7 @@ details summary{cursor:pointer;list-style-position:outside}
     <div class="status" id="legend"></div>
   </section>
   <section class="panel">
+    <div class="seg modebar" role="group" aria-label="Režim"><button data-mode="demo">Ukázka</button><button data-mode="train">Trénink</button></div>
     <div class="tabs" role="tablist">
       <button data-tab="main">Kámen</button><button data-tab="set">Nastavení</button>
     </div>
@@ -243,7 +245,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='3.5';
+const VERSION='3.6';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -252,10 +254,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const LS='saton.v3';
 const DEFAULTS={S:{ball:2.0,cut1:0.10,D:1.80,tp:41.8,tc:33.7,tab:45},tol:{D:0.015,h:0.02,tab:3,fac:0.004},
-  unit:'mm',polish:{...DEF_POLTXT},labels:{},mode:'demo',mag:5,step:0.005,part:'P',sort:'saton8',sizeIx:12,stats:{pieces:0,found:0,total:0,falses:0}};
+  unit:'mm',polish:{...DEF_POLTXT},labels:{},mode:'demo',mag:5,step:0.005,part:'P',sort:'saton8',sizeIx:12,trOpt:{n:2,T:true,D:true,pol:true},stats:{pieces:0,found:0,total:0,falses:0}};
 let G=JSON.parse(JSON.stringify(DEFAULTS));
-try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x)G={...G,...x,S:{...G.S,...x.S},tol:{...G.tol,...x.tol},polish:{...G.polish,...x.polish}}}catch(_){}
-G.mode='demo';
+try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x)G={...G,...x,S:{...G.S,...x.S},tol:{...G.tol,...x.tol},polish:{...G.polish,...x.polish},trOpt:{...G.trOpt,...x.trOpt}}}catch(_){}
+if(!['demo','train'].includes(G.mode))G.mode='demo';
 function save(){try{localStorage.setItem(LS,JSON.stringify({...G,demo:undefined}))}catch(_){}}
 const blank=()=>({e:{},sideP:0,sideK:0,pol:{}});
 let demo=G.demo||blank();
@@ -503,6 +505,7 @@ function trnTab(){const o=G.trOpt;
   if(!tr.no)return `<div class="lead">Dostaneš vybroušený kámen s vadami. Prohlížej ho jako pod mikroskopem (točit, přiblížit, vady ×5). Vyber fazetu a proveď korekci: přibrousit, brousit méně, přeleštit. Kámen se hned změní. Pokračuj, dokud není hotový.</div>`+setup;
   const r=remaining(),f=ui.sel,st=G.step;
   let h=`<div class="row" style="justify-content:space-between"><h2>Kámen č. ${tr.no}</h2><span class="muted">korekcí: ${tr.moves}</span></div>`;
+  if(G.stats.pieces)h+=`<div class="hint"><b>Statistika:</b> hotových kamenů ${G.stats.pieces} · korekcí celkem ${G.stats.found} · průměr ${(G.stats.found/G.stats.pieces).toFixed(1)} na kámen <button id="statReset" style="float:right;padding:1px 8px">Vynulovat</button></div>`;
   h+=tr.done?`<div class="hint ok-b"><b>Kámen je hotový.</b> Všechny fazety, tabulka, průměr i leštění sedí. Korekcí: ${tr.moves}.</div>`
     :`<div class="hint">Na kameni zbývá: <b>${r.n}</b> ${r.n===1?'vadná fazeta':r.n>=2&&r.n<=4?'vadné fazety':'vadných fazet'}${r.rows.length?` · mimo toleranci: ${r.rows.join(', ')}`:''}</div>`;
   h+=`<div class="row"><span>Krok korekce</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(v=>`<button data-step="${v}" class="${Math.abs(st-v)<1e-9?'on':''}">${fmt(v*1000,(v*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div>`;
@@ -551,6 +554,7 @@ function bind(){const $=s=>body.querySelector(s),$$=s=>body.querySelectorAll(s),
   $('#tCol')&&($('#tCol').onclick=()=>{ui.showCol=!ui.showCol;render()});
   $('#tReset')&&($('#tReset').onclick=()=>{const o=JSON.parse(JSON.stringify(tr.orig));tr.no--;startTrain(o,tr.truth);render()});
   $('#tEval')&&($('#tEval').onclick=()=>{evaluate();setSpin(false);render()});
+  $('#statReset')&&($('#statReset').onclick=()=>{G.stats={pieces:0,found:0,total:0,falses:0};save();render()});
   const reb=()=>{save();rebuild();render()};
   $$('[data-len]').forEach(i=>i.onchange=()=>{const [o,k]=i.dataset.len.split('|'),v=fromIn(i.value);if(v===null||v<=0)return;(o==='S'?G.S:G.tol)[k]=v;reb()});
   $$('[data-num]').forEach(i=>i.onchange=()=>{const [o,k]=i.dataset.num.split('|'),v=parseFloat(String(i.value).replace(',','.'));if(!(v>0))return;(o==='S'?G.S:G.tol)[k]=v;reb()});
