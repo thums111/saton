@@ -243,7 +243,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='3.3';
+const VERSION='3.4';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -375,7 +375,8 @@ function drawKoty(){const bok=Math.abs(ui.pitch)<42,top=Math.abs(ui.pitch)>66;co
       dimV(xR+24,t,g,'H2 '+Ln(M.ztop-M.gz),xR);dimV(xR+24,g,b,'H3 '+Ln(M.gz-M.ztip),xR);dimV(xL-30,t,b,'H '+Ln(M.ztop-M.ztip),xL)}
   } else if(top&&part()!=='P'){
     const cx=W/2;dimH(cx-M.dMinC*k/2,cx+M.dMinC*k/2,yB+22,'D '+Ln(M.dMinC),yB);
-    dimH(cx-M.dMax*k/2,cx+M.dMax*k/2,yB+42,'D1 '+Ln(M.dMax),yB)}
+    dimH(cx-M.dMax*k/2,cx+M.dMax*k/2,yB+42,'D1 '+Ln(M.dMax),yB);
+    dimH(cx-M.d4*k/2,cx+M.d4*k/2,yT-22,'D4 '+Ln(M.d4),yT)}
 }
 let raf=null;function spinLoop(){if(!ui.spin){raf=null;return}ui.yaw+=0.5;draw();raf=requestAnimationFrame(spinLoop)}
 function setSpin(v){ui.spin=v;document.getElementById('tSpin').classList.toggle('on',v);if(v&&!raf&&!matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(spinLoop)}
