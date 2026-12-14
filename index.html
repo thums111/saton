@@ -100,7 +100,9 @@ input.lbl{width:3em;color:var(--accent);font-weight:600}
 .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px;opacity:.75}
 .sw.hatch{background:repeating-linear-gradient(45deg,var(--muted) 0 2px,transparent 2px 4px)}
 #legend{font-family:var(--f-body)}
-.drow2{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:3px 0}
+.drow2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0}
+.drow2>span:first-child{flex:1 1 100%;font-weight:700}
+.z0{color:var(--muted)}.drow2 .z0{min-width:34px;padding:3px 10px;margin-left:auto}.marks .z0{flex-basis:100%;color:var(--muted)}
 .hint.ok-b{border-left-color:var(--good)}
 ol.log{font-size:.88rem;max-height:220px;overflow:auto}
 details summary{cursor:pointer;list-style-position:outside}
@@ -246,7 +248,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='4.0';
+const VERSION='4.1';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -496,6 +498,7 @@ function act(kind,id,dir){const p=tr.pc,s=G.step,Ls=v=>v<0.001?fmt(v*1000,(v*100
   if(kind==='fac'){p.e[id]=Math.round(((p.e[id]||0)+(dir<0?-s:s))*1e6)/1e6;t=`${id==='K9'?'Tabulka':'Fazeta '+tag(id)}: ${dir<0?'přibroušeno':'broušeno méně'} o ${Ls(s)}`}
   else if(kind==='side'){p[id]=Math.round((p[id]+(dir<0?-s:s))*1e6)/1e6;t=`${id==='sideP'?'1. strana (úběr)':'2. strana (průměr)'}: ${dir<0?'přibroušeno':'broušeno méně'} o ${Ls(s)}`}
   else if(kind==='pol'){if(p.pol[id]){t=`${tag(id)}: přeleštěno (${POL[p.pol[id]]}) ✓`;delete p.pol[id]}else t=`${tag(id)}: přeleštěno, ale leštění bylo v pořádku`}
+  else if(kind==='zero'){if(id==='sideP'||id==='sideK'){p[id]=0;t=`${id==='sideP'?'1. strana (úběr)':'2. strana (průměr)'}: vynulováno ✓`}else{p.e[id]=0;delete p.pol[id];t=`${id==='K9'?'Tabulka':'Fazeta '+tag(id)}: vynulováno ✓`}}
   tr.moves++;tr.log.unshift(t);recompute();const r=remaining();
   if(!r.n&&!r.rows.length&&!tr.done){tr.done=true;G.stats.pieces++;G.stats.found+=tr.moves;save()}}
 function trnTab(){const o=G.trOpt;
@@ -511,12 +514,12 @@ function trnTab(){const o=G.trOpt;
     :`<div class="hint">Na kameni zbývá: <b>${r.n}</b> ${r.n===1?'vadná fazeta':r.n>=2&&r.n<=4?'vadné fazety':'vadných fazet'}${r.rows.length?` · mimo toleranci: ${r.rows.join(', ')}`:''}</div>`;
   h+=`<div class="row"><span>Krok korekce</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(v=>`<button data-step="${v}" class="${Math.abs(st-v)<1e-9?'on':''}">${fmt(v*1000,(v*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div>`;
   h+=`<div class="box"><h3>Fazeta</h3>${f?`<div><span class="tagf">${tag(f)}</span>${ui.showCol||tr.done?' '+stChip(facStateTr(f)):''}${(ui.showCol||tr.done)&&facStateTr(f)!=='ok'?` <span class="n muted">${effOf(tr.pc,f)>0?'+':''}${L(effOf(tr.pc,f))}</span>`:''}</div>
-    <div class="marks"><button class="big" data-act="fac|${f}|-1">Malá → přibrousit</button><button class="big" data-act="fac|${f}|1">Velká → brousit méně</button><button class="big" data-act="pol|${f}|0">Přeleštit</button></div>`
+    <div class="marks"><button class="big" data-act="fac|${f}|-1">Malá → přibrousit</button><button class="big" data-act="fac|${f}|1">Velká → brousit méně</button><button class="big" data-act="pol|${f}|0">Přeleštit</button><button class="big z0" data-act="zero|${f}|0" title="Vynulovat tuto fazetu">⟲ Vynulovat (0)</button></div>`
     :'<div class="muted">Klepni na fazetu na kameni.</div>'}</div>
   <div class="box"><h3>Celý kámen</h3>
-    ${part()!=='K'?`<div class="drow2"><span>1. strana – úběr<span class="muted"> (výška)</span></span><button data-act="side|sideP|-1">Přibrousit</button><button data-act="side|sideP|1">Brousit méně</button></div>`:''}
-    ${part()!=='P'?`<div class="drow2"><span>2. strana – průměr</span><button data-act="side|sideK|-1">Přibrousit</button><button data-act="side|sideK|1">Brousit méně</button></div>
-    <div class="drow2"><span>Tabulka</span><button data-act="fac|K9|-1">Přibrousit<span class="muted"> (větší)</span></button><button data-act="fac|K9|1">Brousit méně<span class="muted"> (menší)</span></button></div>`:''}
+    ${part()!=='K'?`<div class="drow2"><span>1. strana – úběr<span class="muted"> (výška)</span></span><button data-act="side|sideP|-1">Přibrousit</button><button data-act="side|sideP|1">Brousit méně</button><button class="z0" data-act="zero|sideP|0" title="Vynulovat">0</button></div>`:''}
+    ${part()!=='P'?`<div class="drow2"><span>2. strana – průměr</span><button data-act="side|sideK|-1">Přibrousit</button><button data-act="side|sideK|1">Brousit méně</button><button class="z0" data-act="zero|sideK|0" title="Vynulovat">0</button></div>
+    <div class="drow2"><span>Tabulka</span><button data-act="fac|K9|-1">Přibrousit<span class="muted"> (větší)</span></button><button data-act="fac|K9|1">Brousit méně<span class="muted"> (menší)</span></button><button class="z0" data-act="zero|K9|0" title="Vynulovat">0</button></div>`:''}
     ${measTable(true)}</div>
   <div class="row"><button id="tCol" class="${ui.showCol?'on':''}">${ui.showCol?'Skrýt barvy vad':'Ukázat barvy vad'}</button><button id="tReset">Začít znovu tento kámen</button><button class="pri tNew">Nový kámen</button></div>`;
   if(tr.log.length)h+=`<div class="box"><h3>Provedené korekce</h3><ol class="plain log">${tr.log.slice(0,30).map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
