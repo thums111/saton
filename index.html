@@ -102,6 +102,12 @@ input.lbl{width:3em;color:var(--accent);font-weight:600}
 #legend{font-family:var(--f-body)}
 .drow2{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:3px 0}
 .z0{color:var(--accent)}.drow .z0{min-width:32px;padding:3px 8px;font-size:1rem}
+.selrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.selinfo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.05rem}
+.vpm{display:flex;flex-direction:column;gap:5px}.vpm .pm{min-width:50px;font-size:1.3rem;font-weight:700;padding:5px 0;line-height:1}
+.selrow2{display:flex;gap:8px;align-items:center;margin-top:8px}.selrow2 select{flex:1 1 auto}.selrow2 .z0{font-size:1.1rem;padding:4px 10px}
+details.box>summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.grp>b{display:block;margin:8px 0 4px}
 .hint.ok-b{border-left-color:var(--good)}
 ol.log{font-size:.88rem;max-height:220px;overflow:auto}
 details summary{cursor:pointer;list-style-position:outside}
@@ -247,7 +253,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='4.2';
+const VERSION='4.3';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -443,14 +449,18 @@ const stChip=st=>st==='mala'?'<span class="chip sm">malá</span>':st==='velka'?'
 function devRow(id,label,val,kind){return `<div class="drow${kind==='side'||id==='K9'?' wide':''}${ui.sel===id?' sel':''}" data-row="${id}"><button class="lb" data-pick="${id}">${label}</button>
   <button class="pm" data-dec="${kind}|${id}" aria-label="méně">−</button><input class="num" data-val="${kind}|${id}" value="${toIn(val)}" inputmode="decimal"><button class="pm" data-inc="${kind}|${id}" aria-label="více">+</button>
   ${kind==='fac'?`${stChip(facState(id))}<button class="z0" data-zero="${kind}|${id}" title="Vynulovat toto pole" aria-label="Vynulovat">⟲</button><select data-pol="${id}" aria-label="leštění"><option value="">leštění OK</option>${Object.entries(POL).map(([a,b])=>`<option value="${a}"${pc().pol[id]===a?' selected':''}>${b}</option>`).join('')}</select>`:`<button class="z0" data-zero="${kind}|${id}" title="Vynulovat toto pole" aria-label="Vynulovat">⟲</button>`}</div>`}
-function demoTab(){const p=demo,u=um()?'µm':'mm';
-  return `<div class="lead">Zadej odchylku hloubky (+ málo ubráno = fazeta malá, − moc ubráno = fazeta velká) nebo vadu leštění. Kámen se hned překreslí.</div>
-  ${measTable(true)}
+function polSel(id){return `<select data-pol="${id}" aria-label="leštění"><option value="">leštění OK</option>${Object.entries(POL).map(([a,b])=>`<option value="${a}"${pc().pol[id]===a?' selected':''}>${b}</option>`).join('')}</select>`}
+function demoTab(){const p=demo,u=um()?'µm':'mm';const sf=ui.sel,v=sf?(p.e[sf]||0):0;
+  const sel=sf?`<div class="box selbox2"><div class="selrow"><div class="selinfo"><span class="tagf">${tag(sf)}</span> ${stChip(facState(sf))}${facState(sf)!=='ok'?` <span class="n muted">${v>0?'+':''}${L(v)}</span>`:''}</div><div class="vpm"><button class="pm" data-dadj="${sf}|1" title="málo ubráno = malá">+</button><button class="pm" data-dadj="${sf}|-1" title="moc ubráno = velká">−</button></div></div><div class="selrow2">${polSel(sf)}<button class="z0" data-zero="fac|${sf}" title="Vynulovat tuto fazetu">⟲</button></div></div>`:`<div class="hint">Klepni na fazetu na kameni a uprav ji tlačítky <b>+</b> / <b>−</b> &nbsp;(+ = málo ubráno → malá, − = moc ubráno → velká).</div>`;
+  return `${measTable(true)}
+  ${sel}
   <div class="box"><h3>Celý kámen (${u})</h3>
    ${part()!=='K'?devRow('sideP','1. strana – úběr',p.sideP,'side'):''}
    ${part()!=='P'?devRow('sideK','2. strana – průměr',p.sideK,'side')+devRow('K9','Tabulka',p.e.K9||0,'fac'):''}</div>
-  ${part()!=='K'?`<div class="box"><h3>1. strana – fazety (${u})</h3>${[1,2,3,4,5,6,7,8].map(i=>devRow('P'+i,'1.\u2009'+lbl('P'+i),p.e['P'+i]||0,'fac')).join('')}</div>`:''}
-  ${part()!=='P'?`<div class="box"><h3>2. strana – fazety (${u})</h3>${[1,2,3,4,5,6,7,8].map(i=>devRow('K'+i,'2.\u2009'+lbl('K'+i),p.e['K'+i]||0,'fac')).join('')}</div>`:''}
+  <details class="box"><summary>Ruční zadání všech fazet (${u})</summary>
+  ${part()!=='K'?`<div class="grp"><b>1. strana</b>${[1,2,3,4,5,6,7,8].map(i=>devRow('P'+i,'1.\u2009'+lbl('P'+i),p.e['P'+i]||0,'fac')).join('')}</div>`:''}
+  ${part()!=='P'?`<div class="grp"><b>2. strana</b>${[1,2,3,4,5,6,7,8].map(i=>devRow('K'+i,'2.\u2009'+lbl('K'+i),p.e['K'+i]||0,'fac')).join('')}</div>`:''}
+  </details>
   <div class="row"><button id="dRand">Náhodné vady</button><button id="dZero">Vše vynulovat</button></div>`}
 // ---------- trénink ----------
 function newTrain(){const o={...G.trOpt,P:part()!=='K',K:part()!=='P'},s=G.S.D/1.8/1000,p=blank(),truth=[],used=new Set();
@@ -543,6 +553,7 @@ function bind(){const $=s=>body.querySelector(s),$$=s=>body.querySelectorAll(s),
   $$('[data-dec]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.dec.split('|');set(k,id,Math.round((get(k,id)-stp())*1e6)/1e6)});
   $$('[data-val]').forEach(i=>i.onchange=()=>{const [k,id]=i.dataset.val.split('|');const v=fromIn(i.value);if(v!==null)set(k,id,v)});
   $$('[data-zero]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.zero.split('|');if(k!=='side')delete p.pol[id];set(k,id,0)});
+  $$('[data-dadj]').forEach(b=>b.onclick=()=>{const [id,d]=b.dataset.dadj.split('|');set('fac',id,Math.round((get('fac',id)+(+d<0?-G.step:G.step))*1e6)/1e6)});
   $$('[data-pol]').forEach(s=>s.onchange=()=>{if(s.value)p.pol[s.dataset.pol]=s.value;else delete p.pol[s.dataset.pol];G.demo=demo;save();render()});
   $$('[data-pick]').forEach(b=>b.onclick=()=>{ui.sel=b.dataset.pick.match(/^[PK]/)?b.dataset.pick:null;render()});
   $('#dZero')&&($('#dZero').onclick=()=>{demo=blank();G.demo=demo;save();render()});
