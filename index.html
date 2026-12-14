@@ -62,7 +62,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .tabs button{border:0;border-radius:0;background:none;border-bottom:3px solid transparent;font-family:var(--f-disp);font-size:1.05rem;font-weight:600;padding:8px 12px;white-space:nowrap}
 .tabs button.act{border-bottom-color:var(--accent);color:var(--accent)}
 .modebar{margin:8px 0 4px}.modebar button{font-family:var(--f-disp);font-weight:600;padding:6px 18px}
-.body{padding:12px;display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1 1 auto;min-height:0}
+.body{padding:12px;display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1 1 auto;min-height:0;font-weight:600}
 
 h2{font-family:var(--f-disp);font-weight:600;font-size:1.25rem;margin:0}
 h3{font-family:var(--f-disp);font-weight:600;font-size:.95rem;margin:0;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
@@ -74,7 +74,7 @@ h3{font-family:var(--f-disp);font-weight:600;font-size:.95rem;margin:0;text-tran
 .tbl{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.88rem}
 th{font-family:var(--f-disp);font-weight:600;text-align:left;color:var(--muted);padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:4px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+td{padding:4px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;font-weight:700}
 td.n{font-family:var(--f-mono);white-space:nowrap}
 .chk{display:flex;flex-direction:column;gap:4px}
 .chk label{display:flex;gap:8px;align-items:flex-start;padding:4px 2px}
@@ -107,7 +107,7 @@ details summary{cursor:pointer;list-style-position:outside}
 .bignum{font-family:var(--f-mono);font-size:1.6rem;font-weight:600;color:var(--accent);width:3.2em}
 .selbox{font-size:.82rem;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
 .selbox select{font-family:var(--f-body);font-weight:600;color:var(--ink);min-height:34px}
-.dims{display:flex;flex-wrap:wrap;gap:3px 14px;padding:7px 12px;border-bottom:1px solid var(--line);font-size:.82rem}
+.dims{display:flex;flex-wrap:wrap;gap:3px 14px;padding:7px 12px;border-bottom:1px solid var(--line);font-size:.82rem;font-weight:600}
 .dims:empty{display:none}
 .dims .dr{display:flex;gap:5px;align-items:baseline}
 .dims .dr span{color:var(--muted)} .dims .dr b{font-family:var(--f-mono);color:var(--accent)}
@@ -246,7 +246,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='3.8';
+const VERSION='3.9';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
