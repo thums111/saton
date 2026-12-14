@@ -38,7 +38,7 @@ header .hdr{margin-left:auto}
 .app{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,0.9fr);grid-template-rows:minmax(0,1fr);gap:12px;padding-block:0 12px;height:calc(100dvh - 92px);min-height:420px;overflow:hidden}
 @media (max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto;overflow:visible}}
 .stage{background:var(--paper);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;min-width:0}
-.tools{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-bottom:1px solid var(--line)}
+.tools{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border-bottom:1px solid var(--line)}
 .stage{flex:1 1 auto;min-height:0}
 .canvasWrap{position:relative;flex:1 1 auto;min-height:260px;touch-action:none}
 @media (max-width:860px){.app .canvasWrap{height:58vh;flex:none}.app .stage{flex:none}.app .panel{min-height:auto}.app .body{flex:none;overflow:visible;max-height:none;min-height:0}}
@@ -109,7 +109,8 @@ details summary{cursor:pointer;list-style-position:outside}
 .dims:empty{display:none}
 .dims .dr{display:flex;gap:5px;align-items:baseline}
 .dims .dr span{color:var(--muted)} .dims .dr b{font-family:var(--f-mono);color:var(--accent)}
-.tools button{padding:5px 9px;min-height:30px;font-size:.84rem}
+.tools button{padding:3px 7px;min-height:26px;font-size:.78rem}
+.tools #tSpin,.tools #tDeg,.tools #tNums,.tools [aria-label="Otočit o fazetu"] button{font-size:1rem;min-width:30px;padding:3px 6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -123,12 +124,12 @@ details summary{cursor:pointer;list-style-position:outside}
 <div class="app">
   <section class="stage">
     <div class="tools">
-      <div class="seg" role="group" aria-label="Strana"><button data-part="P">1. strana</button><button data-part="K">2. strana</button><button data-part="all">Celý</button></div>
-      <button id="tSpin">⟳ Točit</button><div class="seg" role="group" aria-label="Otočit o fazetu"><button id="facPrev" title="o fazetu zpět">‹ fazeta</button><button id="facNext" title="o fazetu dál">fazeta ›</button></div><button id="tDeg" class="on">Stupně</button>
+      <div class="seg" role="group" aria-label="Strana"><button data-part="P" title="1. strana">1. str</button><button data-part="K" title="2. strana">2. str</button><button data-part="all" title="Celý kámen">Celý</button></div>
+      <button id="tSpin" title="Točit" aria-label="Točit">⟳</button><div class="seg" role="group" aria-label="Otočit o fazetu"><button id="facPrev" title="o fazetu zpět" aria-label="o fazetu zpět">‹</button><button id="facNext" title="o fazetu dál" aria-label="o fazetu dál">›</button></div><button id="tDeg" class="on" title="Stupně – kroužek úhlů" aria-label="Stupně">°</button>
       <div class="seg" role="group" aria-label="Pohled"><button data-view="free">Šikmo</button><button data-view="top">Shora</button><button data-view="bottom">Zdola</button><button data-view="side">Bok</button></div>
       <div class="seg" role="group" aria-label="Přiblížení"><button id="zOut" aria-label="oddálit">−</button><button id="zLbl" title="zpět na 1×">1,0×</button><button id="zIn" aria-label="přiblížit">+</button></div>
-      <button id="tNums" class="on">Čísla</button>
-      <div class="seg" role="group" aria-label="Zvětšit vady"><button disabled style="opacity:1;cursor:default">Vady</button><button data-mag="1">×1</button><button data-mag="5">×5</button><button data-mag="10">×10</button></div>
+      <button id="tNums" class="on" title="Čísla fazet" aria-label="Čísla fazet">#</button>
+      <div class="seg" role="group" aria-label="Zvětšit vady"><button disabled title="Zvětšení vad" aria-label="Zvětšení vad" style="opacity:1;cursor:default">⌕</button><button data-mag="1">×1</button><button data-mag="5">×5</button><button data-mag="10">×10</button></div>
     </div>
     <div class="canvasWrap"><canvas id="cv" aria-label="Kámen – táhni pro otáčení, klepni na fazetu"></canvas></div>
     <div class="status" id="legend"></div>
@@ -245,7 +246,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='3.6';
+const VERSION='3.7';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
