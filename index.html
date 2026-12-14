@@ -25,10 +25,12 @@ html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
   padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
 *{box-sizing:border-box}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding-block:12px 8px}
-h1{font-family:var(--f-disp);font-weight:700;font-size:1.7rem;margin:0}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding-block:7px 5px}
+header button{min-height:28px;padding:3px 9px;font-size:.82rem}
+h1{font-family:var(--f-disp);font-weight:700;font-size:1.12rem;margin:0}
 .ver{font-family:var(--f-mono);font-size:.8rem;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 5px;vertical-align:middle}
 header .hdr{margin-left:auto}
+@media (max-width:560px){header .hdr{margin-left:0}}
 .steps{display:grid;gap:4px;margin-bottom:10px}
 .step{background:var(--paper);border:1px solid var(--line);border-radius:5px;padding:5px 7px;font-size:.8rem;line-height:1.2;min-width:0;text-align:left;min-height:46px;display:flex;flex-direction:column;gap:2px}
 .step b{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
@@ -109,27 +111,25 @@ details summary{cursor:pointer;list-style-position:outside}
 .dims:empty{display:none}
 .dims .dr{display:flex;gap:5px;align-items:baseline}
 .dims .dr span{color:var(--muted)} .dims .dr b{font-family:var(--f-mono);color:var(--accent)}
-.tools button{padding:3px 7px;min-height:26px;font-size:.78rem}
-.tools #tSpin,.tools #tDeg,.tools #tNums,.tools [aria-label="Otočit o fazetu"] button{font-size:1rem;min-width:30px;padding:3px 6px}
+.tools button{padding:3px 7px;min-height:26px;font-size:.78rem;font-weight:700}
+.tools #tSpin,.tools #tDeg,.tools #tNums,.tools [aria-label="Pohled"] button,.tools [aria-label="Otočit o fazetu"] button{font-size:1.05rem;min-width:30px;padding:3px 6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
 <header>
   <h1>Šaton <span class="ver" id="ver"></span></h1>
-  <label class="selbox">Velikost Ø <input id="selD" class="num" type="number" step="0.01" style="width:5.2em"> mm</label>
+  <label class="selbox" title="Velikost – průměr kamene (mm)">Ø <input id="selD" class="num" type="number" step="0.01" style="width:4.2em"></label>
   <button id="tKoty" class="on">Kóty</button>
-  <div class="row hdr"><div class="seg" role="group" aria-label="Jednotky"><button data-unit="mm">mm</button><button data-unit="um">µm</button></div>
-</div>
+  <div class="seg hdr" role="group" aria-label="Jednotky"><button data-unit="mm">mm</button><button data-unit="um">µm</button></div>
 </header>
 <div class="app">
   <section class="stage">
     <div class="tools">
-      <div class="seg" role="group" aria-label="Strana"><button data-part="P" title="1. strana">1. str</button><button data-part="K" title="2. strana">2. str</button><button data-part="all" title="Celý kámen">Celý</button></div>
+      <div class="seg" role="group" aria-label="Strana"><button data-part="P" title="1. strana">1</button><button data-part="K" title="2. strana">2</button><button data-part="all" title="Celý kámen">1+2</button></div>
       <button id="tSpin" title="Točit" aria-label="Točit">⟳</button><div class="seg" role="group" aria-label="Otočit o fazetu"><button id="facPrev" title="o fazetu zpět" aria-label="o fazetu zpět">‹</button><button id="facNext" title="o fazetu dál" aria-label="o fazetu dál">›</button></div><button id="tDeg" class="on" title="Stupně – kroužek úhlů" aria-label="Stupně">°</button>
-      <div class="seg" role="group" aria-label="Pohled"><button data-view="free">Šikmo</button><button data-view="top">Shora</button><button data-view="bottom">Zdola</button><button data-view="side">Bok</button></div>
+      <div class="seg" role="group" aria-label="Pohled"><button data-view="free" title="Šikmo" aria-label="Šikmo">⬈</button><button data-view="top" title="Shora" aria-label="Shora">↓</button><button data-view="bottom" title="Zdola" aria-label="Zdola">↑</button><button data-view="side" title="Z boku" aria-label="Z boku">→</button></div>
       <div class="seg" role="group" aria-label="Přiblížení"><button id="zOut" aria-label="oddálit">−</button><button id="zLbl" title="zpět na 1×">1,0×</button><button id="zIn" aria-label="přiblížit">+</button></div>
       <button id="tNums" class="on" title="Čísla fazet" aria-label="Čísla fazet">#</button>
-      <div class="seg" role="group" aria-label="Zvětšit vady"><button disabled title="Zvětšení vad" aria-label="Zvětšení vad" style="opacity:1;cursor:default">⌕</button><button data-mag="1">×1</button><button data-mag="5">×5</button><button data-mag="10">×10</button></div>
     </div>
     <div class="canvasWrap"><canvas id="cv" aria-label="Kámen – táhni pro otáčení, klepni na fazetu"></canvas></div>
     <div class="status" id="legend"></div>
@@ -246,7 +246,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='3.7';
+const VERSION='3.8';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
