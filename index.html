@@ -258,7 +258,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='6.2';
+const VERSION='6.3';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -537,6 +537,40 @@ function drawRow(){
   ctx.fillStyle=css('--muted');ctx.font='12px '+css('--f-body');ctx.textAlign='center';
   ctx.fillText('L (vnitřní = 0) → P (vnější) · rovina '+t.rov+' '+(t.runit==='um'?'µm':'mm')+' · malé fazety mizí se svalením',W/2,H-8);
 }
+function methodHTML(){const T=G.tol,uD=Math.round(T.D*1000),uH=Math.round(T.h*1000),uT=fmt(T.tab),tab=fmt(G.S.tab);
+  const F=s=>`<div style="font-family:var(--f-mono);font-weight:700;background:var(--accent-soft);color:var(--ink);padding:5px 10px;border-radius:6px;margin:5px 0;white-space:pre-wrap;line-height:1.5">${s}</div>`;
+  return `<div id="metodOv" style="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:14px;overflow:auto">
+   <div style="background:var(--paper);color:var(--ink);max-width:640px;width:100%;border-radius:12px;padding:16px 18px 24px;box-shadow:0 12px 44px rgba(0,0,0,.35);font-weight:500;line-height:1.55">
+    <div class="row" style="justify-content:space-between;align-items:center;position:sticky;top:-16px;background:var(--paper);padding:6px 0;margin:-6px 0 4px"><h2 style="margin:0;font-family:var(--f-disp);font-size:1.3rem">Metodika výpočtu</h2><button id="metodClose">Zavřít ✕</button></div>
+    <p style="margin:.3rem 0 .8rem">Z <b>měřené nerovnosti (svalení)</b> brusného nástroje se spočítá, jak se mění rozměry výlisků podle jejich <b>polohy na přípravku</b>, kámen se znovu „změří" na 3D modelu výbrusu a porovná s tolerancí. Výstup: které kameny jsou OK / mimo a kolik % z přípravku vyhoví.</p>
+    <p style="margin:.3rem 0"><b>Značení:</b> <i>S</i> = svalení (naměřené na vnější hraně, mm) · <i>N</i> = počet výlisků · <i>D₀, H₀, T₀</i> = jmenovitý průměr / výška / tabulka · <i>tol</i> = tolerance.</p>
+    <h3 style="margin:1rem 0 .2rem">1. Rovina nástroje (vstup)</h3>
+    <p style="margin:.2rem 0">Měří se od vnitřní hrany (= 0) k vnější. Nic se neodhaduje – bere se, co se stejně vždy měří.</p>${F('Z(vnitřní) = 0        Z(vnější) = S')}
+    <h3 style="margin:1rem 0 .2rem">2. Poloha výlisku na přípravku</h3>
+    <p style="margin:.2rem 0">Přípravek leží vodorovně, jeho střed je ve středu nástroje. Pro výlisek <i>i</i> (1…N):</p>${F('x_i = −1 + 2·(i−1)/(N−1)   ∈ ⟨−1 ; 1⟩\nf_i = |x_i|            (0 = střed, 1 = kraj)')}
+    <h3 style="margin:1rem 0 .2rem">3. Úběr materiálu</h3>
+    <p style="margin:.2rem 0">Roste od středu ke krajům podle polohy:</p>${F('u_i = S · f_i          [mm]')}
+    <h3 style="margin:1rem 0 .2rem">4. Promítnutí do výbrusu</h3>
+    <p style="margin:.2rem 0">Úběr se zadá jako posun broušených ploch kamene:</p>${F('strana 1 (výška):   ΔP = − u_i\nstrana 2 (průměr):  ΔK = − k₁ · u_i   (k₁ = kalibrační faktor, nyní 0,6)')}
+    <h3 style="margin:1rem 0 .2rem">5. Přeměření rozměrů</h3>
+    <p style="margin:.2rem 0">Z upraveného 3D modelu se spočítají <b>skutečné rozměry</b> – stejně, jako bys změřil hotový kámen: průměr <i>D</i>, výška <i>H</i>, tabulka <i>T</i>. Procenta se tedy neberou z ničeho – <b>měří se geometrie</b>.</p>
+    <h3 style="margin:1rem 0 .2rem">6. Vyhodnocení tolerance</h3>
+    <p style="margin:.2rem 0">Kámen je OK, když současně platí:</p>${F('|D − D₀| ≤ tol_D   a\n|H − H₀| ≤ tol_H   a\n|T − T₀| ≤ tol_T')}
+    <p style="margin:.2rem 0;color:var(--muted);font-size:.9rem">Teď nastaveno: tol_D = ${uD} µm · tol_H = ${uH} µm · tol_T = ${uT} % · tabulka ${tab} %.</p>
+    <h3 style="margin:1rem 0 .2rem">7. Procento vyhovujících kamenů</h3>
+    <p style="margin:.2rem 0">Odchylka rozměru roste úměrně úběru (odchylka ≈ <i>k</i>·u). Kritický úběr, kde odchylka průměru dosáhne tolerance:</p>${F('u_krit = tol_D / k        (k = sklon odchylky, změřený na modelu)\nf_krit = u_krit / S\npodíl OK = min(1 ; f_krit)      → %\npočet OK = N · min(1 ; f_krit)')}
+    <p style="margin:.2rem 0">(Výlisky jsou rovnoměrně po liště, proto podíl v toleranci = kritická frakce.)</p>
+    <h3 style="margin:1rem 0 .2rem">8. Kalibrace</h3>
+    <p style="margin:.2rem 0">Faktory <i>k₁</i> a sklon <i>k</i> se nastaví z <b>reálně změřených kusů</b> („při svalení X nám vyšlo Y"). Do dodání dat jsou čísla orientační – <b>princip a postup jsou pevné</b>.</p>
+    <h3 style="margin:1rem 0 .2rem">Předpoklady a meze (férově)</h3>
+    <ul style="margin:.2rem 0;padding-left:1.1rem">
+     <li>svalení symetrické od středu ke krajům (přípravek přes střed),</li>
+     <li>výlisky rozmístěné rovnoměrně po liště,</li>
+     <li>hlavní kritérium % = průměr hotového výrobku,</li>
+     <li>model 1. řádu – směrový efekt (protisměr / po směru) a leštění zatím nepočítá.</li></ul>
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button id="metodClose2">Zavřít</button></div>
+   </div></div>`;
+}
 function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
   const mm=toolOuterMm(),fm=(x,d)=>fmt(x,d).replace('.',','),stp=t.runit==='mm'?0.01:1;
   const sMax=t.runit==='mm'?0.2:200,sStep=t.runit==='mm'?0.005:1;
@@ -567,7 +601,9 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
     <div class="row" style="gap:8px;align-items:center;margin-top:7px"><span class="muted" style="font-size:.85rem">Zobrazit kamenů</span>${seg('nShow',[['3','3'],['5','5'],['7','7'],['9','9']],t.nShow)}</div></div>
   <div class="box"><h3>Výlisky na přípravku</h3>
     <div class="row" style="gap:8px;align-items:center"><span class="muted" style="font-size:.85rem">Počet výlisků</span><input class="num" data-tnum="nPieces" value="${t.nPieces}" inputmode="numeric" step="1" style="flex:0 0 5em"></div>
-    <div class="note" style="margin-top:5px;font-size:1rem">V toleranci (dle průměru): <b style="color:${pct>=100?'var(--good)':pct>=50?'var(--ink)':'var(--big)'}">${okCnt} z ${nPc} = ${pct} %</b></div></div>`;
+    <div class="note" style="margin-top:5px;font-size:1rem">V toleranci (dle průměru): <b style="color:${pct>=100?'var(--good)':pct>=50?'var(--ink)':'var(--big)'}">${okCnt} z ${nPc} = ${pct} %</b></div>
+    <div class="row" style="margin-top:8px"><button id="metodBtn" style="font-weight:700">📄 Metodika výpočtu</button></div></div>
+  ${ui.metod?methodHTML():''}`;
 }
 // ---------- trénink ----------
 function newTrain(){const o={...G.trOpt,P:part()!=='K',K:part()!=='P'},s=G.S.D/1.8/1000,p=blank(),truth=[],used=new Set();
@@ -660,6 +696,8 @@ function bind(){const $=s=>body.querySelector(s),$$=s=>body.querySelectorAll(s),
       if(key==='runit'&&v!==G.tool.runit){G.tool.rov=v==='mm'?+((+G.tool.rov)/1000).toFixed(4):Math.round((+G.tool.rov)*1000);}
       G.tool[key]=key==='nShow'?+v:v;if(key==='nShow')G.tool.sel=Math.min(G.tool.sel||0,+v-1);save();render();}));
     $$('[data-sel]').forEach(b=>b.onclick=()=>{G.tool.sel=+b.dataset.sel;save();render();});
+    const mb=$('#metodBtn');if(mb)mb.onclick=()=>{ui.metod=true;render();};
+    ['#metodClose','#metodClose2'].forEach(s=>{const c=$(s);if(c)c.onclick=()=>{ui.metod=false;render();};});
     const sl=$('[data-tslider]');
     if(sl){sl.oninput=()=>{const v=parseFloat(sl.value);G.tool.rov=v;
         const num=$('[data-tnum="rov"]');if(num)num.value=v;
