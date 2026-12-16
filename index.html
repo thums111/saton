@@ -43,7 +43,10 @@ header .hdr{margin-left:auto}
 .tools{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border-bottom:1px solid var(--line)}
 .stage{flex:1 1 auto;min-height:0}
 .canvasWrap{position:relative;flex:1 1 auto;min-height:260px;touch-action:none}
-@media (max-width:860px){.app .canvasWrap{height:58vh;flex:none}.app .stage{flex:none}.app .panel{min-height:auto}.app .body{flex:none;overflow:visible;max-height:none;min-height:0}}
+@media (max-width:860px){.app .canvasWrap{height:58vh;flex:none}.app .stage{flex:none}.app .panel{min-height:auto}.app .body{flex:none;overflow:visible;max-height:none;min-height:0}
+.app.toolm .canvasWrap{height:24vh;min-height:170px}}
+.app.toolm .body{gap:7px}.app.toolm .box{padding:7px 9px}.app.toolm .box h3{margin:.1rem 0 .3rem;font-size:.72rem}
+.app.toolm #legend{display:none}.app.toolm #dims{display:none}
 canvas{display:block;width:100%;height:100%;cursor:grab}
 .status{padding:8px 10px;border-top:1px solid var(--line);font-size:.9rem;display:flex;gap:6px 14px;flex-wrap:wrap}
 .status span{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
@@ -255,7 +258,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='5.4';
+const VERSION='5.8';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -445,6 +448,7 @@ function dimBox(){const db=document.getElementById('dims');if(!db)return;if(!ui.
     :r('D1 roh–roh',L(M.dMax))+r('D hrana–hrana',L(M.dMinC))+r('D4 tabulka',L(M.d4))+r('H',L(M.ztop-M.ztip))+r('H2 koruna',L(M.ztop-M.gz))+r('H3 pavilon',L(M.gz-M.ztip))}
 function render(){if(G.mode==='tool')computeTool();recompute();draw();dimBox();
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===G.mode));
+  document.querySelector('.app').classList.toggle('toolm',G.mode==='tool');
   document.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('on',b.dataset.unit===G.unit));
   document.querySelectorAll('[data-mag]').forEach(b=>b.classList.toggle('on',+b.dataset.mag===G.mag));
   document.querySelectorAll('[data-part]').forEach(b=>b.classList.toggle('on',b.dataset.part===part()));
@@ -536,41 +540,26 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
   const mm=toolOuterMm(),fm=(x,d)=>fmt(x,d).replace('.',','),stp=t.runit==='mm'?0.01:1;
   const sMax=t.runit==='mm'?0.2:200,sStep=t.runit==='mm'?0.005:1;
   const seg=(id,opts,cur)=>`<div class="seg" data-tseg="${id}">${opts.map(o=>`<button data-v="${o[0]}" class="${String(cur)===String(o[0])?'on':''}">${o[1]}</button>`).join('')}</div>`;
-  const pic=`<svg width="120" height="58" viewBox="0 0 120 58" style="flex:0 0 auto">
-    <rect x="8" y="24" width="104" height="2" fill="var(--line)"/>
-    <path d="M10 26 L110 ${low?44:8}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
-    <circle cx="10" cy="26" r="3.5" fill="var(--good)"/>
-    <text x="2" y="20" font-size="9" fill="var(--muted)">vnitřní 0</text>
-    <text x="66" y="${low?56:16}" font-size="9" fill="var(--accent)">vnější ${low?'níž':'výš'}</text></svg>`;
   let chips='';
   for(let i=0;i<n;i++){const removed=toolRemoved(i),bad=toolBadR(removed),on=i===sel,
     cC=bad?'var(--big)':'var(--good)',lab=(i===0||i===n-1)?'kraj ':(toolFrac(i)<0.12?'střed ':'');
-    chips+=`<button data-sel="${i}" style="flex:0 0 auto;padding:6px 9px;border:2px solid ${cC};border-radius:9px;background:${on?cC:'var(--paper)'};color:${on?'#fff':'var(--ink)'};font-weight:700;min-height:auto;line-height:1.35;text-align:center">${lab}#${i+1}<br><span style="font-family:var(--f-mono);font-size:.78rem">${removed>0?'−':removed<0?'+':''}${Math.abs(Math.round(removed*1000))} µm</span><br>${bad?'✗ mimo':'✓ OK'}</button>`;}
+    chips+=`<button data-sel="${i}" style="flex:0 0 auto;padding:4px 7px;border:2px solid ${cC};border-radius:8px;background:${on?cC:'var(--paper)'};color:${on?'#fff':'var(--ink)'};font-weight:700;min-height:auto;line-height:1.25;text-align:center;font-size:.84rem">${lab}#${i+1}<br><span style="font-family:var(--f-mono);font-size:.74rem">${removed>0?'−':removed<0?'+':''}${Math.abs(Math.round(removed*1000))} ${bad?'✗':'✓'}</span></button>`;}
   const cx=100,cyT=92,R=82,hole=22,cyB=104,barHalf=72,bw=18;let marks='';
   for(let i=0;i<n;i++){const x=cx+(n===1?0:(-1+2*i/(n-1)))*barHalf,on=i===sel,c=toolBadR(toolRemoved(i))?'var(--big)':'var(--good)';
     marks+=`<circle cx="${x.toFixed(1)}" cy="${cyB}" r="${on?8:5}" fill="${on?c:'var(--paper)'}" stroke="${c}" stroke-width="2"/>`;
     if(on)marks+=`<text x="${x.toFixed(1)}" y="${cyB-13}" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">#${i+1}</text>`;}
-  const svg=`<svg viewBox="0 0 200 170" style="width:100%;max-width:290px;height:auto;display:block;margin:4px auto">
+  const svg=`<svg viewBox="0 0 200 128" style="width:100%;max-width:150px;height:auto;display:block;margin:0 auto">
     <circle cx="${cx}" cy="${cyT}" r="${R}" fill="rgba(138,150,166,.10)" stroke="var(--line)" stroke-width="1.5"/>
     <circle cx="${cx}" cy="68" r="${hole}" fill="rgba(138,150,166,.30)" stroke="var(--line)" stroke-width="1.5"/>
-    <text x="${cx}" y="71" font-size="8" fill="var(--muted)" text-anchor="middle">vřeteno</text>
     <rect x="${cx-barHalf-8}" y="${cyB-bw/2}" width="${2*barHalf+16}" height="${bw}" fill="rgba(138,150,166,.18)" stroke="var(--line)" stroke-width="1.5"/>
     ${marks}</svg>`;
   return `${measTable(true)}
-  <div class="box"><h3>Vybraný kámen (otáčej s ním nahoře)</h3>
-    <div class="row" style="overflow-x:auto;gap:7px;padding-bottom:2px">${chips}</div>
-    <div class="note">Klikni na kámen – nahoře se ukáže ve 3D (jde otáčet) a v tabulce „má být / je". <b>0 svalení = OK</b>, dál podle svalení v toleranci, nebo mimo.</div>
-    ${svg}
-    <div class="note" style="text-align:center">Poloha vybraného kamene na nástroji – přípravek leží vodorovně, jeho střed je ve středu nástroje.</div></div>
-  <div class="box"><h3>Rovina nástroje (svalení)</h3>
-    <div class="row" style="align-items:center;gap:12px">${pic}
-      <div style="flex:1;min-width:0">
-        <div class="drow"><span class="lb" style="flex-basis:7em;text-align:left;color:var(--muted)">Vnější hrana</span><input class="num" data-tnum="rov" value="${t.rov}" inputmode="decimal" step="${stp}" style="flex:0 0 5.5em">${seg('runit',[['um','µm'],['mm','mm']],t.runit)}</div>
-        <div class="note" id="rovRead" style="margin-top:4px;font-size:.9rem">= <b style="color:var(--ink)">${fm(mm,3)} mm</b>&nbsp; = &nbsp;<b style="color:var(--ink)">${Math.round(mm*1000)} µm</b></div>
-        <div class="note" style="margin-top:4px">Vnitřní hrana = 0. O kolik je vnější hrana ${low?'níž':'výš'} (± mění směr). Čím dál ke kraji, tím víc svalení.</div>
-      </div></div>
-    <div class="row" style="align-items:center;gap:8px;margin-top:6px"><span class="muted" style="font-family:var(--f-mono);font-size:.82rem">−${sMax}</span><input type="range" data-tslider min="${-sMax}" max="${sMax}" step="${sStep}" value="${t.rov}" style="flex:1"><span class="muted" style="font-family:var(--f-mono);font-size:.82rem">+${sMax}</span></div></div>
-  <div class="box"><h3>Kolik kamenů</h3><div class="row">${seg('nShow',[['3','3'],['5','5'],['7','7'],['9','9']],t.nShow)}</div></div>`;
+  <div class="box"><h3>Vybraný kámen · klikni, otáčej nahoře</h3>
+    <div class="row" style="flex-wrap:wrap;gap:5px">${chips}</div>${svg}</div>
+  <div class="box"><h3>Svalení · vnější hrana (vnitřní = 0)</h3>
+    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><input class="num" data-tnum="rov" value="${t.rov}" inputmode="decimal" step="${stp}" style="flex:0 0 4.6em">${seg('runit',[['um','µm'],['mm','mm']],t.runit)}<span class="note" id="rovRead" style="margin:0;font-size:.9rem">= <b style="color:var(--ink)">${fm(mm,3)} mm</b></span></div>
+    <div class="row" style="gap:8px;align-items:center;margin-top:6px"><span class="muted" style="font-family:var(--f-mono);font-size:.78rem">−${sMax}</span><input type="range" data-tslider min="${-sMax}" max="${sMax}" step="${sStep}" value="${t.rov}" style="flex:1"><span class="muted" style="font-family:var(--f-mono);font-size:.78rem">+${sMax}</span></div>
+    <div class="row" style="gap:8px;align-items:center;margin-top:7px"><span class="muted" style="font-size:.85rem">Počet kamenů</span>${seg('nShow',[['3','3'],['5','5'],['7','7'],['9','9']],t.nShow)}</div></div>`;
 }
 // ---------- trénink ----------
 function newTrain(){const o={...G.trOpt,P:part()!=='K',K:part()!=='P'},s=G.S.D/1.8/1000,p=blank(),truth=[],used=new Set();
