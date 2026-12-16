@@ -104,7 +104,7 @@ input.lbl{width:3em;color:var(--accent);font-weight:600}
 .z0{color:var(--accent)}.drow .z0{min-width:32px;padding:3px 8px;font-size:1rem}
 .selrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .selinfo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.05rem}
-.okval{color:var(--good);font-weight:700}
+.okval{color:var(--good);font-weight:700}.badval{color:var(--bad);font-weight:700}
 .sstep{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.sstep .seg button{min-width:42px}
 .vpm{display:flex;flex-direction:column;gap:5px}.vpm .pm{min-width:50px;font-size:1.3rem;font-weight:700;padding:5px 0;line-height:1}
 .selrow2{display:flex;gap:8px;align-items:center;margin-top:8px}.selrow2 select{flex:1 1 auto}.selrow2 .z0{font-size:1.1rem;padding:4px 10px}
@@ -255,7 +255,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='4.4';
+const VERSION='4.5';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -401,23 +401,24 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const pr=
   if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>5){if(!downAt.moved&&ui.spin)setSpin(false);downAt.moved=true}
   if(downAt&&downAt.moved&&ptrs.size===1){ui.yaw+=dx*.45;ui.pitch=Math.max(-90,Math.min(90,ui.pitch+dy*.45));markView();draw()}});
 function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null;
-  if(ptrs.size===0&&downAt&&!downAt.moved){const r=cv.getBoundingClientRect();pickAt(e.clientX-r.left,e.clientY-r.top)}if(ptrs.size===0)downAt=null}
+  if(ptrs.size===0&&downAt&&!downAt.moved){const r=cv.getBoundingClientRect();pickAt(e.clientX-r.left,e.clientY-r.top)}if(ptrs.size===0){if(downAt&&downAt.moved)saveView();downAt=null}}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
-cv.addEventListener('wheel',e=>{e.preventDefault();zoomTo(ui.zoom*Math.exp(-e.deltaY*.0015))},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomTo(ui.zoom*Math.exp(-e.deltaY*.0015));saveView()},{passive:false});
 function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function pickAt(x,y){let best=null;for(const q of proj){if(!q.front||q.f.kind!=='fac')continue;if(inPoly(x,y,q.P)){const z=scr(q.f.c)[2];if(!best||z<best.z)best={q,z}}}
   ui.sel=best?best.q.f.id:null;render();const el=document.querySelector(`[data-row="${ui.sel}"]`);el&&el.scrollIntoView({block:'nearest'})}
 const VIEWS={top:[-90,90],bottom:[-90,-90],side:[0,3],free:[-25,28]};
-function setView(v){ui.view=v;[ui.yaw,ui.pitch]=VIEWS[v];setSpin(false);markView();draw()}
+function saveView(){G.view={yaw:ui.yaw,pitch:ui.pitch,view:ui.view,zoom:ui.zoom};save()}
+function setView(v){ui.view=v;[ui.yaw,ui.pitch]=VIEWS[v];setSpin(false);markView();draw();saveView()}
 function markView(){document.querySelectorAll('[data-view]').forEach(b=>{const v=VIEWS[b.dataset.view];b.classList.toggle('on',v[0]===ui.yaw&&v[1]===ui.pitch)})}
-function facetStep(d){setSpin(false);ui.yaw+=d*45;markView();draw()}
+function facetStep(d){setSpin(false);ui.yaw+=d*45;markView();draw();saveView()}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 document.getElementById('facPrev').onclick=()=>facetStep(-1);
 document.getElementById('facNext').onclick=()=>facetStep(1);
 document.getElementById('tDeg').onclick=e=>{ui.deg=!ui.deg;e.currentTarget.classList.toggle('on',ui.deg);draw()};
 document.getElementById('tSpin').onclick=()=>setSpin(!ui.spin);
 const zoomTo=z=>{ui.zoom=Math.max(.5,Math.min(8,z));document.getElementById('zLbl').textContent=fmt(ui.zoom,1)+'×';draw()};
-document.getElementById('zIn').onclick=()=>zoomTo(ui.zoom*1.5);document.getElementById('zOut').onclick=()=>zoomTo(ui.zoom/1.5);document.getElementById('zLbl').onclick=()=>zoomTo(1);
+document.getElementById('zIn').onclick=()=>{zoomTo(ui.zoom*1.5);saveView()};document.getElementById('zOut').onclick=()=>{zoomTo(ui.zoom/1.5);saveView()};document.getElementById('zLbl').onclick=()=>{zoomTo(1);saveView()};
 document.getElementById('tNums').onclick=e=>{ui.nums=!ui.nums;e.currentTarget.classList.toggle('on',ui.nums);draw()};
 document.querySelectorAll('[data-mag]').forEach(b=>b.onclick=()=>{G.mag=+b.dataset.mag;save();render()});
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{G.mode=b.dataset.mode;ui.sel=null;ui.tab='main';save();render()});
@@ -453,7 +454,7 @@ function devRow(id,label,val,kind){return `<div class="drow${kind==='side'||id==
   ${kind==='fac'?`${stChip(facState(id))}<button class="z0" data-zero="${kind}|${id}" title="Vynulovat toto pole" aria-label="Vynulovat">⟲</button><select data-pol="${id}" aria-label="leštění"><option value="">leštění OK</option>${Object.entries(POL).map(([a,b])=>`<option value="${a}"${pc().pol[id]===a?' selected':''}>${b}</option>`).join('')}</select>`:`<button class="z0" data-zero="${kind}|${id}" title="Vynulovat toto pole" aria-label="Vynulovat">⟲</button>`}</div>`}
 function polSel(id){return `<select data-pol="${id}" aria-label="leštění"><option value="">leštění OK</option>${Object.entries(POL).map(([a,b])=>`<option value="${a}"${pc().pol[id]===a?' selected':''}>${b}</option>`).join('')}</select>`}
 function demoTab(){const p=demo,u=um()?'µm':'mm';const sf=ui.sel,v=sf?(p.e[sf]||0):0;
-  const sel=sf?`<div class="box selbox2"><div class="selrow"><div class="selinfo"><span class="tagf">${tag(sf)}</span> ${stChip(facState(sf))} <span class="n ${v?'muted':'okval'}">${v>0?'+':''}${L(v)}</span></div><div class="vpm"><button class="pm" data-dadj="${sf}|1" title="málo ubráno = malá">+</button><button class="pm" data-dadj="${sf}|-1" title="moc ubráno = velká">−</button></div></div><div class="sstep"><span class="muted">Krok</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(x=>`<button data-step="${x}" class="${Math.abs(G.step-x)<1e-9?'on':''}">${fmt(x*1000,(x*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div><div class="selrow2">${polSel(sf)}<button class="z0" data-zero="fac|${sf}" title="Vynulovat tuto fazetu">⟲</button></div></div>`:`<div class="hint">Klepni na fazetu na kameni a uprav ji tlačítky <b>+</b> / <b>−</b> &nbsp;(+ = málo ubráno → malá, − = moc ubráno → velká).</div>`;
+  const sel=sf?`<div class="box selbox2"><div class="selrow"><div class="selinfo"><span class="tagf">${tag(sf)}</span> ${stChip(facState(sf))} <span class="n ${v?'badval':'okval'}">${v>0?'+':''}${L(v)}</span></div><div class="vpm"><button class="pm" data-dadj="${sf}|1" title="málo ubráno = malá">+</button><button class="pm" data-dadj="${sf}|-1" title="moc ubráno = velká">−</button></div></div><div class="sstep"><span class="muted">Krok</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(x=>`<button data-step="${x}" class="${Math.abs(G.step-x)<1e-9?'on':''}">${fmt(x*1000,(x*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div><div class="selrow2">${polSel(sf)}<button class="z0" data-zero="fac|${sf}" title="Vynulovat tuto fazetu">⟲</button></div></div>`:`<div class="hint">Klepni na fazetu na kameni a uprav ji tlačítky <b>+</b> / <b>−</b> &nbsp;(+ = málo ubráno → malá, − = moc ubráno → velká).</div>`;
   return `${measTable(true)}
   ${sel}
   <div class="box"><h3>Celý kámen (${u})</h3>
@@ -585,10 +586,10 @@ const selD=document.getElementById('selD');selD.value=fmt(G.S.D,2).replace(',','
 function setDiam(d){const r=d/G.S.D;G.S={...G.S,D:d,ball:G.S.ball*r,cut1:G.S.cut1*r};rebuild()}
 selD.onchange=()=>{const v=parseFloat(String(selD.value).replace(',','.'));if(v>0.1&&v<6){setDiam(v);save();render()}};
 document.getElementById('tKoty').onclick=e=>{ui.koty=!ui.koty;e.currentTarget.classList.toggle('on',ui.koty);draw()};
-rebuild();setView(partView(part()));
+rebuild();if(G.view&&typeof G.view.yaw==='number'){ui.yaw=G.view.yaw;ui.pitch=G.view.pitch;ui.view=G.view.view||'free';ui.zoom=Math.max(.5,Math.min(8,G.view.zoom||1));document.getElementById('zLbl').textContent=fmt(ui.zoom,1)+'×';markView()}else setView(partView(part()));
 new ResizeObserver(resize).observe(cv);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',draw);
-render();setSpin(true);
+render();
 
 
 </script>
