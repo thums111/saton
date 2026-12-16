@@ -258,7 +258,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='5.8';
+const VERSION='5.9';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -479,7 +479,8 @@ function toolSel(){return Math.min(Math.max(0,+G.tool.sel||0),toolN()-1);}
 function toolFrac(i){const n=toolN();return n<=1?0:Math.abs(-1+2*i/(n-1));} // 0 ve středu lišty, 1 na kraji
 function toolRemoved(i){return toolOuterMm()*toolFrac(i);}
 function toolDevR(removed){const s=blank();s.sideP=-removed;s.sideK=-removed*0.6;return s;} // svalení → úběr (výška + průměr)
-function toolBadR(removed){return Math.abs(removed)>G.tol.h;}
+function toolBadR(removed){const m=measure(D,eff(toolDevR(removed),1),4),T=G.tol;
+  return Math.abs(m.dMax-NOM.dMax)>T.D+1e-9||Math.abs(m.H-NOM.H)>T.h+1e-9||Math.abs((m.tablePct||0)-G.S.tab)>T.tab+1e-9;}
 function computeTool(){toolStone=toolDevR(toolRemoved(toolSel()));}
 // --- lehký 3D kámen pro řadu (nezávislý na hlavním enginu) ---
 const VV={yaw:-26*D2R,pit:58*D2R};
