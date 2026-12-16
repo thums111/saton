@@ -104,6 +104,8 @@ input.lbl{width:3em;color:var(--accent);font-weight:600}
 .z0{color:var(--accent)}.drow .z0{min-width:32px;padding:3px 8px;font-size:1rem}
 .selrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .selinfo{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:1.05rem}
+.okval{color:var(--good);font-weight:700}
+.sstep{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.sstep .seg button{min-width:42px}
 .vpm{display:flex;flex-direction:column;gap:5px}.vpm .pm{min-width:50px;font-size:1.3rem;font-weight:700;padding:5px 0;line-height:1}
 .selrow2{display:flex;gap:8px;align-items:center;margin-top:8px}.selrow2 select{flex:1 1 auto}.selrow2 .z0{font-size:1.1rem;padding:4px 10px}
 details.box>summary{cursor:pointer;font-weight:700;color:var(--accent)}
@@ -253,7 +255,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='4.3';
+const VERSION='4.4';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -451,7 +453,7 @@ function devRow(id,label,val,kind){return `<div class="drow${kind==='side'||id==
   ${kind==='fac'?`${stChip(facState(id))}<button class="z0" data-zero="${kind}|${id}" title="Vynulovat toto pole" aria-label="Vynulovat">⟲</button><select data-pol="${id}" aria-label="leštění"><option value="">leštění OK</option>${Object.entries(POL).map(([a,b])=>`<option value="${a}"${pc().pol[id]===a?' selected':''}>${b}</option>`).join('')}</select>`:`<button class="z0" data-zero="${kind}|${id}" title="Vynulovat toto pole" aria-label="Vynulovat">⟲</button>`}</div>`}
 function polSel(id){return `<select data-pol="${id}" aria-label="leštění"><option value="">leštění OK</option>${Object.entries(POL).map(([a,b])=>`<option value="${a}"${pc().pol[id]===a?' selected':''}>${b}</option>`).join('')}</select>`}
 function demoTab(){const p=demo,u=um()?'µm':'mm';const sf=ui.sel,v=sf?(p.e[sf]||0):0;
-  const sel=sf?`<div class="box selbox2"><div class="selrow"><div class="selinfo"><span class="tagf">${tag(sf)}</span> ${stChip(facState(sf))}${facState(sf)!=='ok'?` <span class="n muted">${v>0?'+':''}${L(v)}</span>`:''}</div><div class="vpm"><button class="pm" data-dadj="${sf}|1" title="málo ubráno = malá">+</button><button class="pm" data-dadj="${sf}|-1" title="moc ubráno = velká">−</button></div></div><div class="selrow2">${polSel(sf)}<button class="z0" data-zero="fac|${sf}" title="Vynulovat tuto fazetu">⟲</button></div></div>`:`<div class="hint">Klepni na fazetu na kameni a uprav ji tlačítky <b>+</b> / <b>−</b> &nbsp;(+ = málo ubráno → malá, − = moc ubráno → velká).</div>`;
+  const sel=sf?`<div class="box selbox2"><div class="selrow"><div class="selinfo"><span class="tagf">${tag(sf)}</span> ${stChip(facState(sf))} <span class="n ${v?'muted':'okval'}">${v>0?'+':''}${L(v)}</span></div><div class="vpm"><button class="pm" data-dadj="${sf}|1" title="málo ubráno = malá">+</button><button class="pm" data-dadj="${sf}|-1" title="moc ubráno = velká">−</button></div></div><div class="sstep"><span class="muted">Krok</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(x=>`<button data-step="${x}" class="${Math.abs(G.step-x)<1e-9?'on':''}">${fmt(x*1000,(x*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div><div class="selrow2">${polSel(sf)}<button class="z0" data-zero="fac|${sf}" title="Vynulovat tuto fazetu">⟲</button></div></div>`:`<div class="hint">Klepni na fazetu na kameni a uprav ji tlačítky <b>+</b> / <b>−</b> &nbsp;(+ = málo ubráno → malá, − = moc ubráno → velká).</div>`;
   return `${measTable(true)}
   ${sel}
   <div class="box"><h3>Celý kámen (${u})</h3>
