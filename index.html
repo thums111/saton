@@ -255,7 +255,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='4.8';
+const VERSION='4.9';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -265,7 +265,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.leng
 const LS='saton.v3';
 const DEFAULTS={S:{ball:2.0,cut1:0.10,D:1.80,tp:41.8,tc:33.7,tab:45},tol:{D:0.015,h:0.02,tab:3,fac:0.004},
   unit:'mm',polish:{...DEF_POLTXT},labels:{},mode:'demo',mag:5,step:0.005,part:'P',sort:'saton8',sizeIx:12,trOpt:{n:2,T:true,D:true,pol:true},
-  tool:{rov:50,runit:'um',nShow:5,vis:25},
+  tool:{rov:50,runit:'um',nShow:5,vis:25,view:'3d'},
   stats:{pieces:0,found:0,total:0,falses:0}};
 let G=JSON.parse(JSON.stringify(DEFAULTS));
 try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x)G={...G,...x,S:{...G.S,...x.S},tol:{...G.tol,...x.tol},polish:{...G.polish,...x.polish},trOpt:{...G.trOpt,...x.trOpt},tool:{...G.tool,...x.tool}}}catch(_){}
@@ -500,24 +500,35 @@ function drawStone3D(cx,cy,sc,g,tint){
     ctx.fillStyle=`rgb(${Math.round(c[0]*k)},${Math.round(c[1]*k)},${Math.round(c[2]*k)})`;ctx.fill();
     ctx.lineWidth=0.8;ctx.strokeStyle='rgba(20,30,50,.5)';ctx.stroke();}
 }
+function sizeColor(g){const a=Math.min(1,Math.abs(g));if(a<0.04)return 'rgba(138,150,166,.16)';const c=g>0?[194,24,91]:[31,127,209];return `rgba(${c[0]},${c[1]},${c[2]},${0.14+0.5*a})`;}
+function drawTop(cx,cy,R,g,fill){
+  const gs=Math.max(-0.6,Math.min(1,g)),grind=Math.max(0,gs),grow=Math.max(0,-gs);
+  const Rg=R*(1-0.25*grind+0.18*grow),Rt=Rg*(0.42+0.56*grind),rot=22.5*D2R;
+  const oct=rad=>{const a=[];for(let i=0;i<8;i++){const an=rot+i*45*D2R;a.push([cx+rad*Math.cos(an),cy-rad*Math.sin(an)]);}return a;};
+  const gv=oct(Rg),tv=oct(Rt);ctx.lineWidth=1.3;ctx.strokeStyle=css('--ink');
+  ctx.beginPath();gv.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.stroke();
+  for(let i=0;i<8;i++){ctx.beginPath();ctx.moveTo(tv[i][0],tv[i][1]);ctx.lineTo(gv[i][0],gv[i][1]);ctx.stroke();}
+  ctx.beginPath();tv.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle='rgba(138,150,166,.30)';ctx.fill();ctx.stroke();
+}
 function drawRow(){
-  const t=G.tool,outerMm=(t.runit==='um'?(+t.rov)/1000:(+t.rov));
+  const t=G.tool,outerMm=(t.runit==='um'?(+t.rov)/1000:(+t.rov)),d3=t.view!=='2d';
   const n=Math.max(2,Math.min(9,Math.round(+t.nShow||5)));
-  const cw=W/n,sc=Math.min(cw*0.36,H*0.27),zoom=+t.vis;
+  const cw=W/n,sc=Math.min(cw*0.36,H*0.27),R=Math.min(cw*0.40,H*0.33),zoom=+t.vis;
   for(let i=0;i<n;i++){
     const p=n===1?0:i/(n-1),removed=outerMm*p,g=removed*zoom*20,cx=cw*(i+0.5),cy=H*0.47;
-    drawStone3D(cx,cy,sc,g,stoneTint(g));
+    if(d3)drawStone3D(cx,cy,sc,g,stoneTint(g));else drawTop(cx,cy,R,g,sizeColor(g));
+    const rr=d3?sc*1.5:R;
     ctx.fillStyle=css('--ink');ctx.font='bold 13px '+css('--f-body');ctx.textAlign='center';
-    ctx.fillText((i===0?'L · ':i===n-1?'P · ':'')+'#'+(i+1),cx,cy-sc*1.55-4);
+    ctx.fillText((i===0?'L · ':i===n-1?'P · ':'')+'#'+(i+1),cx,cy-rr-8);
     ctx.font='bold 11px '+css('--f-mono');ctx.fillStyle=removed>0.0003?css('--big'):removed<-0.0003?css('--small'):css('--muted');
-    ctx.fillText((removed>0?'−':removed<0?'+':'')+Math.abs(Math.round(removed*1000))+' µm',cx,cy+sc*1.7);
+    ctx.fillText((removed>0?'−':removed<0?'+':'')+Math.abs(Math.round(removed*1000))+' µm',cx,cy+rr+16);
   }
   ctx.fillStyle=css('--muted');ctx.font='12px '+css('--f-body');ctx.textAlign='center';
   ctx.fillText('L (vnitřní = 0) → P (vnější) · rovina '+t.rov+' '+(t.runit==='um'?'µm':'mm')+' · malé fazety mizí se svalením',W/2,H-8);
 }
 function toolTab(){const t=G.tool;
   const seg=(id,opts,cur)=>`<div class="seg" data-tseg="${id}">${opts.map(o=>`<button data-v="${o[0]}" class="${String(cur)===String(o[0])?'on':''}">${o[1]}</button>`).join('')}</div>`;
-  const low=(+t.rov)>=0;
+  const low=(+t.rov)>=0;const viewBox=`<div class="box"><h3>Zobrazení</h3><div class="row">${seg('view',[['3d','3D'],['2d','2D shora']],t.view)}</div></div>`;
   const pic=`<svg width="128" height="64" viewBox="0 0 128 64" style="flex:0 0 auto">
     <rect x="10" y="${low?24:24}" width="108" height="2" fill="var(--line)"/>
     <path d="M12 26 L116 ${low?46:8}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
@@ -525,7 +536,8 @@ function toolTab(){const t=G.tool;
     <text x="4" y="20" font-size="9" fill="var(--muted)">vnitřní 0</text>
     <text x="78" y="${low?60:16}" font-size="9" fill="var(--accent)">vnější ${low?'níž':'výš'}</text>
   </svg>`;
-  return `<div class="box"><h3>Rovina nástroje</h3>
+  return `${viewBox}
+  <div class="box"><h3>Rovina nástroje</h3>
     <div class="row" style="align-items:center;gap:12px">${pic}
       <div style="flex:1;min-width:0">
         <div class="drow"><span class="lb" style="flex-basis:7em;text-align:left;color:var(--muted)">Vnější hrana</span><input class="num" data-tnum="rov" value="${t.rov}" inputmode="decimal" step="1" style="flex:0 0 5.5em">${seg('runit',[['um','µm'],['mm','mm']],t.runit)}</div>
