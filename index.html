@@ -258,7 +258,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='5.9';
+const VERSION='6.0';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -268,7 +268,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.leng
 const LS='saton.v3';
 const DEFAULTS={S:{ball:2.0,cut1:0.10,D:1.80,tp:41.8,tc:33.7,tab:45},tol:{D:0.015,h:0.02,tab:3,fac:0.004},
   unit:'mm',polish:{...DEF_POLTXT},labels:{},mode:'demo',mag:5,step:0.005,part:'P',sort:'saton8',sizeIx:12,trOpt:{n:2,T:true,D:true,pol:true},
-  tool:{rov:50,runit:'um',nShow:5,sel:0},
+  tool:{rov:50,runit:'um',nShow:5,sel:0,nPieces:135},
   stats:{pieces:0,found:0,total:0,falses:0}};
 let G=JSON.parse(JSON.stringify(DEFAULTS));
 try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x)G={...G,...x,S:{...G.S,...x.S},tol:{...G.tol,...x.tol},polish:{...G.polish,...x.polish},trOpt:{...G.trOpt,...x.trOpt},tool:{...G.tool,...x.tool}}}catch(_){}
@@ -540,6 +540,9 @@ function drawRow(){
 function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
   const mm=toolOuterMm(),fm=(x,d)=>fmt(x,d).replace('.',','),stp=t.runit==='mm'?0.01:1;
   const sMax=t.runit==='mm'?0.2:200,sStep=t.runit==='mm'?0.005:1;
+  const outerA=Math.abs(mm),devEdge=outerA<1e-9?0:Math.abs(measure(D,eff(toolDevR(outerA),1),4).dMax-NOM.dMax);
+  const fracOk=outerA<1e-9?1:(devEdge<=G.tol.D?1:G.tol.D/devEdge);
+  const nPc=Math.max(1,Math.round(+t.nPieces||135)),okCnt=Math.round(nPc*fracOk),pct=Math.round(fracOk*100);
   const seg=(id,opts,cur)=>`<div class="seg" data-tseg="${id}">${opts.map(o=>`<button data-v="${o[0]}" class="${String(cur)===String(o[0])?'on':''}">${o[1]}</button>`).join('')}</div>`;
   let chips='';
   for(let i=0;i<n;i++){const removed=toolRemoved(i),bad=toolBadR(removed),on=i===sel,
@@ -560,7 +563,10 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
   <div class="box"><h3>Svalení · vnější hrana (vnitřní = 0)</h3>
     <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><input class="num" data-tnum="rov" value="${t.rov}" inputmode="decimal" step="${stp}" style="flex:0 0 4.6em">${seg('runit',[['um','µm'],['mm','mm']],t.runit)}<span class="note" id="rovRead" style="margin:0;font-size:.9rem">= <b style="color:var(--ink)">${fm(mm,3)} mm</b></span></div>
     <div class="row" style="gap:8px;align-items:center;margin-top:6px"><span class="muted" style="font-family:var(--f-mono);font-size:.78rem">−${sMax}</span><input type="range" data-tslider min="${-sMax}" max="${sMax}" step="${sStep}" value="${t.rov}" style="flex:1"><span class="muted" style="font-family:var(--f-mono);font-size:.78rem">+${sMax}</span></div>
-    <div class="row" style="gap:8px;align-items:center;margin-top:7px"><span class="muted" style="font-size:.85rem">Počet kamenů</span>${seg('nShow',[['3','3'],['5','5'],['7','7'],['9','9']],t.nShow)}</div></div>`;
+    <div class="row" style="gap:8px;align-items:center;margin-top:7px"><span class="muted" style="font-size:.85rem">Zobrazit kamenů</span>${seg('nShow',[['3','3'],['5','5'],['7','7'],['9','9']],t.nShow)}</div></div>
+  <div class="box"><h3>Výlisky na přípravku</h3>
+    <div class="row" style="gap:8px;align-items:center"><span class="muted" style="font-size:.85rem">Počet výlisků</span><input class="num" data-tnum="nPieces" value="${t.nPieces}" inputmode="numeric" step="1" style="flex:0 0 5em"></div>
+    <div class="note" style="margin-top:5px;font-size:1rem">V toleranci (dle průměru): <b style="color:${pct>=100?'var(--good)':pct>=50?'var(--ink)':'var(--big)'}">${okCnt} z ${nPc} = ${pct} %</b></div></div>`;
 }
 // ---------- trénink ----------
 function newTrain(){const o={...G.trOpt,P:part()!=='K',K:part()!=='P'},s=G.S.D/1.8/1000,p=blank(),truth=[],used=new Set();
