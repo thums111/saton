@@ -255,7 +255,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='5.0';
+const VERSION='5.1';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -530,7 +530,8 @@ function drawRow(){
   ctx.fillStyle=css('--muted');ctx.font='12px '+css('--f-body');ctx.textAlign='center';
   ctx.fillText('L (vnitřní = 0) → P (vnější) · rovina '+t.rov+' '+(t.runit==='um'?'µm':'mm')+' · malé fazety mizí se svalením',W/2,H-8);
 }
-function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel(),u=um()?'µm':'mm';
+function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
+  const mm=toolOuterMm(),fm=(x,d)=>fmt(x,d).replace('.',','),stp=t.runit==='mm'?0.01:1;
   const seg=(id,opts,cur)=>`<div class="seg" data-tseg="${id}">${opts.map(o=>`<button data-v="${o[0]}" class="${String(cur)===String(o[0])?'on':''}">${o[1]}</button>`).join('')}</div>`;
   const pic=`<svg width="120" height="58" viewBox="0 0 120 58" style="flex:0 0 auto">
     <rect x="8" y="24" width="104" height="2" fill="var(--line)"/>
@@ -549,8 +550,9 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel(),u=um()
   <div class="box"><h3>Rovina nástroje (svalení)</h3>
     <div class="row" style="align-items:center;gap:12px">${pic}
       <div style="flex:1;min-width:0">
-        <div class="drow"><span class="lb" style="flex-basis:7em;text-align:left;color:var(--muted)">Vnější hrana</span><input class="num" data-tnum="rov" value="${t.rov}" inputmode="decimal" step="1" style="flex:0 0 5.5em">${seg('runit',[['um','µm'],['mm','mm']],t.runit)}</div>
-        <div class="note" style="margin-top:6px">Vnitřní hrana = 0. Zadej, o kolik je vnější hrana ${low?'níž':'výš'} (± mění směr). Čím dál ke kraji, tím víc svalení.</div>
+        <div class="drow"><span class="lb" style="flex-basis:7em;text-align:left;color:var(--muted)">Vnější hrana</span><input class="num" data-tnum="rov" value="${t.rov}" inputmode="decimal" step="${stp}" style="flex:0 0 5.5em">${seg('runit',[['um','µm'],['mm','mm']],t.runit)}</div>
+        <div class="note" style="margin-top:4px;font-size:.9rem">= <b style="color:var(--ink)">${fm(mm,3)} mm</b>&nbsp; = &nbsp;<b style="color:var(--ink)">${Math.round(mm*1000)} µm</b></div>
+        <div class="note" style="margin-top:4px">Vnitřní hrana = 0. O kolik je vnější hrana ${low?'níž':'výš'} (± mění směr). Čím dál ke kraji, tím víc svalení.</div>
       </div></div></div>
   <div class="box"><h3>Kolik kamenů</h3><div class="row">${seg('nShow',[['3','3'],['5','5'],['7','7'],['9','9']],t.nShow)}</div></div>`;
 }
@@ -641,7 +643,9 @@ function setTab(){const S=G.S,T=G.tol,u=um()?'µm':'mm',st=um()?1:0.001;
 function bind(){const $=s=>body.querySelector(s),$$=s=>body.querySelectorAll(s),p=pc();
   if(G.mode==='tool'){
     $$('[data-tnum]').forEach(i=>i.onchange=()=>{const v=parseFloat(String(i.value).replace(',','.'));if(!isNaN(v)){G.tool[i.dataset.tnum]=v;save();render();}});
-    $$('[data-tseg]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const key=sg.dataset.tseg,v=b.dataset.v;G.tool[key]=key==='nShow'?+v:v;if(key==='nShow')G.tool.sel=Math.min(G.tool.sel||0,+v-1);save();render();}));
+    $$('[data-tseg]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const key=sg.dataset.tseg,v=b.dataset.v;
+      if(key==='runit'&&v!==G.tool.runit){G.tool.rov=v==='mm'?+((+G.tool.rov)/1000).toFixed(4):Math.round((+G.tool.rov)*1000);}
+      G.tool[key]=key==='nShow'?+v:v;if(key==='nShow')G.tool.sel=Math.min(G.tool.sel||0,+v-1);save();render();}));
     $$('[data-sel]').forEach(b=>b.onclick=()=>{G.tool.sel=+b.dataset.sel;save();render();});
   }
   const get=(k,id)=>k==='side'?p[id]:(p.e[id]||0),set=(k,id,v)=>{if(k==='side')p[id]=v;else p.e[id]=v;G.demo=demo;save();render()};
