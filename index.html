@@ -259,7 +259,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='6.8';
+const VERSION='6.9';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -580,24 +580,25 @@ function methodHTML(){
    </div></div>`;
 }
 function rovLabel(){const mm=toolOuterMm(),um=Math.round(mm*1000),flat=Math.abs(um)<1;
-  const x0=14,x1=100,x2=186,half=x1-x0,midY=22,frac=Math.min(1,Math.abs(um)/120),off=flat?0:Math.max(3,13*frac),dir=um<0?-1:1,my=midY+dir*off;
+  const x0=16,x1=100,x2=184,half=x1-x0,midY=28,frac=Math.min(1,Math.abs(um)/120),off=flat?0:Math.max(6,18*frac),dir=um<0?-1:1,my=midY+dir*off;
   const mmAbs=Math.abs(mm),devEdge=mmAbs<1e-9?0:Math.abs(measure(D,eff(toolDevR(mmAbs),1),4).dMax-NOM.dMax);
   const fok=mmAbs<1e-9?1:(devEdge<=G.tol.D?1:G.tol.D/devEdge);
-  const yAt=f=>midY+dir*off*(1-f),G_='var(--good)',R_='var(--big)';
+  const yAt=f=>midY+dir*off*(1-f),G_='var(--good)',R_='var(--big)',SW=8;
   let path;
-  if(fok>=0.999){path=`<polyline points="${x0},${midY} ${x1},${my.toFixed(1)} ${x2},${midY}" fill="none" stroke="${G_}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;}
+  if(fok>=0.999){path=`<polyline points="${x0},${midY} ${x1},${my.toFixed(1)} ${x2},${midY}" fill="none" stroke="${G_}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round"/>`;}
   else{const lb=x1-fok*half,rb=x1+fok*half,yb=yAt(fok).toFixed(1);
-    path=`<polyline points="${x0},${midY} ${lb.toFixed(1)},${yb}" fill="none" stroke="${R_}" stroke-width="3.5" stroke-linecap="round"/>`
-       +`<polyline points="${lb.toFixed(1)},${yb} ${x1},${my.toFixed(1)} ${rb.toFixed(1)},${yb}" fill="none" stroke="${G_}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`
-       +`<polyline points="${rb.toFixed(1)},${yb} ${x2},${midY}" fill="none" stroke="${R_}" stroke-width="3.5" stroke-linecap="round"/>`;}
+    path=`<polyline points="${x0},${midY} ${lb.toFixed(1)},${yb}" fill="none" stroke="${R_}" stroke-width="${SW}" stroke-linecap="round"/>`
+       +`<polyline points="${lb.toFixed(1)},${yb} ${x1},${my.toFixed(1)} ${rb.toFixed(1)},${yb}" fill="none" stroke="${G_}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round"/>`
+       +`<polyline points="${rb.toFixed(1)},${yb} ${x2},${midY}" fill="none" stroke="${R_}" stroke-width="${SW}" stroke-linecap="round"/>`;}
   const valTxt=flat?'rovina (0)':(um<0?'−':'+')+fmt(Math.abs(mm),3).replace('.',',')+' mm';
-  const svg=`<svg viewBox="0 0 200 54" style="width:175px;max-width:85%;height:auto;display:block;margin:2px auto 0">
-     <line x1="${x0}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>
-     ${path}<circle cx="${x1}" cy="${midY}" r="1.6" fill="var(--muted)"/>
-     ${flat?'':`<text x="${x1}" y="${(um<0?my-5:my+14).toFixed(1)}" font-size="13" font-weight="800" fill="var(--ink)" text-anchor="middle">${um<0?'A':'V'}</text>`}
-     <text x="${x0}" y="51" font-size="8" fill="var(--muted)">kraj</text><text x="${x1}" y="51" font-size="8" fill="var(--muted)" text-anchor="middle">střed</text><text x="${x2}" y="51" font-size="8" fill="var(--muted)" text-anchor="end">kraj</text></svg>`;
+  const lcol=flat?'var(--muted)':'var(--accent)';
+  const svg=`<svg viewBox="0 0 200 72" style="width:200px;max-width:94%;height:auto;display:block;margin:4px auto 0">
+     <line x1="${x0}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
+     ${path}<circle cx="${x1}" cy="${midY}" r="2.4" fill="var(--paper)" stroke="var(--muted)" stroke-width="1.5"/>
+     ${flat?`<text x="${x1}" y="${midY-9}" font-size="15" font-weight="900" fill="var(--muted)" text-anchor="middle">0</text>`:`<text x="${x1}" y="${(um<0?my-10:my+24).toFixed(1)}" font-size="30" font-weight="900" fill="${lcol}" text-anchor="middle">${um<0?'A':'V'}</text>`}
+     <text x="${x0}" y="68" font-size="9" fill="var(--muted)">kraj</text><text x="${x1}" y="68" font-size="9" fill="var(--muted)" text-anchor="middle">střed</text><text x="${x2}" y="68" font-size="9" fill="var(--muted)" text-anchor="end">kraj</text></svg>`;
   const okTxt=flat||fok>=0.999?'<b style="color:var(--good)">všechny v toleranci</b>':fok<=0.02?'<b style="color:var(--big)">mimo skoro vše</b>':'mimo od <b style="color:var(--big)">'+Math.round(fok*100)+' % poloměru</b> ke krajům';
-  return `<div style="font-weight:700">Svalení: <b>${valTxt}</b>${flat?'':' · <b style="color:var(--accent)">'+(um<0?'A':'V')+'</b>'}</div><div style="font-size:.78rem;margin-top:1px">${okTxt}</div>${svg}`;}
+  return `<div style="font-weight:700">Svalení: <b>${valTxt}</b>${flat?'':' · <b style="color:var(--accent);font-size:1.25em">'+(um<0?'A':'V')+'</b>'}</div><div style="font-size:.78rem;margin-top:1px">${okTxt}</div>${svg}`;}
 function mtblHTML(){const T=G.tol,mr=[['Průměr',L(M.dMax),Ln(NOM.dMax)+'±'+Ln(T.D),Math.abs(M.dMax-NOM.dMax)<=T.D+1e-9],['Výška',L(M.H),Ln(NOM.H)+'±'+Ln(T.h),Math.abs(M.H-NOM.H)<=T.h+1e-9],['Tabulka',fmt(M.tablePct||0)+'%',fmt(G.S.tab)+'±'+fmt(T.tab)+'%',Math.abs((M.tablePct||0)-G.S.tab)<=T.tab+1e-9]];
   return `<table style="border-collapse:collapse;width:100%;font-size:.76rem"><tr style="color:var(--muted);font-size:.64rem"><td>měříš</td><td style="text-align:right">naměřeno</td><td style="text-align:right">má být</td></tr>${mr.map(r=>`<tr><td style="font-weight:700;padding:1px 0">${r[0]}</td><td style="text-align:right;font-family:var(--f-mono);font-weight:700;color:${r[3]?'var(--good)':'var(--big)'}">${r[1]}${r[3]?'✓':'✗'}</td><td style="text-align:right;font-family:var(--f-mono);color:var(--muted)">${r[2]}</td></tr>`).join('')}</table>`;}
 function toolLive(){const q=s=>document.querySelector(s),n=toolN(),sel=toolSel();
