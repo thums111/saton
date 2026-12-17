@@ -259,7 +259,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='6.9';
+const VERSION='7.0';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -592,11 +592,10 @@ function rovLabel(){const mm=toolOuterMm(),um=Math.round(mm*1000),flat=Math.abs(
        +`<polyline points="${rb.toFixed(1)},${yb} ${x2},${midY}" fill="none" stroke="${R_}" stroke-width="${SW}" stroke-linecap="round"/>`;}
   const valTxt=flat?'rovina (0)':(um<0?'−':'+')+fmt(Math.abs(mm),3).replace('.',',')+' mm';
   const lcol=flat?'var(--muted)':'var(--accent)';
-  const svg=`<svg viewBox="0 0 200 72" style="width:200px;max-width:94%;height:auto;display:block;margin:4px auto 0">
+  const svg=`<svg viewBox="0 0 200 60" style="width:200px;max-width:94%;height:auto;display:block;margin:4px auto 0">
      <line x1="${x0}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
      ${path}<circle cx="${x1}" cy="${midY}" r="2.4" fill="var(--paper)" stroke="var(--muted)" stroke-width="1.5"/>
-     ${flat?`<text x="${x1}" y="${midY-9}" font-size="15" font-weight="900" fill="var(--muted)" text-anchor="middle">0</text>`:`<text x="${x1}" y="${(um<0?my-10:my+24).toFixed(1)}" font-size="30" font-weight="900" fill="${lcol}" text-anchor="middle">${um<0?'A':'V'}</text>`}
-     <text x="${x0}" y="68" font-size="9" fill="var(--muted)">kraj</text><text x="${x1}" y="68" font-size="9" fill="var(--muted)" text-anchor="middle">střed</text><text x="${x2}" y="68" font-size="9" fill="var(--muted)" text-anchor="end">kraj</text></svg>`;
+     <text x="${x0}" y="57" font-size="9" fill="var(--muted)">kraj</text><text x="${x1}" y="57" font-size="9" fill="var(--muted)" text-anchor="middle">střed</text><text x="${x2}" y="57" font-size="9" fill="var(--muted)" text-anchor="end">kraj</text></svg>`;
   const okTxt=flat||fok>=0.999?'<b style="color:var(--good)">všechny v toleranci</b>':fok<=0.02?'<b style="color:var(--big)">mimo skoro vše</b>':'mimo od <b style="color:var(--big)">'+Math.round(fok*100)+' % poloměru</b> ke krajům';
   return `<div style="font-weight:700">Svalení: <b>${valTxt}</b>${flat?'':' · <b style="color:var(--accent);font-size:1.25em">'+(um<0?'A':'V')+'</b>'}</div><div style="font-size:.78rem;margin-top:1px">${okTxt}</div>${svg}`;}
 function mtblHTML(){const T=G.tol,mr=[['Průměr',L(M.dMax),Ln(NOM.dMax)+'±'+Ln(T.D),Math.abs(M.dMax-NOM.dMax)<=T.D+1e-9],['Výška',L(M.H),Ln(NOM.H)+'±'+Ln(T.h),Math.abs(M.H-NOM.H)<=T.h+1e-9],['Tabulka',fmt(M.tablePct||0)+'%',fmt(G.S.tab)+'±'+fmt(T.tab)+'%',Math.abs((M.tablePct||0)-G.S.tab)<=T.tab+1e-9]];
