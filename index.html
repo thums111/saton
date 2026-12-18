@@ -266,7 +266,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='7.6';
+const VERSION='7.7';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -477,7 +477,8 @@ const zoomTo=z=>{ui.zoom=Math.max(.5,Math.min(8,z));document.getElementById('zLb
 document.getElementById('zIn').onclick=()=>{zoomTo(ui.zoom*1.5);saveView()};document.getElementById('zOut').onclick=()=>{zoomTo(ui.zoom/1.5);saveView()};document.getElementById('zLbl').onclick=()=>{zoomTo(1);saveView()};
 document.getElementById('tNums').onclick=e=>{ui.nums=!ui.nums;e.currentTarget.classList.toggle('on',ui.nums);draw()};
 document.querySelectorAll('[data-mag]').forEach(b=>b.onclick=()=>{G.mag=+b.dataset.mag;save();render()});
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{G.mode=b.dataset.mode;ui.sel=null;ui.tab='main';save();render()});
+function exitMeas(){ui.meas=false;ui.mkA=null;ui.mkDrag=null;ui.mk=[];const btn=document.getElementById('tMeas');if(btn)btn.classList.remove('on');const bar=document.getElementById('measBar');if(bar)bar.style.display='none';cv.style.cursor='grab';}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{exitMeas();G.mode=b.dataset.mode;ui.sel=null;ui.tab='main';save();render()});
 const partView=p=>p==='P'?'top':p==='K'?'side':'free';
 document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{G.part=b.dataset.part;ui.sel=null;save();ui.zoom=1;setView(partView(G.part));render()});
 document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{G.unit=b.dataset.unit;save();render()});
