@@ -266,9 +266,11 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='8.4';
+const VERSION='8.5';
 const EDITCODE='saton-edit';
-const RO=new URLSearchParams(location.search).get('edit')!==EDITCODE;
+const qEdit=new URLSearchParams(location.search).get('edit')===EDITCODE;
+if(qEdit){try{localStorage.setItem('saton_edit','1')}catch(_){}}
+const RO=!(qEdit||(()=>{try{return localStorage.getItem('saton_edit')==='1'}catch(_){return false}})());
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -486,6 +488,7 @@ const partView=p=>p==='P'?'top':p==='K'?'side':'free';
 document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{G.part=b.dataset.part;ui.sel=null;save();ui.zoom=1;setView(partView(G.part));render()});
 document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{G.unit=b.dataset.unit;save();render()});
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ui.tab=b.dataset.tab;render()});
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='lockDev'){if(confirm('Zamknout úpravy na tomto zařízení? Odemkneš je zpět editační adresou (?edit=...).')){try{localStorage.removeItem('saton_edit')}catch(_){}location.href=location.pathname}}});
 ui.tab='main';
 
 // ---------- panel ----------
@@ -872,6 +875,7 @@ function setTab(){const S=G.S,T=G.tol,u=um()?'µm':'mm',st=um()?1:0.001;
     <div class="row" style="margin-top:6px"><button data-dadd="${sec.id}" style="font-size:.85rem">+ přidat vadu</button></div>
   </div>`).join('')}
   <div class="row"><button data-secadd="1">+ přidat sekci (kde vzniká vada)</button></div></div>
+  <div class="box"><h2>Přístup</h2><div class="muted" style="margin-bottom:6px">Tohle zařízení má odemčené úpravy. „Zamknout" přepne appku na tomto zařízení do režimu jen prohlížení (odemkneš zpět editační adresou).</div><div class="row"><button id="lockDev">🔒 Zamknout toto zařízení</button></div></div>
   <div class="row"><button id="resetAll">Vrátit výchozí nastavení</button></div>`}
 function bind(){const $=s=>body.querySelector(s),$$=s=>body.querySelectorAll(s),p=pc();
   if(G.mode==='tool'){
