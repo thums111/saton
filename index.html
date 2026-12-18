@@ -143,8 +143,14 @@ details summary{cursor:pointer;list-style-position:outside}
       <div class="seg" role="group" aria-label="Pohled"><button data-view="free" title="Šikmo" aria-label="Šikmo">⬈</button><button data-view="top" title="Shora" aria-label="Shora">↓</button><button data-view="bottom" title="Zdola" aria-label="Zdola">↑</button><button data-view="side" title="Z boku" aria-label="Z boku">→</button></div>
       <div class="seg" role="group" aria-label="Přiblížení"><button id="zOut" aria-label="oddálit">−</button><button id="zLbl" title="zpět na 1×">1,0×</button><button id="zIn" aria-label="přiblížit">+</button></div>
       <button id="tNums" class="on" title="Čísla fazet" aria-label="Čísla fazet">#</button>
+      <button id="tMeas" title="Vlastní kóta – klepni dva body" aria-label="Vlastní kóta">✎ Kóta</button>
     </div>
-    <div class="canvasWrap"><canvas id="cv" aria-label="Kámen – táhni pro otáčení, klepni na fazetu"></canvas></div>
+    <div class="canvasWrap"><canvas id="cv" aria-label="Kámen – táhni pro otáčení, klepni na fazetu"></canvas>
+      <div id="measBar" style="position:absolute;left:8px;top:8px;display:none;gap:6px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:5px 8px;box-shadow:0 2px 10px rgba(0,0,0,.14);z-index:5">
+        <span id="measHint" style="font-size:.78rem;font-weight:600;color:var(--muted)">Klepni 2 body na kameni</span>
+        <button id="measUndo" style="min-height:28px;padding:3px 9px;font-size:.82rem">↶ Zpět</button>
+        <button id="measClear" style="min-height:28px;padding:3px 9px;font-size:.82rem">🗑 Smazat</button>
+      </div></div>
     <div class="status" id="legend"></div>
   </section>
   <section class="panel">
@@ -259,7 +265,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='7.1';
+const VERSION='7.2';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -286,7 +292,7 @@ function save(){try{localStorage.setItem(LS,JSON.stringify({...G,demo:undefined}
 const blank=()=>({e:{},sideP:0,sideK:0,pol:{}});
 let demo=G.demo||blank();
 let tr={pc:blank(),truth:[],marks:{f:{},g:[]},evald:false,no:0,res:null,fixed:false};
-let ui={sel:null,nums:true,deg:true,koty:true,spin:false,colors:true,yaw:-25,pitch:28,zoom:1,view:'free'};
+let ui={sel:null,nums:true,deg:true,koty:true,spin:false,colors:true,yaw:-25,pitch:28,zoom:1,view:'free',meas:false,mk:[],mkA:null};
 let toolStone=blank();
 const pc=()=>G.mode==='demo'?demo:G.mode==='tool'?toolStone:tr.pc;
 const lbl=id=>id==='K9'?'T':(G.labels[id]??id.slice(1));
@@ -340,6 +346,28 @@ const zc=()=>MD?MD.zmid:0;
 function Kz(){const ortho=(ui.pitch===90||ui.pitch===-90||Math.abs(ui.pitch)<42)&&part()!=='all';const deg=ui.deg&&(ui.pitch===90||ui.pitch===-90)&&part()!=='all';
   const fit=ui.koty&&ortho?0.64:deg?0.74:0.86;return Math.min(W,H)*fit/(2*(MD?MD.fit:G.S.D/2))*ui.zoom}
 function scr(p){const r=rot([p[0],p[1],p[2]-zc()]),k=Kz(),mx=flipP()?-1:1;return [W/2+mx*k*r[0],H/2-k*r[2],r[1]]}
+function unproj(sx,sy){const k=Kz(),mx=flipP()?-1:1;const X=(sx-W/2)/(mx*k),Z=(H/2-sy)/k;
+  const y=ui.yaw*D2R,pt=ui.pitch*D2R,cy=Math.cos(y),sy_=Math.sin(y),cp=Math.cos(pt),sp=Math.sin(pt);
+  const y1=Z*sp,z1=Z*cp,x1=X;let p0=x1*cy+y1*sy_,p1=-x1*sy_+y1*cy,p2=z1;
+  return flipP()?[p0,-p1,zc()-p2]:[p0,p1,zc()+p2];}
+function measPoint(sx,sy){let best=null;for(const q of proj){if(!q.front)continue;for(let i=0;i<q.P.length;i++){const d=Math.hypot(q.P[i][0]-sx,q.P[i][1]-sy);if(d<16&&(!best||d<best.d))best={d,m:q.f.pts[i]};}}
+  return best?best.m.slice():unproj(sx,sy);}
+function placeMeas(x,y){const m=measPoint(x,y);
+  if(!ui.mkA)ui.mkA=m;else{const dx=m[0]-ui.mkA[0],dy=m[1]-ui.mkA[1],dz=m[2]-ui.mkA[2];ui.mk.push({a:ui.mkA,b:m,mm:Math.hypot(dx,dy,dz)});ui.mkA=null;}
+  updateMeasBar();draw();}
+function updateMeasBar(){const h=document.getElementById('measHint');if(h)h.textContent=ui.mkA?'Klepni 2. bod':(ui.mk.length?ui.mk.length+'× kóta · klepni další':'Klepni 2 body na kameni');}
+function drawMeas(){const c='#e8731c';ctx.save();
+  if(ui.mkA){const a=scr(ui.mkA);ctx.fillStyle=c;ctx.beginPath();ctx.arc(a[0],a[1],4.5,0,7);ctx.fill();}
+  for(const m of ui.mk){const a=scr(m.a),b=scr(m.b);ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=2;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    for(const q of [[a,b],[b,a]]){const P=q[0],Q=q[1];let dx=Q[0]-P[0],dy=Q[1]-P[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+      ctx.beginPath();ctx.moveTo(P[0],P[1]);ctx.lineTo(P[0]+dx*9-dy*4,P[1]+dy*9+dx*4);ctx.lineTo(P[0]+dx*9+dy*4,P[1]+dy*9-dx*4);ctx.closePath();ctx.fill();}
+    const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,tx=Ln(m.mm);ctx.font='700 12px "JetBrains Mono",monospace';
+    const w=ctx.measureText(tx).width,bw=w+10,bh=18,bx=mx-bw/2,by=my-bh/2-9;
+    ctx.fillStyle=css('--paper');ctx.strokeStyle=c;ctx.lineWidth=1;
+    if(ctx.roundRect){ctx.beginPath();ctx.roundRect(bx,by,bw,bh,5);ctx.fill();ctx.stroke();}else{ctx.fillRect(bx,by,bw,bh);ctx.strokeRect(bx,by,bw,bh);}
+    ctx.fillStyle=c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tx,mx,by+bh/2);}
+  ctx.restore();}
 function hexA(h,a){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
 function mix(h1,h2,t){const p=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return [n>>16&255,n>>8&255,n&255]};const A=p(h1),B=p(h2);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`}
 function path(P){ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath()}
@@ -382,6 +410,7 @@ function draw(){
   ctx.font='600 12px "Barlow Condensed",sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';
   if(MD.mag>1){ctx.fillStyle=warn;ctx.fillText(`VADY ZVĚTŠENÉ ×${MD.mag}`,12,H-10)}
   if(ui.koty&&!ui.spin)drawKoty();
+  if((ui.mk.length||ui.mkA)&&!ui.spin)drawMeas();
 }
 function koText(x,y,t,ax){ctx.save();ctx.font='600 12px "JetBrains Mono",monospace';ctx.fillStyle=css('--accent');
   if(ax==='v'){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,x+5,y)}else{ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(t,x,y+5)}ctx.restore()}
@@ -416,7 +445,7 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const pr=
   if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>5){if(!downAt.moved&&ui.spin)setSpin(false);downAt.moved=true}
   if(downAt&&downAt.moved&&ptrs.size===1){ui.yaw+=dx*.45;ui.pitch=Math.max(-90,Math.min(90,ui.pitch+dy*.45));markView();draw()}});
 function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null;
-  if(ptrs.size===0&&downAt&&!downAt.moved){const r=cv.getBoundingClientRect();pickAt(e.clientX-r.left,e.clientY-r.top)}if(ptrs.size===0){if(downAt&&downAt.moved)saveView();downAt=null}}
+  if(ptrs.size===0&&downAt&&!downAt.moved){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(ui.meas)placeMeas(x,y);else pickAt(x,y)}if(ptrs.size===0){if(downAt&&downAt.moved)saveView();downAt=null}}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomTo(ui.zoom*Math.exp(-e.deltaY*.0015));saveView()},{passive:false});
 function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
@@ -831,6 +860,9 @@ const selD=document.getElementById('selD');selD.value=fmt(G.S.D,2).replace(',','
 function setDiam(d){const r=d/G.S.D;G.S={...G.S,D:d,ball:G.S.ball*r,cut1:G.S.cut1*r};rebuild()}
 selD.onchange=()=>{const v=parseFloat(String(selD.value).replace(',','.'));if(v>0.1&&v<6){setDiam(v);save();render()}};
 document.getElementById('tKoty').onclick=e=>{ui.koty=!ui.koty;e.currentTarget.classList.toggle('on',ui.koty);draw()};
+document.getElementById('tMeas').onclick=e=>{ui.meas=!ui.meas;e.currentTarget.classList.toggle('on',ui.meas);if(!ui.meas)ui.mkA=null;document.getElementById('measBar').style.display=ui.meas?'flex':'none';cv.style.cursor=ui.meas?'crosshair':'grab';updateMeasBar();draw()};
+document.getElementById('measUndo').onclick=()=>{if(ui.mkA)ui.mkA=null;else ui.mk.pop();updateMeasBar();draw()};
+document.getElementById('measClear').onclick=()=>{ui.mk=[];ui.mkA=null;updateMeasBar();draw()};
 rebuild();if(G.view&&typeof G.view.yaw==='number'){ui.yaw=G.view.yaw;ui.pitch=G.view.pitch;ui.view=G.view.view||'free';ui.zoom=Math.max(.5,Math.min(8,G.view.zoom||1));document.getElementById('zLbl').textContent=fmt(ui.zoom,1)+'×';markView()}else setView(partView(part()));
 new ResizeObserver(resize).observe(cv);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',draw);
