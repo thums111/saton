@@ -266,7 +266,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='8.1';
+const VERSION='8.2';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -512,9 +512,18 @@ function devRow(id,label,val,kind){return `<div class="drow${kind==='side'||id==
   <button class="pm" data-dec="${kind}|${id}" aria-label="méně">−</button><input class="num" data-val="${kind}|${id}" value="${toIn(val)}" inputmode="decimal"><button class="pm" data-inc="${kind}|${id}" aria-label="více">+</button>
   ${kind==='fac'?`${stChip(facState(id))}<button class="z0" data-zero="${kind}|${id}" title="Vynulovat toto pole" aria-label="Vynulovat">⟲</button><select data-pol="${id}" aria-label="leštění"><option value="">leštění OK</option>${Object.entries(POL).map(([a,b])=>`<option value="${a}"${pc().pol[id]===a?' selected':''}>${b}</option>`).join('')}</select>`:`<button class="z0" data-zero="${kind}|${id}" title="Vynulovat toto pole" aria-label="Vynulovat">⟲</button>`}</div>`}
 function polSel(id){return `<select data-pol="${id}" aria-label="leštění"><option value="">leštění OK</option>${Object.entries(POL).map(([a,b])=>`<option value="${a}"${pc().pol[id]===a?' selected':''}>${b}</option>`).join('')}</select>`}
-function demoTab(){const p=demo,u=um()?'µm':'mm';const sf=ui.sel,v=sf?(p.e[sf]||0):0;
-  const sel=sf?`<div class="box selbox2"><div class="selrow"><div class="selinfo"><span class="tagf">${tag(sf)}</span> ${stChip(facState(sf))} <span class="n ${Math.abs(v)<5e-7?'okval':'badval'}">${sval(v)}</span></div><div class="vpm"><button class="pm" data-dadj="${sf}|1" title="málo ubráno = malá">+</button><button class="pm" data-dadj="${sf}|-1" title="moc ubráno = velká">−</button></div></div><div class="sstep"><span class="muted">Krok</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(x=>`<button data-step="${x}" class="${Math.abs(G.step-x)<1e-9?'on':''}">${fmt(x*1000,(x*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div><div class="selrow2">${polSel(sf)}<button class="z0" data-zero="fac|${sf}" title="Vynulovat tuto fazetu">⟲</button></div></div>`:`<div class="hint">Klepni na fazetu na kameni a uprav ji tlačítky <b>+</b> / <b>−</b> &nbsp;(+ = málo ubráno → malá, − = moc ubráno → velká).</div>`;
-  return `${measTable(true)}
+function demoProblems(){const t=G.tol.fac,p=demo;
+  const badF=D.F.filter(f=>!f.table&&inPart(f.id)&&Math.abs(p.e[f.id]||0)>t+1e-9).map(f=>'fazeta '+tag(f.id));
+  const pol=Object.keys(p.pol).filter(inPart).map(id=>'leštění '+(id==='K9'?'tabulka':tag(id)));
+  const rows=measRows().filter(r=>!r.ok).map(r=>r.t);
+  return [...new Set([...rows,...badF,...pol])];}
+function demoStatus(){const pr=demoProblems();
+  return pr.length?`<div class="hint" style="border-left:4px solid var(--big);background:var(--big-soft,rgba(214,80,110,.10))"><b style="color:var(--big);font-size:1.05rem">ŠPATNĚ ✗</b> &nbsp;mimo toleranci: <b>${pr.join(', ')}</b></div>`
+    :`<div class="hint ok-b"><b style="color:var(--good);font-size:1.05rem">OK ✓</b> &nbsp;vše v toleranci</div>`;}
+function demoTab(){const p=demo,u=um()?'µm':'mm';const sf=ui.sel,v=sf?(p.e[sf]||0):0;const sbad=sf&&facState(sf)!=='ok';
+  const sel=sf?`<div class="box selbox2"><div class="selrow"><div class="selinfo"><span class="tagf">${tag(sf)}</span> ${stChip(facState(sf))} <span class="n ${Math.abs(v)<5e-7?'okval':'badval'}">${sval(v)}</span>${sbad?` <span class="muted" style="font-size:.78rem">má být ${L(0)}</span>`:''}</div><div class="vpm"><button class="pm" data-dadj="${sf}|1" title="málo ubráno = malá">+</button><button class="pm" data-dadj="${sf}|-1" title="moc ubráno = velká">−</button></div></div><div class="sstep"><span class="muted">Krok</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(x=>`<button data-step="${x}" class="${Math.abs(G.step-x)<1e-9?'on':''}">${fmt(x*1000,(x*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div><div class="selrow2">${polSel(sf)}<button class="z0" data-zero="fac|${sf}" title="Vynulovat tuto fazetu">⟲</button></div></div>`:`<div class="hint">Klepni na fazetu na kameni a uprav ji tlačítky <b>+</b> / <b>−</b> &nbsp;(+ = málo ubráno → malá, − = moc ubráno → velká).</div>`;
+  return `${demoStatus()}
+  ${measTable(true)}
   ${catPick()}
   ${sel}
   <div class="box"><h3>Celý kámen (${u})</h3>
