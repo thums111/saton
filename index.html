@@ -266,7 +266,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='7.9';
+const VERSION='8.0';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -340,7 +340,7 @@ function recompute(){const p=pc();M=measure(D,eff(p,1),4);
   let dmn=1e9;for(let k=0;k<16;k++){const a=k*11.25*D2R,ux=Math.cos(a),uy=Math.sin(a);let mx=-1e9,mn=1e9;for(const f of M.poly)for(const q of f.pts){const t=q[0]*ux+q[1]*uy;if(t>mx)mx=t;if(t<mn)mn=t}dmn=Math.min(dmn,mx-mn)}M.dMinC=dmn;
   const tf=M.poly.find(f=>f.id==='K9');let d4=0;if(tf){let mn=1e9;for(let k=0;k<8;k++){const a=k*22.5*D2R,ux=Math.cos(a),uy=Math.sin(a);let mx=-1e9,m2=1e9;for(const q of tf.pts){const t=q[0]*ux+q[1]*uy;if(t>mx)mx=t;if(t<m2)m2=t}mn=Math.min(mn,mx-m2)}d4=mn}M.d4=d4;}
 // stav fazety podle odchylky (v ukázce)
-function facState(id){const p=pc();const f=D.F.find(x=>x.id===id);const v=(p.e[id]||0)+(f.table?0:(f.side==='P'?p.sideP:p.sideK));const t=G.tol.fac;return v>t?'mala':v<-t?'velka':'ok'}
+function facState(id){const p=pc();const v=(p.e[id]||0);const t=G.tol.fac;return v>t?'mala':v<-t?'velka':'ok'}
 
 // ---------- vykreslení ----------
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1,proj=[];
@@ -780,7 +780,7 @@ function evaluate(){const res=tr.truth.map(t=>{const x=expect(t);return {t,hit:x
   for(const [id,m] of Object.entries(tr.marks.f))if(!ex.some(x=>x.f===id&&x.m===m))falses.push(`${tag(id)} – ${FMARKS.find(a=>a[0]===m)[1].toLowerCase()}`);
   tr.res={res,falses};tr.evald=true;const f=res.filter(r=>r.hit).length;G.stats.pieces++;G.stats.found+=f;G.stats.total+=res.length;G.stats.falses+=falses.length;save()}
 function effOf(p,id){const f=D.F.find(x=>x.id===id);return (p.e[id]||0)+(f.table?0:(f.side==='P'?p.sideP:p.sideK))}
-function remaining(){const p=tr.pc,t=G.tol.fac;const bad=D.F.filter(f=>inPart(f.id)&&Math.abs(effOf(p,f.id))>t+1e-9).map(f=>f.id);const pol=Object.keys(p.pol).filter(inPart);
+function remaining(){const p=tr.pc,t=G.tol.fac;const bad=D.F.filter(f=>inPart(f.id)&&Math.abs(p.e[f.id]||0)>t+1e-9).map(f=>f.id);const pol=Object.keys(p.pol).filter(inPart);
   const rows=measRows().filter(r=>!r.ok).map(r=>r.t);return {bad,pol,rows,n:new Set([...bad,...pol]).size}}
 function act(kind,id,dir){const p=tr.pc,s=G.step,Ls=v=>v<0.001?fmt(v*1000,(v*1000)%1?1:0)+' µm':L(v);let t='';
   if(kind==='fac'){p.e[id]=Math.round(((p.e[id]||0)+(dir<0?-s:s))*1e6)/1e6;t=`${id==='K9'?'Tabulka':'Fazeta '+tag(id)}: ${dir<0?'přibroušeno':'broušeno méně'} o ${Ls(s)}`}
@@ -806,7 +806,7 @@ function trnTab(){const o=G.trOpt;
   h+=tr.done?`<div class="hint ok-b"><b>Kámen je hotový.</b> Všechny fazety, tabulka, průměr i leštění sedí. Korekcí: ${tr.moves}.</div>`
     :`<div class="hint">Na kameni zbývá: <b>${r.n}</b> ${r.n===1?'vadná fazeta':r.n>=2&&r.n<=4?'vadné fazety':'vadných fazet'}${r.rows.length?` · mimo toleranci: ${r.rows.join(', ')}`:''}</div>`;
   h+=`<div class="row"><span>Krok korekce</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(v=>`<button data-step="${v}" class="${Math.abs(st-v)<1e-9?'on':''}">${fmt(v*1000,(v*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div>`;
-  h+=`<div class="box"><h3>Fazeta</h3>${f?`<div><span class="tagf">${tag(f)}</span>${ui.showCol||tr.done?' '+stChip(facStateTr(f)):''}${ui.showCol||tr.done?` <span class="n ${facStateTr(f)==='ok'?'okval':'badval'}">${sval(effOf(tr.pc,f))}</span>`:''}</div>
+  h+=`<div class="box"><h3>Fazeta</h3>${f?`<div><span class="tagf">${tag(f)}</span>${ui.showCol||tr.done?' '+stChip(facStateTr(f)):''}${ui.showCol||tr.done?` <span class="n ${facStateTr(f)==='ok'?'okval':'badval'}">${sval(tr.pc.e[f]||0)}</span>`:''}</div>
     <div class="marks"><button class="big" data-act="fac|${f}|-1">Malá → přibrousit</button><button class="big" data-act="fac|${f}|1">Velká → brousit méně</button><button class="big" data-act="pol|${f}|0">Přeleštit</button></div>`
     :'<div class="muted">Klepni na fazetu na kameni.</div>'}</div>
   <div class="box"><h3>Celý kámen</h3>
@@ -818,7 +818,7 @@ function trnTab(){const o=G.trOpt;
   if(tr.log.length)h+=`<div class="box"><h3>Provedené korekce</h3><ol class="plain log">${tr.log.slice(0,30).map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
   h+=catPick();
   return h}
-function facStateTr(id){const v=effOf(tr.pc,id),t=G.tol.fac;return v>t?'mala':v<-t?'velka':'ok'}
+function facStateTr(id){const v=(tr.pc.e[id]||0),t=G.tol.fac;return v>t?'mala':v<-t?'velka':'ok'}
 function setTab(){const S=G.S,T=G.tol,u=um()?'µm':'mm',st=um()?1:0.001;
   const len=(a,t,o,k)=>`<label>${t} <input class="num" data-len="${o}|${k}" type="number" step="${st}" value="${toIn(a)}"> ${u}</label>`;
   return `<div class="box"><h2>Kámen</h2>
