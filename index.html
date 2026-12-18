@@ -228,8 +228,9 @@ function design(S){
 // rovina 2. strany s přetmelením (nakřivo w, mimo osu s)
 function kPlane(D,pc,f){const w=pc.tm?.w||[0,0],s=pc.tm?.s||[0,0];let n=f.n;
   if(w[0]||w[1]){n=norm(addv(n,cross([w[0],w[1],0],n)))}
+  const tl=pc.tilt&&pc.tilt[f.id];if(tl)n=norm(addv(n,cross([tl[0],tl[1],0],n)));
   return {n,d:f.d0+(pc.e[f.id]||0)+n[0]*s[0]+n[1]*s[1]}}
-function pPlane(D,pc,f){return {n:f.n,d:f.d0+(pc.e[f.id]||0)}}
+function pPlane(D,pc,f){let n=f.n;const tl=pc.tilt&&pc.tilt[f.id];if(tl)n=norm(addv(n,cross([tl[0],tl[1],0],n)));return {n,d:f.d0+(pc.e[f.id]||0)}}
 // level: 0 kulička, 1-2 + 1. strana, 3-4 + 2. strana, 5 + lem
 function planesAt(D,pc,level){
   const P=[];
@@ -266,7 +267,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='8.5';
+const VERSION='8.6';
 const EDITCODE='saton-edit';
 const qEdit=new URLSearchParams(location.search).get('edit')===EDITCODE;
 if(qEdit){try{localStorage.setItem('saton_edit','1')}catch(_){}}
@@ -275,7 +276,7 @@ const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
 const uid=()=>Math.random().toString(36).slice(2,8);
-const SIMOPTS=[['','jen návod (bez simulace)'],['fac+','fazeta malá – přibrousit'],['fac-','fazeta velká – brousit míň'],['tab+','tabulka malá'],['tab-','tabulka velká'],['d+','průměr velký'],['d-','průměr malý'],['h+','kámen vysoký'],['h-','kámen nízký'],['pol:nedolesteno','leštění – nedoleštěná'],['pol:neprolesteno','leštění – neproleštěná'],['pol:spaleno','leštění – spálená'],['pol:zmuglovano','leštění – zmuglovaná']];
+const SIMOPTS=[['','jen návod (bez simulace)'],['fac+','fazeta malá – přibrousit'],['fac-','fazeta velká – brousit míň'],['tilt','fazeta křivá (nakloněná)'],['tab+','tabulka malá'],['tab-','tabulka velká'],['d+','průměr velký'],['d-','průměr malý'],['h+','kámen vysoký'],['h-','kámen nízký'],['pol:nedolesteno','leštění – nedoleštěná'],['pol:neprolesteno','leštění – neproleštěná'],['pol:spaleno','leštění – spálená'],['pol:zmuglovano','leštění – zmuglovaná']];
 const simLabel=v=>(SIMOPTS.find(o=>o[0]===v)||['',''])[1];
 function seedCatalog(){return [
   {id:'lesteni',name:'Leštění',pol:true,items:Object.keys(POL).map(k=>({id:k,name:POL[k],fix:DEF_POLTXT[k],key:k}))},
@@ -298,7 +299,7 @@ try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x){G={...G,...x,S:{.
   if(x.tol&&x.tol.tabD==null&&x.tol.tab!=null)G.tol.tabD=+(x.tol.tab/100*G.S.D).toFixed(4);}}catch(_){}
 if(!['demo','tool'].includes(G.mode))G.mode='demo';
 function save(){try{localStorage.setItem(LS,JSON.stringify({...G,demo:undefined}))}catch(_){}}
-const blank=()=>({e:{},sideP:0,sideK:0,pol:{}});
+const blank=()=>({e:{},sideP:0,sideK:0,pol:{},tilt:{}});
 let demo=G.demo||blank();
 let tr={pc:blank(),truth:[],marks:{f:{},g:[]},evald:false,no:0,res:null,fixed:false};
 let ui={sel:null,nums:true,deg:true,koty:true,spin:false,colors:true,yaw:-25,pitch:28,zoom:1,view:'free',meas:false,mk:[],mkA:null,mkDrag:null,catSec:null,catDef:null,pickSet:new Set()};
@@ -330,8 +331,8 @@ let D,NOM,M,MD;
 const part=()=>G.part||'all';
 const inPart=id=>part()==='all'||id[0]===part();
 const flipP=()=>part()==='P';
-function eff(p,mag){const e={};for(const f of D.F){let v=(p.e[f.id]||0);if(!f.table)v+=f.side==='P'?p.sideP:p.sideK;e[f.id]=v*mag}
-  return {e,chips:[],lem:{},tm:{w:[0,0],s:[0,0]}}}
+function eff(p,mag){const e={},tl={};for(const f of D.F){let v=(p.e[f.id]||0);if(!f.table)v+=f.side==='P'?p.sideP:p.sideK;e[f.id]=v*mag;const t=p.tilt&&p.tilt[f.id];if(t)tl[f.id]=[t[0]*mag,t[1]*mag]}
+  return {e,tilt:tl,chips:[],lem:{},tm:{w:[0,0],s:[0,0]}}}
 function rebuild(){D=design(G.S);NOM=measure(D,eff(blank(),1),4)}
 const drawnFace=f=>f.kind==='ball'?part()==='P':(f.kind==='fac'&&(part()==='P'?f.id[0]==='P':true));
 function recompute(){const p=pc();M=measure(D,eff(p,1),4);
@@ -344,7 +345,8 @@ function recompute(){const p=pc();M=measure(D,eff(p,1),4);
   let dmn=1e9;for(let k=0;k<16;k++){const a=k*11.25*D2R,ux=Math.cos(a),uy=Math.sin(a);let mx=-1e9,mn=1e9;for(const f of M.poly)for(const q of f.pts){const t=q[0]*ux+q[1]*uy;if(t>mx)mx=t;if(t<mn)mn=t}dmn=Math.min(dmn,mx-mn)}M.dMinC=dmn;
   const tf=M.poly.find(f=>f.id==='K9');let d4=0;if(tf){let mn=1e9;for(let k=0;k<8;k++){const a=k*22.5*D2R,ux=Math.cos(a),uy=Math.sin(a);let mx=-1e9,m2=1e9;for(const q of tf.pts){const t=q[0]*ux+q[1]*uy;if(t>mx)mx=t;if(t<m2)m2=t}mn=Math.min(mn,mx-m2)}d4=mn}M.d4=d4;}
 // stav fazety podle odchylky (v ukázce)
-function facState(id){const p=pc();const v=(p.e[id]||0);const t=G.tol.fac;return v>t?'mala':v<-t?'velka':'ok'}
+function isTilt(p,id){const t=p.tilt&&p.tilt[id];return !!(t&&(Math.abs(t[0])>1e-6||Math.abs(t[1])>1e-6))}
+function facState(id){const p=pc();if(isTilt(p,id))return 'kriva';const v=(p.e[id]||0);const t=G.tol.fac;return v>t?'mala':v<-t?'velka':'ok'}
 
 // ---------- vykreslení ----------
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let W=0,H=0,DPR=1,proj=[];
@@ -395,7 +397,7 @@ function draw(){
   for(const q of front){const f=q.f,lit=Math.max(0,-q.nr[1]*0.55+q.nr[2]*0.45);path(q.P);
     if(f.kind==='ball'){const c=mix(paper,ball,.35+.25*(1-lit));ctx.fillStyle=c;ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=1;ctx.stroke();continue}
     ctx.fillStyle=mix(paper,ink,.04+.14*(1-lit));ctx.fill();
-    if(showCol){const st=G.mode==='train'?facStateTr(f.id):facState(f.id);if(st==='mala'){ctx.fillStyle=hexA(small,.30);ctx.fill()}else if(st==='velka'){ctx.fillStyle=hexA(big,.30);ctx.fill()}}
+    if(showCol){const st=facState(f.id);if(st==='mala'){ctx.fillStyle=hexA(small,.30);ctx.fill()}else if(st==='velka'){ctx.fillStyle=hexA(big,.30);ctx.fill()}else if(st==='kriva'){ctx.fillStyle=hexA(warn,.34);ctx.fill()}}
     const pol=p.pol[f.id];
     if(pol){ctx.save();ctx.clip();
       if(pol==='spaleno'){ctx.fillStyle=hexA(warn,.55);ctx.fill()}
@@ -511,15 +513,15 @@ function render(){if(G.mode==='tool')computeTool();recompute();draw();dimBox();
   document.querySelectorAll('[data-part]').forEach(b=>b.classList.toggle('on',b.dataset.part===part()));
   if(RO&&ui.tab==='set')ui.tab='main';
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('act',b.dataset.tab===ui.tab));
-  document.getElementById('legend').innerHTML=G.mode==='demo'||G.mode==='tool'||ui.showCol||tr.done?`<span><i class="sw" style="background:var(--small)"></i>malá (málo ubráno)</span><span><i class="sw" style="background:var(--big)"></i>velká (moc ubráno)</span><span><i class="sw hatch"></i>leštění</span>`:'';
+  document.getElementById('legend').innerHTML=G.mode==='demo'||G.mode==='tool'||ui.showCol||tr.done?`<span><i class="sw" style="background:var(--small)"></i>malá (málo ubráno)</span><span><i class="sw" style="background:var(--big)"></i>velká (moc ubráno)</span><span><i class="sw" style="background:var(--warn)"></i>křivá</span><span><i class="sw hatch"></i>leštění</span>`:'';
   body.innerHTML=ui.tab==='set'?setTab():G.mode==='tool'?toolTab():demoTab();bind()}
-const stChip=st=>st==='mala'?'<span class="chip sm">malá</span>':st==='velka'?'<span class="chip bg">velká</span>':'<span class="chip okc">OK</span>';
+const stChip=st=>st==='mala'?'<span class="chip sm">malá</span>':st==='velka'?'<span class="chip bg">velká</span>':st==='kriva'?'<span class="chip" style="color:var(--warn)">křivá</span>':'<span class="chip okc">OK</span>';
 function devRow(id,label,val,kind){return `<div class="drow${kind==='side'||id==='K9'?' wide':''}${ui.sel===id?' sel':''}" data-row="${id}"><button class="lb" data-pick="${id}">${label}</button>
   <button class="pm" data-dec="${kind}|${id}" aria-label="méně">−</button><input class="num" data-val="${kind}|${id}" value="${toIn(val)}" inputmode="decimal"><button class="pm" data-inc="${kind}|${id}" aria-label="více">+</button>
   ${kind==='fac'?`${stChip(facState(id))}<button class="z0" data-zero="${kind}|${id}" title="Vynulovat toto pole" aria-label="Vynulovat">⟲</button><select data-pol="${id}" aria-label="leštění"><option value="">leštění OK</option>${Object.entries(POL).map(([a,b])=>`<option value="${a}"${pc().pol[id]===a?' selected':''}>${b}</option>`).join('')}</select>`:`<button class="z0" data-zero="${kind}|${id}" title="Vynulovat toto pole" aria-label="Vynulovat">⟲</button>`}</div>`}
 function polSel(id){return `<select data-pol="${id}" aria-label="leštění"><option value="">leštění OK</option>${Object.entries(POL).map(([a,b])=>`<option value="${a}"${pc().pol[id]===a?' selected':''}>${b}</option>`).join('')}</select>`}
 function demoProblems(){const t=G.tol.fac,p=demo;
-  const badF=D.F.filter(f=>!f.table&&inPart(f.id)&&Math.abs(p.e[f.id]||0)>t+1e-9).map(f=>'fazeta '+tag(f.id));
+  const badF=D.F.filter(f=>!f.table&&inPart(f.id)&&(Math.abs(p.e[f.id]||0)>t+1e-9||isTilt(p,f.id))).map(f=>'fazeta '+tag(f.id)+(isTilt(p,f.id)?' (křivá)':''));
   const pol=Object.keys(p.pol).filter(inPart).map(id=>'leštění '+(id==='K9'?'tabulka':tag(id)));
   const rows=measRows().filter(r=>!r.ok).map(r=>r.t);
   return [...new Set([...rows,...badF,...pol])];}
@@ -528,7 +530,7 @@ function demoStatus(){const pr=demoProblems();
     :`<div class="hint ok-b"><b style="color:var(--good);font-size:1.05rem">OK ✓</b> &nbsp;vše v toleranci</div>`;}
 function demoTab(){const p=demo,u=um()?'µm':'mm';const sf=ui.sel,v=sf?(p.e[sf]||0):0;const sbad=sf&&facState(sf)!=='ok';
   const selEdit=`<div class="vpm"><button class="pm" data-dadj="${sf}|1" title="málo ubráno = malá">+</button><button class="pm" data-dadj="${sf}|-1" title="moc ubráno = velká">−</button></div></div><div class="sstep"><span class="muted">Krok</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(x=>`<button data-step="${x}" class="${Math.abs(G.step-x)<1e-9?'on':''}">${fmt(x*1000,(x*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div><div class="selrow2">${polSel(sf)}<button class="z0" data-zero="fac|${sf}" title="Vynulovat tuto fazetu">⟲</button></div>`;
-  const sel=sf?`<div class="box selbox2"><div class="selrow"><div class="selinfo"><span class="tagf">${tag(sf)}</span> ${stChip(facState(sf))} <span class="n ${Math.abs(v)<5e-7?'okval':'badval'}">${sval(v)}</span>${sbad?` <span class="muted" style="font-size:.78rem">má být ${L(0)}</span>`:''}</div>${RO?'</div>':selEdit}</div>`:`<div class="hint">Klepni na fazetu na kameni${RO?' pro zobrazení hodnot.':' a uprav ji tlačítky <b>+</b> / <b>−</b> &nbsp;(+ = málo ubráno → malá, − = moc ubráno → velká).'}</div>`;
+  const sel=sf?`<div class="box selbox2"><div class="selrow"><div class="selinfo"><span class="tagf">${tag(sf)}</span> ${stChip(facState(sf))} <span class="n ${facState(sf)==='ok'?'okval':'badval'}">${sval(v)}</span>${isTilt(p,sf)?` <span class="muted" style="font-size:.78rem">křivá – srovnat fazetu</span>`:(sbad?` <span class="muted" style="font-size:.78rem">má být ${L(0)}</span>`:'')}</div>${RO?'</div>':selEdit}</div>`:`<div class="hint">Klepni na fazetu na kameni${RO?' pro zobrazení hodnot.':' a uprav ji tlačítky <b>+</b> / <b>−</b> &nbsp;(+ = málo ubráno → malá, − = moc ubráno → velká).'}</div>`;
   return `${demoStatus()}
   ${measTable(true)}
   ${catPick()}
@@ -776,9 +778,11 @@ function catPick(){const secs=G.catalog,sec=ui.catSec?secs.find(s=>s.id===ui.cat
   </details>`;}
 function applyDemoDefect(sim){const s=G.S.D/1.8/1000,mF=12*s,mT=20*s,mD=22*s,mH=24*s;
   let fs=(ui.sel&&/^[PK][1-8]$/.test(ui.sel))?ui.sel:'K1';
-  if(sim.startsWith('pol:')){demo.pol[fs]=sim.slice(4);ui.sel=fs;}
-  else if(sim==='fac+'){demo.e[fs]=mF;ui.sel=fs;}
-  else if(sim==='fac-'){demo.e[fs]=-mF;ui.sel=fs;}
+  const clr=id=>{demo.e[id]=0;delete demo.pol[id];if(demo.tilt)delete demo.tilt[id];};
+  if(sim.startsWith('pol:')){clr(fs);demo.pol[fs]=sim.slice(4);ui.sel=fs;}
+  else if(sim==='fac+'){clr(fs);demo.e[fs]=mF;ui.sel=fs;}
+  else if(sim==='fac-'){clr(fs);demo.e[fs]=-mF;ui.sel=fs;}
+  else if(sim==='tilt'){clr(fs);(demo.tilt||(demo.tilt={}))[fs]=[0.07,0];ui.sel=fs;}
   else if(sim==='tab+'){demo.e.K9=mT;}else if(sim==='tab-'){demo.e.K9=-mT;}
   else if(sim==='d+'){demo.sideK=mD;}else if(sim==='d-'){demo.sideK=-mD;}
   else if(sim==='h+'){demo.sideP=mH;}else if(sim==='h-'){demo.sideP=-mH;}
@@ -911,7 +915,7 @@ function bind(){const $=s=>body.querySelector(s),$$=s=>body.querySelectorAll(s),
   $$('[data-inc]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.inc.split('|');set(k,id,Math.round((get(k,id)+stp())*1e6)/1e6)});
   $$('[data-dec]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.dec.split('|');set(k,id,Math.round((get(k,id)-stp())*1e6)/1e6)});
   $$('[data-val]').forEach(i=>i.onchange=()=>{const [k,id]=i.dataset.val.split('|');const v=fromIn(i.value);if(v!==null)set(k,id,v)});
-  $$('[data-zero]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.zero.split('|');if(k!=='side')delete p.pol[id];set(k,id,0)});
+  $$('[data-zero]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.zero.split('|');if(k!=='side'){delete p.pol[id];if(p.tilt)delete p.tilt[id];}set(k,id,0)});
   $$('[data-dadj]').forEach(b=>b.onclick=()=>{const [id,d]=b.dataset.dadj.split('|');set('fac',id,Math.round((get('fac',id)+(+d<0?-G.step:G.step))*1e6)/1e6)});
   $$('[data-pol]').forEach(s=>s.onchange=()=>{if(s.value)p.pol[s.dataset.pol]=s.value;else delete p.pol[s.dataset.pol];G.demo=demo;save();render()});
   $$('[data-pick]').forEach(b=>b.onclick=()=>{ui.sel=b.dataset.pick.match(/^[PK]/)?b.dataset.pick:null;render()});
