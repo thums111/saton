@@ -266,7 +266,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='7.7';
+const VERSION='7.8';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -728,6 +728,21 @@ function simulateDefects(sims){const s=G.S.D/1.8/1000,p=blank(),truth=[],used=ne
     else if(sim==='h-'){p.sideP=-mH;truth.push({k:'sideP',mm:-mH});}}
   G.part='all';startTrain(p,truth);setView('free');}
 function simulateDefect(sim){simulateDefects([sim]);}
+function emptyTrainStone(){tr={pc:blank(),truth:[],marks:{f:{},g:[]},evald:false,no:1,res:null,fixed:false,log:[],moves:0,done:false,orig:blank()};ui.showCol=true;}
+function ensureTrainStone(){if(!tr.no)emptyTrainStone();}
+function setFacetDefect(id,kind){ensureTrainStone();const p=tr.pc,s=G.S.D/1.8/1000,mF=12*s;
+  delete p.pol[id];p.e[id]=0;tr.truth=tr.truth.filter(t=>t.id!==id);
+  if(kind==='fac+'){p.e[id]=mF;tr.truth.push({k:'fac',id,mm:mF});}
+  else if(kind==='fac-'){p.e[id]=-mF;tr.truth.push({k:'fac',id,mm:-mF});}
+  else if(kind.startsWith('pol:')){const key=kind.slice(4);p.pol[id]=key;tr.truth.push({k:'pol',id,pol:key});}
+  recompute();}
+function setGlobalDefect(kind){ensureTrainStone();const p=tr.pc,s=G.S.D/1.8/1000;
+  const map={'tab+':['K9',20*s],'tab-':['K9',-20*s],'d+':['sideK',22*s],'d-':['sideK',-22*s],'h+':['sideP',24*s],'h-':['sideP',-24*s]};
+  const [tgt,mm]=map[kind];
+  if(tgt==='K9'){p.e.K9=mm;tr.truth=tr.truth.filter(t=>t.k!=='tab');tr.truth.push({k:'tab',id:'K9',mm});}
+  else if(tgt==='sideK'){p.sideK=mm;tr.truth=tr.truth.filter(t=>t.k!=='sideK');tr.truth.push({k:'sideK',mm});}
+  else{p.sideP=mm;tr.truth=tr.truth.filter(t=>t.k!=='sideP');tr.truth.push({k:'sideP',mm});}
+  recompute();}
 function catPick(){const secs=G.catalog,sec=ui.catSec?secs.find(s=>s.id===ui.catSec):null,def=sec?sec.items.find(x=>x.id===ui.catDef):null;
   const simOf=d=>d?(d.key?'pol:'+d.key:(d.sim||'')):'';
   return `<details class="box"><summary><h3 style="display:inline">📋 Vada z katalogu – návod + simulace jedné vady</h3></summary>
@@ -774,19 +789,23 @@ function act(kind,id,dir){const p=tr.pc,s=G.step,Ls=v=>v<0.001?fmt(v*1000,(v*100
   tr.moves++;tr.log.unshift(t);recompute();const r=remaining();
   if(!r.n&&!r.rows.length&&!tr.done){tr.done=true;G.stats.pieces++;G.stats.found+=tr.moves;save()}}
 function trnTab(){const o=G.trOpt;
-  const dl=SIMOPTS.filter(x=>x[0]);
+  const selF=ui.sel&&/^[PK][1-8]$/.test(ui.sel);
   const setup=`<div class="box"><h3>Zadej vady na kámen</h3>
-    <div class="muted" style="margin-bottom:6px">Zaškrtni vady, které chceš na kameni, a dej Vytvořit. Pak je na kameni najdi a oprav.</div>
-    <div class="chk">${dl.map(x=>`<label><input type="checkbox" data-pickdef="${x[0]}"${ui.pickSet.has(x[0])?' checked':''}> ${x[1]}</label>`).join('')}</div>
-    <div class="row" style="margin-top:8px"><button class="pri big" id="buildDefs">▶ Vytvořit kámen${ui.pickSet.size?' ('+ui.pickSet.size+')':''}</button><button id="tDemo">Můj kámen z Ukázky</button><button class="tNew">Náhodné vady</button></div></div>`;
+    <div class="muted" style="margin-bottom:6px">Klepni na fazetu na kameni a vyber, jaká je to vada – nasadí se přímo na ni. Vady celého kamene přidáš tlačítky dole.</div>
+    ${selF?`<div class="hint" style="margin-bottom:4px"><b>Vybraná fazeta ${tag(ui.sel)} → udělej z ní:</b></div>
+      <div class="marks"><button data-mkdef="fac+|${ui.sel}">Malá</button><button data-mkdef="fac-|${ui.sel}">Velká</button><button data-mkdef="pol:nedolesteno|${ui.sel}">Nedoleštěná</button><button data-mkdef="pol:neprolesteno|${ui.sel}">Neproleštěná</button><button data-mkdef="pol:spaleno|${ui.sel}">Spálená</button><button data-mkdef="pol:zmuglovano|${ui.sel}">Zmuglovaná</button><button data-mkdef="none|${ui.sel}">Bez vady</button></div>`
+      :`<div class="muted" style="font-size:.85rem;padding:3px 0">↑ Nejdřív klepni na fazetu na kameni.</div>`}
+    <div style="margin-top:8px"><b style="font-size:.9rem">Vada celého kamene:</b>
+      <div class="marks"><button data-gdef="tab-">Tabulka malá</button><button data-gdef="tab+">Tabulka velká</button><button data-gdef="d+">Průměr velký</button><button data-gdef="d-">Průměr malý</button><button data-gdef="h+">Vysoký</button><button data-gdef="h-">Nízký</button></div></div>
+    <div class="row" style="margin-top:8px"><button id="emptyStone">Prázdný kámen</button><button class="tNew">Náhodné vady</button><button id="tDemo">Můj kámen z Ukázky</button></div></div>`;
   if(!tr.no)return `<div class="lead">Zadej vady na kámen (ručně níže, nebo jednu z katalogu s návodem). Pak kámen prohlížej jako pod mikroskopem (točit, přiblížit) a oprav: přibrousit, brousit méně, přeleštit.</div>`+setup+catPick();
   const r=remaining(),f=ui.sel,st=G.step;
-  let h=`<div class="row" style="justify-content:space-between"><h2>Kámen č. ${tr.no}</h2><span class="muted">korekcí: ${tr.moves}</span></div>`;
+  let h=`<div class="row" style="justify-content:space-between"><h2>Kámen č. ${tr.no}</h2><span class="muted">korekcí: ${tr.moves}</span></div>`+setup;
   if(G.stats.pieces)h+=`<div class="hint"><b>Statistika:</b> hotových kamenů ${G.stats.pieces} · korekcí celkem ${G.stats.found} · průměr ${(G.stats.found/G.stats.pieces).toFixed(1)} na kámen <button id="statReset" style="float:right;padding:1px 8px">Vynulovat</button></div>`;
   h+=tr.done?`<div class="hint ok-b"><b>Kámen je hotový.</b> Všechny fazety, tabulka, průměr i leštění sedí. Korekcí: ${tr.moves}.</div>`
     :`<div class="hint">Na kameni zbývá: <b>${r.n}</b> ${r.n===1?'vadná fazeta':r.n>=2&&r.n<=4?'vadné fazety':'vadných fazet'}${r.rows.length?` · mimo toleranci: ${r.rows.join(', ')}`:''}</div>`;
   h+=`<div class="row"><span>Krok korekce</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(v=>`<button data-step="${v}" class="${Math.abs(st-v)<1e-9?'on':''}">${fmt(v*1000,(v*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div>`;
-  h+=`<div class="box"><h3>Fazeta</h3>${f?`<div><span class="tagf">${tag(f)}</span>${ui.showCol||tr.done?' '+stChip(facStateTr(f)):''}${(ui.showCol||tr.done)&&facStateTr(f)!=='ok'?` <span class="n muted">${effOf(tr.pc,f)>0?'+':''}${L(effOf(tr.pc,f))}</span>`:''}</div>
+  h+=`<div class="box"><h3>Fazeta</h3>${f?`<div><span class="tagf">${tag(f)}</span>${ui.showCol||tr.done?' '+stChip(facStateTr(f)):''}${ui.showCol||tr.done?` <span class="n ${facStateTr(f)==='ok'?'okval':'badval'}">${effOf(tr.pc,f)>0?'+':''}${L(effOf(tr.pc,f))}</span>`:''}</div>
     <div class="marks"><button class="big" data-act="fac|${f}|-1">Malá → přibrousit</button><button class="big" data-act="fac|${f}|1">Velká → brousit méně</button><button class="big" data-act="pol|${f}|0">Přeleštit</button></div>`
     :'<div class="muted">Klepni na fazetu na kameni.</div>'}</div>
   <div class="box"><h3>Celý kámen</h3>
@@ -796,7 +815,7 @@ function trnTab(){const o=G.trOpt;
     ${measTable(true)}</div>
   <div class="row"><button id="tCol" class="${ui.showCol?'on':''}">${ui.showCol?'Skrýt barvy vad':'Ukázat barvy vad'}</button><button id="tReset">Začít znovu tento kámen</button><button class="pri tNew">Nový kámen</button></div>`;
   if(tr.log.length)h+=`<div class="box"><h3>Provedené korekce</h3><ol class="plain log">${tr.log.slice(0,30).map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
-  h+=setup+catPick();
+  h+=catPick();
   return h}
 function facStateTr(id){const v=effOf(tr.pc,id),t=G.tol.fac;return v>t?'mala':v<-t?'velka':'ok'}
 function setTab(){const S=G.S,T=G.tol,u=um()?'µm':'mm',st=um()?1:0.001;
@@ -891,8 +910,9 @@ function bind(){const $=s=>body.querySelector(s),$$=s=>body.querySelectorAll(s),
   $('#catSec')&&($('#catSec').onchange=e=>{ui.catSec=e.target.value||null;ui.catDef=null;render()});
   $('#catDef')&&($('#catDef').onchange=e=>{ui.catDef=e.target.value||null;render()});
   $('#catSim')&&($('#catSim').onclick=()=>{const sec=G.catalog.find(s=>s.id===ui.catSec),def=sec&&sec.items.find(x=>x.id===ui.catDef);if(!def)return;const sim=def.key?'pol:'+def.key:(def.sim||'');if(sim){simulateDefect(sim);render()}});
-  $$('[data-pickdef]').forEach(c=>c.onchange=()=>{const v=c.dataset.pickdef;if(c.checked)ui.pickSet.add(v);else ui.pickSet.delete(v);const bb=$('#buildDefs');if(bb)bb.textContent='▶ Vytvořit kámen'+(ui.pickSet.size?' ('+ui.pickSet.size+')':'');});
-  $('#buildDefs')&&($('#buildDefs').onclick=()=>{if(!ui.pickSet.size){alert('Zaškrtni aspoň jednu vadu.');return}simulateDefects([...ui.pickSet]);render()});
+  $$('[data-mkdef]').forEach(b=>b.onclick=()=>{const [kind,id]=b.dataset.mkdef.split('|');if(!id)return;setFacetDefect(id,kind);ui.sel=id;render()});
+  $$('[data-gdef]').forEach(b=>b.onclick=()=>{setGlobalDefect(b.dataset.gdef);render()});
+  $('#emptyStone')&&($('#emptyStone').onclick=()=>{emptyTrainStone();ui.sel=null;render()});
   $$('[data-secname]').forEach(t=>t.onchange=()=>{const sec=findSec(t.dataset.secname);if(sec){sec.name=t.value;save()}});
   $$('[data-dadd]').forEach(b=>b.onclick=()=>{const sec=findSec(b.dataset.dadd);if(sec){sec.items.push({id:uid(),name:'',fix:''});save();render()}});
   $$('[data-ddel]').forEach(b=>b.onclick=()=>{const [s,i]=b.dataset.ddel.split('|'),sec=findSec(s);if(sec){sec.items=sec.items.filter(x=>x.id!==i);save();render()}});
