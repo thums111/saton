@@ -259,10 +259,16 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='7.0';
+const VERSION='7.1';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
+const uid=()=>Math.random().toString(36).slice(2,8);
+function seedCatalog(){return [
+  {id:'lesteni',name:'Leštění',pol:true,items:Object.keys(POL).map(k=>({id:k,name:POL[k],fix:DEF_POLTXT[k],key:k}))},
+  {id:'brus',name:'Brus',items:[]},
+  {id:'tmeleni',name:'Tmelení',items:[]},
+  {id:'pretmeleni',name:'Přetmelení',items:[]}];}
 const fmt=(x,n=1)=>Number(x).toLocaleString('cs-CZ',{minimumFractionDigits:n,maximumFractionDigits:n});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -270,9 +276,11 @@ const LS='saton.v3';
 const DEFAULTS={S:{ball:2.0,cut1:0.10,D:1.80,tp:41.8,tc:33.7,tab:45},tol:{D:0.015,h:0.02,tab:3,fac:0.004},
   unit:'mm',polish:{...DEF_POLTXT},labels:{},mode:'demo',mag:5,step:0.005,part:'P',sort:'saton8',sizeIx:12,trOpt:{n:2,T:true,D:true,pol:true},
   tool:{rov:50,runit:'um',nShow:5,sel:0,nPieces:135,baBrusOut:500,baBrusIn:200,baLestOut:500,baLestIn:200,baBarLen:450,metodHTML:''},
+  catalog:seedCatalog(),
   stats:{pieces:0,found:0,total:0,falses:0}};
 let G=JSON.parse(JSON.stringify(DEFAULTS));
-try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x)G={...G,...x,S:{...G.S,...x.S},tol:{...G.tol,...x.tol},polish:{...G.polish,...x.polish},trOpt:{...G.trOpt,...x.trOpt},tool:{...G.tool,...x.tool}}}catch(_){}
+try{const x=JSON.parse(localStorage.getItem(LS)||'null');if(x){G={...G,...x,S:{...G.S,...x.S},tol:{...G.tol,...x.tol},polish:{...G.polish,...x.polish},trOpt:{...G.trOpt,...x.trOpt},tool:{...G.tool,...x.tool},catalog:x.catalog||G.catalog};
+  if(!x.catalog){const sec=G.catalog.find(s=>s.pol);if(sec)sec.items.forEach(it=>{if(it.key&&G.polish[it.key]!=null)it.fix=G.polish[it.key]});}}}catch(_){}
 if(!['demo','train','tool'].includes(G.mode))G.mode='demo';
 function save(){try{localStorage.setItem(LS,JSON.stringify({...G,demo:undefined}))}catch(_){}}
 const blank=()=>({e:{},sideP:0,sideK:0,pol:{}});
@@ -580,7 +588,7 @@ function methodHTML(){
    </div></div>`;
 }
 function rovLabel(){const mm=toolOuterMm(),um=Math.round(mm*1000),flat=Math.abs(um)<1;
-  const x0=16,x1=100,x2=184,half=x1-x0,midY=28,frac=Math.min(1,Math.abs(um)/120),off=flat?0:Math.max(6,18*frac),dir=um<0?-1:1,my=midY+dir*off;
+  const x0=10,x1=160,x2=310,half=x1-x0,midY=26,frac=Math.min(1,Math.abs(um)/120),off=flat?0:Math.max(6,16*frac),dir=um<0?-1:1,my=midY+dir*off;
   const mmAbs=Math.abs(mm),devEdge=mmAbs<1e-9?0:Math.abs(measure(D,eff(toolDevR(mmAbs),1),4).dMax-NOM.dMax);
   const fok=mmAbs<1e-9?1:(devEdge<=G.tol.D?1:G.tol.D/devEdge);
   const yAt=f=>midY+dir*off*(1-f),G_='var(--good)',R_='var(--big)',SW=8;
@@ -592,10 +600,10 @@ function rovLabel(){const mm=toolOuterMm(),um=Math.round(mm*1000),flat=Math.abs(
        +`<polyline points="${rb.toFixed(1)},${yb} ${x2},${midY}" fill="none" stroke="${R_}" stroke-width="${SW}" stroke-linecap="round"/>`;}
   const valTxt=flat?'rovina (0)':(um<0?'−':'+')+fmt(Math.abs(mm),3).replace('.',',')+' mm';
   const lcol=flat?'var(--muted)':'var(--accent)';
-  const svg=`<svg viewBox="0 0 200 60" style="width:200px;max-width:94%;height:auto;display:block;margin:4px auto 0">
-     <line x1="${x0}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="4 4"/>
-     ${path}<circle cx="${x1}" cy="${midY}" r="2.4" fill="var(--paper)" stroke="var(--muted)" stroke-width="1.5"/>
-     <text x="${x0}" y="57" font-size="9" fill="var(--muted)">kraj</text><text x="${x1}" y="57" font-size="9" fill="var(--muted)" text-anchor="middle">střed</text><text x="${x2}" y="57" font-size="9" fill="var(--muted)" text-anchor="end">kraj</text></svg>`;
+  const svg=`<svg viewBox="0 0 320 56" style="width:100%;max-width:560px;height:auto;display:block;margin:4px auto 0">
+     <line x1="${x0}" y1="${midY}" x2="${x2}" y2="${midY}" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="5 5"/>
+     ${path}<circle cx="${x1}" cy="${midY}" r="2.6" fill="var(--paper)" stroke="var(--muted)" stroke-width="1.5"/>
+     <text x="${x0}" y="53" font-size="9" fill="var(--muted)">kraj</text><text x="${x1}" y="53" font-size="9" fill="var(--muted)" text-anchor="middle">střed</text><text x="${x2}" y="53" font-size="9" fill="var(--muted)" text-anchor="end">kraj</text></svg>`;
   const okTxt=flat||fok>=0.999?'<b style="color:var(--good)">všechny v toleranci</b>':fok<=0.02?'<b style="color:var(--big)">mimo skoro vše</b>':'mimo od <b style="color:var(--big)">'+Math.round(fok*100)+' % poloměru</b> ke krajům';
   return `<div style="font-weight:700">Svalení: <b>${valTxt}</b>${flat?'':' · <b style="color:var(--accent);font-size:1.25em">'+(um<0?'A':'V')+'</b>'}</div><div style="font-size:.78rem;margin-top:1px">${okTxt}</div>${svg}`;}
 function mtblHTML(){const T=G.tol,mr=[['Průměr',L(M.dMax),Ln(NOM.dMax)+'±'+Ln(T.D),Math.abs(M.dMax-NOM.dMax)<=T.D+1e-9],['Výška',L(M.H),Ln(NOM.H)+'±'+Ln(T.h),Math.abs(M.H-NOM.H)<=T.h+1e-9],['Tabulka',fmt(M.tablePct||0)+'%',fmt(G.S.tab)+'±'+fmt(T.tab)+'%',Math.abs((M.tablePct||0)-G.S.tab)<=T.tab+1e-9]];
@@ -736,7 +744,20 @@ function setTab(){const S=G.S,T=G.tol,u=um()?'µm':'mm',st=um()?1:0.001;
   <div class="row"><b style="width:7em">Nástroj – brus</b><label>Ø vnější <input class="num" data-ba="baBrusOut" type="number" step="1" value="${G.tool.baBrusOut}"> mm</label><label>Ø vnitřní <input class="num" data-ba="baBrusIn" type="number" step="1" value="${G.tool.baBrusIn}"> mm</label></div>
   <div class="row"><b style="width:7em">Nástroj – leštička</b><label>Ø vnější <input class="num" data-ba="baLestOut" type="number" step="1" value="${G.tool.baLestOut}"> mm</label><label>Ø vnitřní <input class="num" data-ba="baLestIn" type="number" step="1" value="${G.tool.baLestIn}"> mm</label></div>
   <div class="row"><b style="width:7em">BA (přípravek)</b><label>délka <input class="num" data-ba="baBarLen" type="number" step="1" value="${G.tool.baBarLen}"> mm</label></div></div>
-  <div class="box"><h2>Leštění – co s tím</h2>${Object.keys(POL).map(a=>`<label><b>${POL[a]}</b><textarea data-pt="${a}">${esc(G.polish[a])}</textarea></label>`).join('')}</div>
+  <div class="box"><h2>Katalog vad – kde vzniká</h2>
+  <div class="muted" style="margin-bottom:6px">Sekce = kde vada vzniká (leštění, brus, tmelení…). V každé sekci si doplňuj vady a „co s tím". Leštění je napojené na trénink. Postupně rozšiřuj.</div>
+  ${G.catalog.map(sec=>`<div style="border:1px solid var(--line);border-radius:9px;padding:8px 9px;margin-bottom:9px">
+    <div class="row" style="justify-content:space-between;align-items:center;gap:6px">
+      ${sec.pol?`<b style="font-size:1.02rem">${esc(sec.name)} <span class="muted" style="font-size:.68rem;font-weight:400">· napojeno na trénink</span></b>`
+        :`<input data-secname="${sec.id}" value="${esc(sec.name)}" placeholder="název sekce" style="flex:1;font-weight:800;font-size:1.02rem;border:none;background:transparent;border-bottom:1px dashed var(--line)"><button class="z0" data-secdel="${sec.id}" title="Smazat sekci" aria-label="Smazat sekci">🗑</button>`}
+    </div>
+    ${sec.items.length?sec.items.map(it=>`<div style="border-top:1px solid var(--line);padding:6px 0 2px">
+      ${it.key?`<b>${esc(it.name)}</b>`:`<div class="row" style="gap:6px;align-items:center"><input data-dname="${sec.id}|${it.id}" value="${esc(it.name)}" placeholder="název vady" style="flex:1;font-weight:700"><button class="z0" data-ddel="${sec.id}|${it.id}" title="Smazat vadu" aria-label="Smazat vadu">✕</button></div>`}
+      <textarea data-dfix="${sec.id}|${it.id}" rows="2" placeholder="co s tím / popis příčiny">${esc(it.fix||'')}</textarea></div>`).join('')
+      :'<div class="muted" style="font-size:.78rem;padding:6px 0">Zatím žádná vada – přidej níže.</div>'}
+    <div class="row" style="margin-top:6px"><button data-dadd="${sec.id}" style="font-size:.85rem">+ přidat vadu</button></div>
+  </div>`).join('')}
+  <div class="row"><button data-secadd="1">+ přidat sekci (kde vzniká vada)</button></div></div>
   <div class="row"><button id="resetAll">Vrátit výchozí nastavení</button></div>`}
 function bind(){const $=s=>body.querySelector(s),$$=s=>body.querySelectorAll(s),p=pc();
   if(G.mode==='tool'){
@@ -794,7 +815,14 @@ function bind(){const $=s=>body.querySelector(s),$$=s=>body.querySelectorAll(s),
   $$('[data-len]').forEach(i=>i.onchange=()=>{const [o,k]=i.dataset.len.split('|'),v=fromIn(i.value);if(v===null||v<=0)return;(o==='S'?G.S:G.tol)[k]=v;reb()});
   $$('[data-num]').forEach(i=>i.onchange=()=>{const [o,k]=i.dataset.num.split('|'),v=parseFloat(String(i.value).replace(',','.'));if(!(v>0))return;(o==='S'?G.S:G.tol)[k]=v;reb()});
   $$('[data-lbl]').forEach(i=>i.onchange=()=>{G.labels[i.dataset.lbl]=i.value.trim()||i.dataset.lbl.slice(1);save();render()});
-  $$('[data-pt]').forEach(t=>t.onchange=()=>{G.polish[t.dataset.pt]=t.value;save()});
+  const findSec=id=>G.catalog.find(s=>s.id===id);
+  $$('[data-dfix]').forEach(t=>t.onchange=()=>{const [s,i]=t.dataset.dfix.split('|'),sec=findSec(s);if(!sec)return;const it=sec.items.find(x=>x.id===i);if(!it)return;it.fix=t.value;if(it.key)G.polish[it.key]=t.value;save()});
+  $$('[data-dname]').forEach(t=>t.onchange=()=>{const [s,i]=t.dataset.dname.split('|'),sec=findSec(s),it=sec&&sec.items.find(x=>x.id===i);if(it){it.name=t.value;save()}});
+  $$('[data-secname]').forEach(t=>t.onchange=()=>{const sec=findSec(t.dataset.secname);if(sec){sec.name=t.value;save()}});
+  $$('[data-dadd]').forEach(b=>b.onclick=()=>{const sec=findSec(b.dataset.dadd);if(sec){sec.items.push({id:uid(),name:'',fix:''});save();render()}});
+  $$('[data-ddel]').forEach(b=>b.onclick=()=>{const [s,i]=b.dataset.ddel.split('|'),sec=findSec(s);if(sec){sec.items=sec.items.filter(x=>x.id!==i);save();render()}});
+  $$('[data-secadd]').forEach(b=>b.onclick=()=>{G.catalog.push({id:uid(),name:'Nová sekce',items:[]});save();render()});
+  $$('[data-secdel]').forEach(b=>b.onclick=()=>{const sec=findSec(b.dataset.secdel);if(!sec)return;if(sec.items.length&&!confirm('Smazat celou sekci „'+sec.name+'" i s vadami?'))return;G.catalog=G.catalog.filter(x=>x.id!==b.dataset.secdel);save();render()});
   $('#resetAll')&&($('#resetAll').onclick=e=>{if(e.target.dataset.c!=='1'){e.target.dataset.c='1';e.target.textContent='Opravdu? Klikni znovu';return}
     const keep={stats:G.stats};G={...JSON.parse(JSON.stringify(DEFAULTS)),...keep};demo=blank();reb()});
 }
