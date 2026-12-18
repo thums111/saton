@@ -266,11 +266,13 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='7.4';
+const VERSION='7.5';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
 const uid=()=>Math.random().toString(36).slice(2,8);
+const SIMOPTS=[['','jen návod (bez simulace)'],['fac+','fazeta malá – přibrousit'],['fac-','fazeta velká – brousit míň'],['tab+','tabulka malá'],['tab-','tabulka velká'],['d+','průměr velký'],['d-','průměr malý'],['h+','kámen vysoký'],['h-','kámen nízký'],['pol:nedolesteno','leštění – nedoleštěná'],['pol:neprolesteno','leštění – neproleštěná'],['pol:spaleno','leštění – spálená'],['pol:zmuglovano','leštění – zmuglovaná']];
+const simLabel=v=>(SIMOPTS.find(o=>o[0]===v)||['',''])[1];
 function seedCatalog(){return [
   {id:'lesteni',name:'Leštění',pol:true,items:Object.keys(POL).map(k=>({id:k,name:POL[k],fix:DEF_POLTXT[k],key:k}))},
   {id:'brus',name:'Brus',items:[]},
@@ -295,7 +297,7 @@ function save(){try{localStorage.setItem(LS,JSON.stringify({...G,demo:undefined}
 const blank=()=>({e:{},sideP:0,sideK:0,pol:{}});
 let demo=G.demo||blank();
 let tr={pc:blank(),truth:[],marks:{f:{},g:[]},evald:false,no:0,res:null,fixed:false};
-let ui={sel:null,nums:true,deg:true,koty:true,spin:false,colors:true,yaw:-25,pitch:28,zoom:1,view:'free',meas:false,mk:[],mkA:null,mkDrag:null};
+let ui={sel:null,nums:true,deg:true,koty:true,spin:false,colors:true,yaw:-25,pitch:28,zoom:1,view:'free',meas:false,mk:[],mkA:null,mkDrag:null,catSec:null,catDef:null};
 let toolStone=blank();
 const pc=()=>G.mode==='demo'?demo:G.mode==='tool'?toolStone:tr.pc;
 const lbl=id=>id==='K9'?'T':(G.labels[id]??id.slice(1));
@@ -710,6 +712,29 @@ function newTrain(){const o={...G.trOpt,P:part()!=='K',K:part()!=='P'},s=G.S.D/1
     else{const ps=[...(o.P?['P']:[]),...(o.K?['K']:[]),...(o.T&&o.K?['T']:[])];if(!ps.length)ps.push('P','K');let id,g=0;
       do{const sd=pick(ps);id=sd==='T'?'K9':sd+(1+Math.floor(Math.random()*8));g++}while(used.has(id)&&g<50);used.add(id);const pol=pick(Object.keys(POL));p.pol[id]=pol;truth.push({k:'pol',id,pol})}}
   startTrain(p,truth)}
+function simulateDefect(sim){const s=G.S.D/1.8/1000,p=blank(),truth=[],rid=side=>side+(1+Math.floor(Math.random()*8));
+  const mF=12*s,mT=20*s,mD=22*s,mH=24*s;
+  if(sim.startsWith('pol:')){const key=sim.slice(4),id=rid('K');p.pol[id]=key;truth.push({k:'pol',id,pol:key});}
+  else if(sim==='fac+'){const id=rid('K');p.e[id]=mF;truth.push({k:'fac',id,mm:mF});}
+  else if(sim==='fac-'){const id=rid('K');p.e[id]=-mF;truth.push({k:'fac',id,mm:-mF});}
+  else if(sim==='tab+'){p.e.K9=mT;truth.push({k:'tab',id:'K9',mm:mT});}
+  else if(sim==='tab-'){p.e.K9=-mT;truth.push({k:'tab',id:'K9',mm:-mT});}
+  else if(sim==='d+'){p.sideK=mD;truth.push({k:'sideK',mm:mD});}
+  else if(sim==='d-'){p.sideK=-mD;truth.push({k:'sideK',mm:-mD});}
+  else if(sim==='h+'){p.sideP=mH;truth.push({k:'sideP',mm:mH});}
+  else if(sim==='h-'){p.sideP=-mH;truth.push({k:'sideP',mm:-mH});}
+  G.part='all';startTrain(p,truth);setView('free');}
+function catPick(){const secs=G.catalog,sec=ui.catSec?secs.find(s=>s.id===ui.catSec):null,def=sec?sec.items.find(x=>x.id===ui.catDef):null;
+  const simOf=d=>d?(d.key?'pol:'+d.key:(d.sim||'')):'';
+  return `<details class="box" open><summary><h3 style="display:inline">📋 Vada z katalogu – simulace & návod</h3></summary>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
+      <label>Kde vzniká <select id="catSec"><option value="">— vyber —</option>${secs.map(s=>`<option value="${s.id}"${s.id===ui.catSec?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label>
+      ${sec?`<label>Vada <select id="catDef"><option value="">— vyber —</option>${sec.items.map(it=>`<option value="${it.id}"${it.id===ui.catDef?' selected':''}>${esc(it.name||'(bez názvu)')}</option>`).join('')}</select></label>`:''}
+    </div>
+    ${def?`<div class="hint" style="margin-top:8px"><b>Jak odstranit – ${esc(def.name||'vada')}:</b><br>${esc(def.fix||'(návod zatím nevyplněn – doplň v Nastavení)')}</div>
+      <div class="row" style="margin-top:6px">${simOf(def)?`<button class="pri" id="catSim">▶ Nasimulovat na kameni</button><span class="muted" style="font-size:.8rem">${esc(simLabel(simOf(def)))}</span>`:`<span class="muted" style="font-size:.85rem">Vizuální/procesní vada – simulace není, řiď se návodem. (Simulaci lze přiřadit v Nastavení.)</span>`}</div>`
+     :sec&&!sec.items.length?'<div class="muted" style="margin-top:6px;font-size:.85rem">V této sekci zatím nejsou vady – doplň je v Nastavení.</div>':''}
+  </details>`;}
 function startTrain(p,truth){tr={pc:p,truth,marks:{f:{},g:[]},evald:false,no:tr.no+1,res:null,fixed:false,log:[],moves:0,done:false,orig:JSON.parse(JSON.stringify(p))};ui.sel=null;ui.showCol=true}
 // vlastní kámen z ukázky → trénink
 function fromDemo(){const p=JSON.parse(JSON.stringify(demo)),t=G.tol.fac,truth=[];
@@ -749,9 +774,9 @@ function trnTab(){const o=G.trOpt;
     <div class="muted">Vady budou jen na: <b>${({P:'1. straně',K:'2. straně',all:'celém kameni'})[part()]}</b> (přepíná se nad kamenem)</div>${[...(part()!=='P'?[['T','Tabulka']]:[]),['D',part()==='P'?'Úběr 1. strany (výška)':part()==='K'?'Průměr':'Průměr / úběr strany'],['pol','Leštění']].map(([k,t])=>`<label><input type="checkbox" data-opt="${k}"${o[k]?' checked':''}> ${t}</label>`).join('')}</div>
     <div class="row"><label>Počet vadných fazet <select id="optN">${[1,2,3,4,5,6].map(n=>`<option${o.n===n?' selected':''}>${n}</option>`).join('')}</select></label></div>
     <div class="row"><button class="pri big tNew">Nový kámen</button><button id="tDemo">Můj kámen z Ukázky</button></div></details>`;
-  if(!tr.no)return `<div class="lead">Dostaneš vybroušený kámen s vadami. Prohlížej ho jako pod mikroskopem (točit, přiblížit, vady ×5). Vyber fazetu a proveď korekci: přibrousit, brousit méně, přeleštit. Kámen se hned změní. Pokračuj, dokud není hotový.</div>`+setup;
+  if(!tr.no)return catPick()+`<div class="lead">Dostaneš vybroušený kámen s vadami. Prohlížej ho jako pod mikroskopem (točit, přiblížit, vady ×5). Vyber fazetu a proveď korekci: přibrousit, brousit méně, přeleštit. Kámen se hned změní. Pokračuj, dokud není hotový.</div>`+setup;
   const r=remaining(),f=ui.sel,st=G.step;
-  let h=`<div class="row" style="justify-content:space-between"><h2>Kámen č. ${tr.no}</h2><span class="muted">korekcí: ${tr.moves}</span></div>`;
+  let h=catPick()+`<div class="row" style="justify-content:space-between"><h2>Kámen č. ${tr.no}</h2><span class="muted">korekcí: ${tr.moves}</span></div>`;
   if(G.stats.pieces)h+=`<div class="hint"><b>Statistika:</b> hotových kamenů ${G.stats.pieces} · korekcí celkem ${G.stats.found} · průměr ${(G.stats.found/G.stats.pieces).toFixed(1)} na kámen <button id="statReset" style="float:right;padding:1px 8px">Vynulovat</button></div>`;
   h+=tr.done?`<div class="hint ok-b"><b>Kámen je hotový.</b> Všechny fazety, tabulka, průměr i leštění sedí. Korekcí: ${tr.moves}.</div>`
     :`<div class="hint">Na kameni zbývá: <b>${r.n}</b> ${r.n===1?'vadná fazeta':r.n>=2&&r.n<=4?'vadné fazety':'vadných fazet'}${r.rows.length?` · mimo toleranci: ${r.rows.join(', ')}`:''}</div>`;
@@ -791,7 +816,7 @@ function setTab(){const S=G.S,T=G.tol,u=um()?'µm':'mm',st=um()?1:0.001;
         :`<input data-secname="${sec.id}" value="${esc(sec.name)}" placeholder="název sekce" style="flex:1;font-weight:800;font-size:1.02rem;border:none;background:transparent;border-bottom:1px dashed var(--line)"><button class="z0" data-secdel="${sec.id}" title="Smazat sekci" aria-label="Smazat sekci">🗑</button>`}
     </div>
     ${sec.items.length?sec.items.map(it=>`<div style="border-top:1px solid var(--line);padding:6px 0 2px">
-      ${it.key?`<b>${esc(it.name)}</b>`:`<div class="row" style="gap:6px;align-items:center"><input data-dname="${sec.id}|${it.id}" value="${esc(it.name)}" placeholder="název vady" style="flex:1;font-weight:700"><button class="z0" data-ddel="${sec.id}|${it.id}" title="Smazat vadu" aria-label="Smazat vadu">✕</button></div>`}
+      ${it.key?`<b>${esc(it.name)}</b>`:`<div class="row" style="gap:6px;align-items:center"><input data-dname="${sec.id}|${it.id}" value="${esc(it.name)}" placeholder="název vady" style="flex:1;font-weight:700"><button class="z0" data-ddel="${sec.id}|${it.id}" title="Smazat vadu" aria-label="Smazat vadu">✕</button></div><label class="muted" style="font-size:.78rem;display:block;margin-top:4px">Simulace v tréninku: <select data-dsim="${sec.id}|${it.id}">${SIMOPTS.map(o=>`<option value="${o[0]}"${(it.sim||'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></label>`}
       <textarea data-dfix="${sec.id}|${it.id}" rows="2" placeholder="co s tím / popis příčiny">${esc(it.fix||'')}</textarea></div>`).join('')
       :'<div class="muted" style="font-size:.78rem;padding:6px 0">Zatím žádná vada – přidej níže.</div>'}
     <div class="row" style="margin-top:6px"><button data-dadd="${sec.id}" style="font-size:.85rem">+ přidat vadu</button></div>
@@ -857,6 +882,10 @@ function bind(){const $=s=>body.querySelector(s),$$=s=>body.querySelectorAll(s),
   const findSec=id=>G.catalog.find(s=>s.id===id);
   $$('[data-dfix]').forEach(t=>t.onchange=()=>{const [s,i]=t.dataset.dfix.split('|'),sec=findSec(s);if(!sec)return;const it=sec.items.find(x=>x.id===i);if(!it)return;it.fix=t.value;if(it.key)G.polish[it.key]=t.value;save()});
   $$('[data-dname]').forEach(t=>t.onchange=()=>{const [s,i]=t.dataset.dname.split('|'),sec=findSec(s),it=sec&&sec.items.find(x=>x.id===i);if(it){it.name=t.value;save()}});
+  $$('[data-dsim]').forEach(s=>s.onchange=()=>{const [sc,i]=s.dataset.dsim.split('|'),sec=findSec(sc),it=sec&&sec.items.find(x=>x.id===i);if(it){it.sim=s.value;save()}});
+  $('#catSec')&&($('#catSec').onchange=e=>{ui.catSec=e.target.value||null;ui.catDef=null;render()});
+  $('#catDef')&&($('#catDef').onchange=e=>{ui.catDef=e.target.value||null;render()});
+  $('#catSim')&&($('#catSim').onclick=()=>{const sec=G.catalog.find(s=>s.id===ui.catSec),def=sec&&sec.items.find(x=>x.id===ui.catDef);if(!def)return;const sim=def.key?'pol:'+def.key:(def.sim||'');if(sim){simulateDefect(sim);render()}});
   $$('[data-secname]').forEach(t=>t.onchange=()=>{const sec=findSec(t.dataset.secname);if(sec){sec.name=t.value;save()}});
   $$('[data-dadd]').forEach(b=>b.onclick=()=>{const sec=findSec(b.dataset.dadd);if(sec){sec.items.push({id:uid(),name:'',fix:''});save();render()}});
   $$('[data-ddel]').forEach(b=>b.onclick=()=>{const [s,i]=b.dataset.ddel.split('|'),sec=findSec(s);if(sec){sec.items=sec.items.filter(x=>x.id!==i);save();render()}});
