@@ -266,7 +266,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='7.8';
+const VERSION='7.9';
 const POL={nedolesteno:'nedoleštěná',neprolesteno:'neproleštěná',spaleno:'spálená',zmuglovano:'zmuglovaná'};
 const DEF_POLTXT={nedolesteno:'Doleštit, zkontrolovat přítlak a rovinnost.',neprolesteno:'Přeleštit, zkontrolovat čas leštění a kotouč.',
   spaleno:'Snížit přítlak a otáčky, zkontrolovat chlazení, přebrousit a přeleštit.',zmuglovano:'Kámen se kýve nebo je měkký podklad. Přebrousit a přeleštit.'};
@@ -305,6 +305,7 @@ const tag=id=>id==='K9'?'tabulka':(id[0]==='P'?'1.':'2.')+' '+lbl(id);
 const um=()=>G.unit==='um';
 const L=v=>um()?fmt(v*1000,1)+' µm':fmt(v,3)+' mm';
 const Ln=v=>um()?fmt(v*1000,1):fmt(v,3);
+const sval=v=>{v=Math.abs(v)<5e-7?0:v;return (v>0?'+':'')+L(v);};
 const STEP=()=>um()?0.001:0.001;
 const fromIn=s=>{const v=parseFloat(String(s).replace(',','.'));return isNaN(v)?null:(um()?v/1000:v)};
 const toIn=v=>String(um()?Math.round(v*10000)/10:Math.round(v*10000)/10000);
@@ -512,7 +513,7 @@ function devRow(id,label,val,kind){return `<div class="drow${kind==='side'||id==
   ${kind==='fac'?`${stChip(facState(id))}<button class="z0" data-zero="${kind}|${id}" title="Vynulovat toto pole" aria-label="Vynulovat">⟲</button><select data-pol="${id}" aria-label="leštění"><option value="">leštění OK</option>${Object.entries(POL).map(([a,b])=>`<option value="${a}"${pc().pol[id]===a?' selected':''}>${b}</option>`).join('')}</select>`:`<button class="z0" data-zero="${kind}|${id}" title="Vynulovat toto pole" aria-label="Vynulovat">⟲</button>`}</div>`}
 function polSel(id){return `<select data-pol="${id}" aria-label="leštění"><option value="">leštění OK</option>${Object.entries(POL).map(([a,b])=>`<option value="${a}"${pc().pol[id]===a?' selected':''}>${b}</option>`).join('')}</select>`}
 function demoTab(){const p=demo,u=um()?'µm':'mm';const sf=ui.sel,v=sf?(p.e[sf]||0):0;
-  const sel=sf?`<div class="box selbox2"><div class="selrow"><div class="selinfo"><span class="tagf">${tag(sf)}</span> ${stChip(facState(sf))} <span class="n ${v?'badval':'okval'}">${v>0?'+':''}${L(v)}</span></div><div class="vpm"><button class="pm" data-dadj="${sf}|1" title="málo ubráno = malá">+</button><button class="pm" data-dadj="${sf}|-1" title="moc ubráno = velká">−</button></div></div><div class="sstep"><span class="muted">Krok</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(x=>`<button data-step="${x}" class="${Math.abs(G.step-x)<1e-9?'on':''}">${fmt(x*1000,(x*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div><div class="selrow2">${polSel(sf)}<button class="z0" data-zero="fac|${sf}" title="Vynulovat tuto fazetu">⟲</button></div></div>`:`<div class="hint">Klepni na fazetu na kameni a uprav ji tlačítky <b>+</b> / <b>−</b> &nbsp;(+ = málo ubráno → malá, − = moc ubráno → velká).</div>`;
+  const sel=sf?`<div class="box selbox2"><div class="selrow"><div class="selinfo"><span class="tagf">${tag(sf)}</span> ${stChip(facState(sf))} <span class="n ${Math.abs(v)<5e-7?'okval':'badval'}">${sval(v)}</span></div><div class="vpm"><button class="pm" data-dadj="${sf}|1" title="málo ubráno = malá">+</button><button class="pm" data-dadj="${sf}|-1" title="moc ubráno = velká">−</button></div></div><div class="sstep"><span class="muted">Krok</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(x=>`<button data-step="${x}" class="${Math.abs(G.step-x)<1e-9?'on':''}">${fmt(x*1000,(x*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div><div class="selrow2">${polSel(sf)}<button class="z0" data-zero="fac|${sf}" title="Vynulovat tuto fazetu">⟲</button></div></div>`:`<div class="hint">Klepni na fazetu na kameni a uprav ji tlačítky <b>+</b> / <b>−</b> &nbsp;(+ = málo ubráno → malá, − = moc ubráno → velká).</div>`;
   return `${measTable(true)}
   ${sel}
   <div class="box"><h3>Celý kámen (${u})</h3>
@@ -805,7 +806,7 @@ function trnTab(){const o=G.trOpt;
   h+=tr.done?`<div class="hint ok-b"><b>Kámen je hotový.</b> Všechny fazety, tabulka, průměr i leštění sedí. Korekcí: ${tr.moves}.</div>`
     :`<div class="hint">Na kameni zbývá: <b>${r.n}</b> ${r.n===1?'vadná fazeta':r.n>=2&&r.n<=4?'vadné fazety':'vadných fazet'}${r.rows.length?` · mimo toleranci: ${r.rows.join(', ')}`:''}</div>`;
   h+=`<div class="row"><span>Krok korekce</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(v=>`<button data-step="${v}" class="${Math.abs(st-v)<1e-9?'on':''}">${fmt(v*1000,(v*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div>`;
-  h+=`<div class="box"><h3>Fazeta</h3>${f?`<div><span class="tagf">${tag(f)}</span>${ui.showCol||tr.done?' '+stChip(facStateTr(f)):''}${ui.showCol||tr.done?` <span class="n ${facStateTr(f)==='ok'?'okval':'badval'}">${effOf(tr.pc,f)>0?'+':''}${L(effOf(tr.pc,f))}</span>`:''}</div>
+  h+=`<div class="box"><h3>Fazeta</h3>${f?`<div><span class="tagf">${tag(f)}</span>${ui.showCol||tr.done?' '+stChip(facStateTr(f)):''}${ui.showCol||tr.done?` <span class="n ${facStateTr(f)==='ok'?'okval':'badval'}">${sval(effOf(tr.pc,f))}</span>`:''}</div>
     <div class="marks"><button class="big" data-act="fac|${f}|-1">Malá → přibrousit</button><button class="big" data-act="fac|${f}|1">Velká → brousit méně</button><button class="big" data-act="pol|${f}|0">Přeleštit</button></div>`
     :'<div class="muted">Klepni na fazetu na kameni.</div>'}</div>
   <div class="box"><h3>Celý kámen</h3>
