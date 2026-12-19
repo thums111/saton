@@ -287,7 +287,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='9.5';
+const VERSION='9.6';
 const EDITCODE='saton-edit';
 const qEdit=new URLSearchParams(location.search).get('edit')===EDITCODE;
 if(qEdit){try{localStorage.setItem('saton_edit','1')}catch(_){}}
@@ -322,7 +322,7 @@ function save(){try{localStorage.setItem(LS,JSON.stringify({...G,demo:undefined}
 const blank=()=>({e:{},sideP:0,sideK:0,pol:{},tilt:{}});
 let demo=G.demo||blank();
 let tr={pc:blank(),truth:[],marks:{f:{},g:[]},evald:false,no:0,res:null,fixed:false};
-let ui={sel:null,nums:true,deg:true,koty:true,spin:false,colors:true,yaw:-25,pitch:28,zoom:1,view:'free',meas:false,mk:[],mkA:null,mkDrag:null,catSec:null,catDef:null,pickSet:new Set(),manOpen:false};
+let ui={sel:null,nums:true,deg:true,koty:true,spin:false,colors:true,yaw:-25,pitch:28,zoom:1,view:'free',meas:false,mk:[],mkA:null,mkDrag:null,catSec:null,catDef:null,pickSet:new Set(),manOpen:false,panX:0,panY:0};
 let toolStone=blank();
 const pc=()=>G.mode==='demo'?demo:G.mode==='tool'?toolStone:tr.pc;
 const lbl=id=>id==='K9'?'T':(G.labels[id]??id.slice(1));
@@ -377,8 +377,8 @@ function rot(p){if(flipP())p=[p[0],-p[1],-p[2]];const y=ui.yaw*D2R,pt=ui.pitch*D
 const zc=()=>MD?MD.zmid:0;
 function Kz(){const ortho=(ui.pitch===90||ui.pitch===-90||Math.abs(ui.pitch)<42)&&part()!=='all';const deg=ui.deg&&(ui.pitch===90||ui.pitch===-90)&&part()!=='all';
   const fit=ui.koty&&ortho?0.64:deg?0.74:0.86;return Math.min(W,H)*fit/(2*(MD?MD.fit:G.S.D/2))*ui.zoom}
-function scr(p){const r=rot([p[0],p[1],p[2]-zc()]),k=Kz(),mx=flipP()?-1:1;return [W/2+mx*k*r[0],H/2-k*r[2],r[1]]}
-function unproj(sx,sy){const k=Kz(),mx=flipP()?-1:1;const X=(sx-W/2)/(mx*k),Z=(H/2-sy)/k;
+function scr(p){const r=rot([p[0],p[1],p[2]-zc()]),k=Kz(),mx=flipP()?-1:1;return [W/2+ui.panX+mx*k*r[0],H/2+ui.panY-k*r[2],r[1]]}
+function unproj(sx,sy){const k=Kz(),mx=flipP()?-1:1;const X=(sx-W/2-ui.panX)/(mx*k),Z=(H/2+ui.panY-sy)/k;
   const y=ui.yaw*D2R,pt=ui.pitch*D2R,cy=Math.cos(y),sy_=Math.sin(y),cp=Math.cos(pt),sp=Math.sin(pt);
   const y1=Z*sp,z1=Z*cp,x1=X;let p0=x1*cy+y1*sy_,p1=-x1*sy_+y1*cy,p2=z1;
   return flipP()?[p0,-p1,zc()-p2]:[p0,p1,zc()+p2];}
@@ -448,12 +448,12 @@ function draw(){
   if((ui.mk.length||ui.mkA)&&!ui.spin)drawMeas();
 }
 function koText(x,y,t,ax){ctx.save();ctx.font='600 12px "JetBrains Mono",monospace';ctx.fillStyle=css('--accent');
-  if(ax==='v'){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,x+5,y)}else{ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(t,x,y+5)}ctx.restore()}
+  if(ax==='v'){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,x+5,y)}else if(ax==='vl'){ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(t,x-5,y)}else{ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(t,x,y+5)}ctx.restore()}
 function arrowV(x,y,dir){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+dir*7);ctx.lineTo(x+3,y+dir*7);ctx.closePath();ctx.fill()}
 function arrowH(x,y,dir){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dir*7,y-3);ctx.lineTo(x+dir*7,y+3);ctx.closePath();ctx.fill()}
-function dimV(x,y1,y2,label,xw){const c=css('--accent');const lo=Math.min(y1,y2),hi=Math.max(y1,y2);
+function dimV(x,y1,y2,label,xw,side){const c=css('--accent');const lo=Math.min(y1,y2),hi=Math.max(y1,y2);
   if(xw!=null){ctx.strokeStyle=hexA(c,.3);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xw,y1);ctx.lineTo(x+5,y1);ctx.moveTo(xw,y2);ctx.lineTo(x+5,y2);ctx.stroke()}
-  ctx.strokeStyle=hexA(c,.8);ctx.fillStyle=hexA(c,.8);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,lo);ctx.lineTo(x,hi);ctx.stroke();arrowV(x,lo,1);arrowV(x,hi,-1);koText(x,(y1+y2)/2,label,'v')}
+  ctx.strokeStyle=hexA(c,.8);ctx.fillStyle=hexA(c,.8);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,lo);ctx.lineTo(x,hi);ctx.stroke();arrowV(x,lo,1);arrowV(x,hi,-1);koText(x,(y1+y2)/2,label,side==='left'?'vl':'v')}
 function dimH(x1,x2,y,label,yw){const c=css('--accent');const lo=Math.min(x1,x2),hi=Math.max(x1,x2);
   if(yw!=null){ctx.strokeStyle=hexA(c,.3);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x1,yw);ctx.lineTo(x1,y+5);ctx.moveTo(x2,yw);ctx.lineTo(x2,y+5);ctx.stroke()}
   ctx.strokeStyle=hexA(c,.8);ctx.fillStyle=hexA(c,.8);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(lo,y);ctx.lineTo(hi,y);ctx.stroke();arrowH(lo,y,1);arrowH(hi,y,-1);koText((x1+x2)/2,y,label,'h')}
@@ -463,7 +463,7 @@ function drawKoty(){const bok=Math.abs(ui.pitch)<42,top=Math.abs(ui.pitch)>66;co
   if(bok){
     if(part()==='P'){const a=scr([0,0,MD.zmax]),b=scr([0,0,MD.zmin]);dimV(xR+34,a[1],b[1],'H '+Ln(MD.zmax-MD.zmin),xR)}
     else{const t=scr([0,0,M.ztop])[1],g=scr([0,0,M.gz])[1],b=scr([0,0,M.ztip])[1];
-      dimV(xR+24,t,g,'H2 '+Ln(M.ztop-M.gz),xR);dimV(xR+24,g,b,'H3 '+Ln(M.gz-M.ztip),xR);dimV(xL-30,t,b,'H '+Ln(M.ztop-M.ztip),xL)}
+      dimV(xR+24,t,g,'H2 '+Ln(M.ztop-M.gz),xR);dimV(xR+24,g,b,'H3 '+Ln(M.gz-M.ztip),xR);dimV(xL-14,t,b,'H '+Ln(M.ztop-M.ztip),xL,'left')}
   } else if(top&&part()!=='P'){
     const cx=W/2;dimH(cx-M.dMinC*k/2,cx+M.dMinC*k/2,yB+22,'D '+Ln(M.dMinC),yB);
     dimH(cx-M.dMax*k/2,cx+M.dMax*k/2,yB+42,'D1 '+Ln(M.dMax),yB);
@@ -476,9 +476,9 @@ const ptrs=new Map();let downAt=null,pinch0=null;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===1){downAt={x:e.clientX,y:e.clientY,moved:false};
     if(ui.meas){const r=cv.getBoundingClientRect(),hit=hitEndpoint(e.clientX-r.left,e.clientY-r.top);if(hit)ui.mkDrag=hit;}}
-  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),z:ui.zoom};if(downAt)downAt.moved=true;ui.mkDrag=null}});
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),z:ui.zoom,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};if(downAt)downAt.moved=true;ui.mkDrag=null}});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const pr=ptrs.get(e.pointerId),dx=e.clientX-pr.x,dy=e.clientY-pr.y;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()];zoomTo(pinch0.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch0.d);return}
+  if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;ui.panX+=mx-pinch0.mx;ui.panY+=my-pinch0.my;pinch0.mx=mx;pinch0.my=my;zoomTo(pinch0.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch0.d);draw();return}
   if(ui.mkDrag&&ptrs.size===1){const r=cv.getBoundingClientRect(),mk=ui.mk[ui.mkDrag.i];if(mk){mk[ui.mkDrag.end]=measPoint(e.clientX-r.left,e.clientY-r.top);mkRemeasure(mk);if(downAt)downAt.moved=true;draw();}return}
   if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>5){downAt.moved=true}
   if(downAt&&downAt.moved&&ptrs.size===1){ui.yaw+=dx*.45;ui.pitch=Math.max(-90,Math.min(90,ui.pitch+dy*.45));markView();draw()}});
@@ -492,7 +492,7 @@ function pickAt(x,y){let best=null;for(const q of proj){if(!q.front||q.f.kind!==
   ui.sel=best?best.q.f.id:null;render();const el=document.querySelector(`[data-row="${ui.sel}"]`);el&&el.scrollIntoView({block:'nearest'})}
 const VIEWS={top:[-90,90],bottom:[-90,-90],side:[0,3],free:[-25,28]};
 function saveView(){G.view={yaw:ui.yaw,pitch:ui.pitch,view:ui.view,zoom:ui.zoom};save()}
-function setView(v){ui.view=v;[ui.yaw,ui.pitch]=VIEWS[v];setSpin(false);markView();draw();saveView()}
+function setView(v){ui.view=v;[ui.yaw,ui.pitch]=VIEWS[v];ui.panX=ui.panY=0;setSpin(false);markView();draw();saveView()}
 function markView(){document.querySelectorAll('[data-view]').forEach(b=>{const v=VIEWS[b.dataset.view];b.classList.toggle('on',v[0]===ui.yaw&&v[1]===ui.pitch)})}
 function facetStep(d){setSpin(false);ui.yaw+=d*45;markView();draw();saveView()}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
@@ -517,7 +517,7 @@ initDrag(document.querySelector('.tools'),'.toolgrip');
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('[data-sdefk]');if(d){const [sim,id]=d.dataset.sdefk.split('|');if(G.mode!=='demo')G.mode='demo';ui.sel=id;applyDemoDefect(sim);render();return}
   const r=e.target.closest&&e.target.closest('[data-sreset]');if(r){demo=blank();G.demo=demo;save();ui.sel=null;render()}});
 const zoomTo=z=>{ui.zoom=Math.max(.5,Math.min(8,z));document.getElementById('zLbl').textContent=fmt(ui.zoom,1)+'×';draw()};
-document.getElementById('zIn').onclick=()=>{zoomTo(ui.zoom*1.5);saveView()};document.getElementById('zOut').onclick=()=>{zoomTo(ui.zoom/1.5);saveView()};document.getElementById('zLbl').onclick=()=>{zoomTo(1);saveView()};
+document.getElementById('zIn').onclick=()=>{zoomTo(ui.zoom*1.5);saveView()};document.getElementById('zOut').onclick=()=>{zoomTo(ui.zoom/1.5);saveView()};document.getElementById('zLbl').onclick=()=>{ui.panX=ui.panY=0;zoomTo(1);draw();saveView()};
 document.getElementById('tNums').onclick=e=>{ui.nums=!ui.nums;e.currentTarget.classList.toggle('on',ui.nums);draw()};
 document.querySelectorAll('[data-mag]').forEach(b=>b.onclick=()=>{G.mag=+b.dataset.mag;save();render()});
 function exitMeas(){ui.meas=false;ui.mkA=null;ui.mkDrag=null;ui.mk=[];const btn=document.getElementById('tMeas');if(btn)btn.classList.remove('on');const bar=document.getElementById('measBar');if(bar)bar.style.display='none';cv.style.cursor='grab';}
