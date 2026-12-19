@@ -267,7 +267,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='8.6';
+const VERSION='8.7';
 const EDITCODE='saton-edit';
 const qEdit=new URLSearchParams(location.search).get('edit')===EDITCODE;
 if(qEdit){try{localStorage.setItem('saton_edit','1')}catch(_){}}
@@ -460,7 +460,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const pr=ptrs.get(e.pointerId),dx=e.clientX-pr.x,dy=e.clientY-pr.y;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===2&&pinch0){const [a,b]=[...ptrs.values()];zoomTo(pinch0.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch0.d);return}
   if(ui.mkDrag&&ptrs.size===1){const r=cv.getBoundingClientRect(),mk=ui.mk[ui.mkDrag.i];if(mk){mk[ui.mkDrag.end]=measPoint(e.clientX-r.left,e.clientY-r.top);mkRemeasure(mk);if(downAt)downAt.moved=true;draw();}return}
-  if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>5){if(!downAt.moved&&ui.spin)setSpin(false);downAt.moved=true}
+  if(downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>5){downAt.moved=true}
   if(downAt&&downAt.moved&&ptrs.size===1){ui.yaw+=dx*.45;ui.pitch=Math.max(-90,Math.min(90,ui.pitch+dy*.45));markView();draw()}});
 function endPtr(e){if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null;
   if(ui.mkDrag){if(ptrs.size===0){ui.mkDrag=null;downAt=null;updateMeasBar();draw()}return}
