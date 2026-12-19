@@ -57,6 +57,9 @@ body.fs #fullExit{display:block!important}
 body.fs2 #stageCtrl{display:flex;flex-direction:column;gap:8px;position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:45;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.18);max-height:94vh;overflow:auto;width:272px}
 #stageCtrl .box{padding:7px 9px}
 #stageCtrl:empty{display:none}
+#stageCtrl .grip{cursor:move;text-align:center;color:var(--muted);font-size:1.1rem;letter-spacing:3px;line-height:1;padding:0 0 3px;touch-action:none}
+.toolgrip{display:none}
+.stage:fullscreen .toolgrip,.stage:-webkit-full-screen .toolgrip{display:block;width:100%;text-align:center;cursor:move;color:var(--muted);font-size:1.05rem;letter-spacing:3px;line-height:1;padding:0 0 4px;touch-action:none}
 .status{padding:8px 10px;border-top:1px solid var(--line);font-size:.9rem;display:flex;gap:6px 14px;flex-wrap:wrap}
 .status span{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 button{font-family:var(--f-body);font-size:.9rem;font-weight:700;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:6px 10px;cursor:pointer;min-height:34px}
@@ -147,6 +150,7 @@ details summary{cursor:pointer;list-style-position:outside}
 <div class="app">
   <section class="stage">
     <div class="tools">
+      <div class="toolgrip" title="Posuň blok">⠿</div>
       <div class="seg" role="group" aria-label="Strana"><button data-part="P" title="1. strana">1</button><button data-part="K" title="2. strana">2</button><button data-part="all" title="Celý kámen">1+2</button></div>
       <button id="tSpin" title="Točit" aria-label="Točit">⟳</button><div class="seg" role="group" aria-label="Otočit o fazetu"><button id="facPrev" title="o fazetu zpět" aria-label="o fazetu zpět">‹</button><button id="facNext" title="o fazetu dál" aria-label="o fazetu dál">›</button></div><button id="tDeg" class="on" title="Stupně – kroužek úhlů" aria-label="Stupně">°</button>
       <div class="seg" role="group" aria-label="Pohled"><button data-view="free" title="Šikmo" aria-label="Šikmo">⬈</button><button data-view="top" title="Shora" aria-label="Shora">↓</button><button data-view="bottom" title="Zdola" aria-label="Zdola">↑</button><button data-view="side" title="Z boku" aria-label="Z boku">→</button></div>
@@ -155,6 +159,7 @@ details summary{cursor:pointer;list-style-position:outside}
       <button id="tMeas" title="Vlastní kóta – klepni dva body" aria-label="Vlastní kóta">✎ Kóta</button>
       <button id="tFull" title="Celá plocha (vše)" aria-label="Celá plocha">⛶</button>
       <button id="tFull2" title="Obří kámen (jen kámen)" aria-label="Obří kámen">💎</button>
+      <button id="tReload" title="Aktualizovat appku" aria-label="Aktualizovat">🔄</button>
     </div>
     <div class="canvasWrap"><canvas id="cv" aria-label="Kámen – táhni pro otáčení, klepni na fazetu"></canvas>
       <div id="measBar" style="position:absolute;left:8px;top:8px;display:none;gap:6px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:5px 8px;box-shadow:0 2px 10px rgba(0,0,0,.14);z-index:5">
@@ -280,7 +285,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='9.3';
+const VERSION='9.4';
 const EDITCODE='saton-edit';
 const qEdit=new URLSearchParams(location.search).get('edit')===EDITCODE;
 if(qEdit){try{localStorage.setItem('saton_edit','1')}catch(_){}}
@@ -496,7 +501,15 @@ document.getElementById('tSpin').onclick=()=>setSpin(!ui.spin);
 document.getElementById('tFull').onclick=()=>{const el=document.querySelector('.app');if(!document.fullscreenElement&&!document.webkitFullscreenElement){const r=el.requestFullscreen||el.webkitRequestFullscreen;if(r)try{const pr=r.call(el);if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}else{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)}};
 document.getElementById('fullExit').onclick=()=>{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)};
 document.getElementById('tFull2').onclick=()=>{const el=document.querySelector('.stage');if(!document.fullscreenElement&&!document.webkitFullscreenElement){const r=el.requestFullscreen||el.webkitRequestFullscreen;if(r)try{const pr=r.call(el);if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}else{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)}};
-function onFS(){const fe=document.fullscreenElement||document.webkitFullscreenElement;document.body.classList.toggle('fs',!!fe);document.body.classList.toggle('fs2',!!fe&&fe.classList&&fe.classList.contains('stage'));render();setTimeout(resize,60)}
+document.getElementById('tReload').onclick=()=>{try{if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update()))}catch(_){}location.reload()};
+function clrPos(el){if(el){el.style.left=el.style.top=el.style.right=el.style.transform='';}}
+function initDrag(el,handleSel){if(!el)return;let sx,sy,ox,oy,on=false;
+  el.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest(handleSel);if(!h)return;on=true;const r=el.getBoundingClientRect();el.style.transform='none';el.style.left=r.left+'px';el.style.top=r.top+'px';el.style.right='auto';sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;try{el.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  el.addEventListener('pointermove',e=>{if(!on)return;el.style.left=Math.max(0,Math.min(window.innerWidth-40,ox+e.clientX-sx))+'px';el.style.top=Math.max(0,Math.min(window.innerHeight-40,oy+e.clientY-sy))+'px'});
+  el.addEventListener('pointerup',()=>{on=false});el.addEventListener('pointercancel',()=>{on=false});}
+initDrag(document.getElementById('stageCtrl'),'.grip');
+initDrag(document.querySelector('.tools'),'.toolgrip');
+function onFS(){const fe=document.fullscreenElement||document.webkitFullscreenElement;document.body.classList.toggle('fs',!!fe);document.body.classList.toggle('fs2',!!fe&&fe.classList&&fe.classList.contains('stage'));if(!fe){clrPos(document.querySelector('.tools'));clrPos(document.getElementById('stageCtrl'));}render();setTimeout(resize,60)}
 document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('[data-sdefk]');if(d){const [sim,id]=d.dataset.sdefk.split('|');if(G.mode!=='demo')G.mode='demo';ui.sel=id;applyDemoDefect(sim);render();return}
   const r=e.target.closest&&e.target.closest('[data-sreset]');if(r){demo=blank();G.demo=demo;save();ui.sel=null;render()}});
 document.addEventListener('fullscreenchange',onFS);
@@ -559,7 +572,7 @@ function stageControls(){const p=demo,sf=ui.sel,v=sf?(p.e[sf]||0):0,isF=sf&&/^[P
       <div class="selrow2" style="margin-top:6px;gap:6px">${polSel(sf)}<button class="z0" data-sdefk="tilt|${sf}" title="Udělej křivou">Křivá</button><button class="z0" data-zero="fac|${sf}" title="Vynulovat">⟲</button></div></div>`
    :`<div class="hint" style="font-size:.82rem">Klepni na fazetu na kameni, pak uprav <b>+ / −</b> nebo zvol leštění.</div>`;
   const whole=`<div class="box"><h3>Celý kámen</h3>${part()!=='K'?devRow('sideP','1. strana (výška)',p.sideP,'side'):''}${part()!=='P'?devRow('sideK','2. strana (průměr)',p.sideK,'side')+devRow('K9','Tabulka',p.e.K9||0,'fac'):''}</div>`;
-  return demoStatus()+measTable(true)+facBox+whole+`<div class="row"><button data-sreset style="font-weight:700;flex:1">⟲ Vynulovat vše</button></div>`;}
+  return `<div class="grip" title="Posuň blok">⠿ posuň</div>`+demoStatus()+measTable(true)+facBox+whole+`<div class="row"><button data-sreset style="font-weight:700;flex:1">⟲ Vynulovat vše</button></div>`;}
 function demoTab(){const p=demo,u=um()?'µm':'mm';const sf=ui.sel,v=sf?(p.e[sf]||0):0;const sbad=sf&&facState(sf)!=='ok';
   const selEdit=`<div class="vpm"><button class="pm" data-dadj="${sf}|1" title="málo ubráno = malá">+</button><button class="pm" data-dadj="${sf}|-1" title="moc ubráno = velká">−</button></div></div><div class="sstep"><span class="muted">Krok</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(x=>`<button data-step="${x}" class="${Math.abs(G.step-x)<1e-9?'on':''}">${fmt(x*1000,(x*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div><div class="selrow2">${polSel(sf)}<button class="z0" data-zero="fac|${sf}" title="Vynulovat tuto fazetu">⟲</button></div>`;
   const sel=sf?`<div class="box selbox2"><div class="selrow"><div class="selinfo"><span class="tagf">${tag(sf)}</span> ${stChip(facState(sf))} <span class="n ${facState(sf)==='ok'?'okval':'badval'}">${sval(v)}</span>${isTilt(p,sf)?` <span class="muted" style="font-size:.78rem">křivá – srovnat fazetu</span>`:(sbad?` <span class="muted" style="font-size:.78rem">má být ${L(0)}</span>`:'')}</div>${RO?'</div>':selEdit}</div>`:`<div class="hint">Klepni na fazetu na kameni${RO?' pro zobrazení hodnot.':' a uprav ji tlačítky <b>+</b> / <b>−</b> &nbsp;(+ = málo ubráno → malá, − = moc ubráno → velká).'}</div>`;
