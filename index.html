@@ -50,14 +50,13 @@ header .hdr{margin-left:auto}
 canvas{display:block;width:100%;height:100%;cursor:grab}
 .app:fullscreen,.app:-webkit-full-screen{height:100vh;background:var(--bg);padding:10px;box-sizing:border-box}
 .stage:fullscreen,.stage:-webkit-full-screen{width:100vw;height:100vh;background:var(--paper);padding:44px 8px 8px;box-sizing:border-box}
-.stage:fullscreen .tools,.stage:-webkit-full-screen .tools{max-width:600px;margin:0 auto;justify-content:center}
+.stage:fullscreen .tools,.stage:-webkit-full-screen .tools{flex-direction:column;align-items:flex-start;position:fixed;left:10px;top:50%;transform:translateY(-50%);max-width:none;margin:0;gap:7px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px;box-shadow:0 4px 18px rgba(0,0,0,.18);z-index:45;max-height:94vh;overflow:auto}
 body.fs #fullExit{display:block!important}
 #fullExit{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;border-radius:999px;padding:5px 12px;font-size:1.05rem}
 #stageCtrl{display:none}
-body.fs2 #stageCtrl{display:flex;flex-direction:column;gap:9px;position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:45;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px;box-shadow:0 4px 18px rgba(0,0,0,.18);max-height:94vh;overflow:auto;width:150px}
-#stageCtrl .scg{display:flex;flex-direction:column;gap:4px}
-#stageCtrl .scg b{font-size:.74rem;color:var(--accent);text-transform:uppercase;letter-spacing:.03em}
-#stageCtrl button{min-height:34px;font-size:.9rem;padding:4px 8px}
+body.fs2 #stageCtrl{display:flex;flex-direction:column;gap:8px;position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:45;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.18);max-height:94vh;overflow:auto;width:272px}
+#stageCtrl .box{padding:7px 9px}
+#stageCtrl:empty{display:none}
 .status{padding:8px 10px;border-top:1px solid var(--line);font-size:.9rem;display:flex;gap:6px 14px;flex-wrap:wrap}
 .status span{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 button{font-family:var(--f-body);font-size:.9rem;font-weight:700;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:6px 10px;cursor:pointer;min-height:34px}
@@ -165,11 +164,7 @@ details summary{cursor:pointer;list-style-position:outside}
       </div>
       <button id="fullExit" title="Zavřít" aria-label="Zavřít" style="display:none;background:var(--paper);border:1px solid var(--line);font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.18)">✕</button></div>
     <div class="status" id="legend"></div>
-    <div id="stageCtrl" aria-label="Vady">
-      <div class="scg"><b>Fazeta (označ ji)</b><button data-sdef="fac+">Malá</button><button data-sdef="fac-">Velká</button><button data-sdef="tilt">Křivá</button><button data-sdef="pol:nedolesteno">Nedoleštěná</button><button data-sdef="pol:spaleno">Spálená</button><button data-sdef="none">Bez vady</button></div>
-      <div class="scg"><b>Celý kámen</b><button data-sdef="tab-">Tabulka malá</button><button data-sdef="tab+">Tabulka velká</button><button data-sdef="d+">Průměr velký</button><button data-sdef="d-">Průměr malý</button><button data-sdef="h+">Vysoký</button><button data-sdef="h-">Nízký</button></div>
-      <button data-sreset style="font-weight:700">⟲ Vynulovat vše</button>
-    </div>
+    <div id="stageCtrl" aria-label="Vady"></div>
   </section>
   <section class="panel">
     <div class="toprow" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)">
@@ -285,7 +280,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='9.1';
+const VERSION='9.2';
 const EDITCODE='saton-edit';
 const qEdit=new URLSearchParams(location.search).get('edit')===EDITCODE;
 if(qEdit){try{localStorage.setItem('saton_edit','1')}catch(_){}}
@@ -501,8 +496,8 @@ document.getElementById('tSpin').onclick=()=>setSpin(!ui.spin);
 document.getElementById('tFull').onclick=()=>{const el=document.querySelector('.app');if(!document.fullscreenElement&&!document.webkitFullscreenElement){const r=el.requestFullscreen||el.webkitRequestFullscreen;if(r)try{const pr=r.call(el);if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}else{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)}};
 document.getElementById('fullExit').onclick=()=>{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)};
 document.getElementById('tFull2').onclick=()=>{const el=document.querySelector('.stage');if(!document.fullscreenElement&&!document.webkitFullscreenElement){const r=el.requestFullscreen||el.webkitRequestFullscreen;if(r)try{const pr=r.call(el);if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}else{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)}};
-function onFS(){const fe=document.fullscreenElement||document.webkitFullscreenElement;document.body.classList.toggle('fs',!!fe);document.body.classList.toggle('fs2',!!fe&&fe.classList&&fe.classList.contains('stage'));setTimeout(resize,60)}
-document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('[data-sdef]');if(d){if(G.mode!=='demo'){G.mode='demo';}if(d.dataset.sdef.startsWith('fac')||d.dataset.sdef.startsWith('pol')||d.dataset.sdef==='tilt'||d.dataset.sdef==='none'){if(!(ui.sel&&/^[PK][1-8]$/.test(ui.sel))){ui.sel='K1';}}applyDemoDefect(d.dataset.sdef);render();return}
+function onFS(){const fe=document.fullscreenElement||document.webkitFullscreenElement;document.body.classList.toggle('fs',!!fe);document.body.classList.toggle('fs2',!!fe&&fe.classList&&fe.classList.contains('stage'));render();setTimeout(resize,60)}
+document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('[data-sdefk]');if(d){const [sim,id]=d.dataset.sdefk.split('|');if(G.mode!=='demo')G.mode='demo';ui.sel=id;applyDemoDefect(sim);render();return}
   const r=e.target.closest&&e.target.closest('[data-sreset]');if(r){demo=blank();G.demo=demo;save();ui.sel=null;render()}});
 document.addEventListener('fullscreenchange',onFS);
 document.addEventListener('webkitfullscreenchange',onFS);
@@ -540,7 +535,9 @@ function render(){if(G.mode==='tool')computeTool();recompute();draw();dimBox();
   if(RO&&ui.tab==='set')ui.tab='main';
   document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('act',b.dataset.tab===ui.tab));
   document.getElementById('legend').innerHTML=G.mode==='demo'||G.mode==='tool'||ui.showCol||tr.done?`<span><i class="sw" style="background:var(--small)"></i>malá (málo ubráno)</span><span><i class="sw" style="background:var(--big)"></i>velká (moc ubráno)</span><span><i class="sw" style="background:var(--warn)"></i>křivá</span><span><i class="sw hatch"></i>leštění</span>`:'';
-  const _sc=body.scrollTop;body.innerHTML=ui.tab==='set'?setTab():G.mode==='tool'?toolTab():demoTab();bind();body.scrollTop=_sc}
+  const _sc=body.scrollTop;body.innerHTML=ui.tab==='set'?setTab():G.mode==='tool'?toolTab():demoTab();
+  const sc2=document.getElementById('stageCtrl');if(sc2)sc2.innerHTML=(document.body.classList.contains('fs2')&&G.mode==='demo')?stageControls():'';
+  bind();body.scrollTop=_sc}
 const stChip=st=>st==='mala'?'<span class="chip sm">malá</span>':st==='velka'?'<span class="chip bg">velká</span>':st==='kriva'?'<span class="chip" style="color:var(--warn)">křivá</span>':'<span class="chip okc">OK</span>';
 function devRow(id,label,val,kind){return `<div class="drow${kind==='side'||id==='K9'?' wide':''}${ui.sel===id?' sel':''}" data-row="${id}"><button class="lb" data-pick="${id}">${label}</button>
   <button class="pm" data-dec="${kind}|${id}" aria-label="méně">−</button><input class="num" data-val="${kind}|${id}" value="${toIn(val)}" inputmode="decimal"><button class="pm" data-inc="${kind}|${id}" aria-label="více">+</button>
@@ -554,6 +551,15 @@ function demoProblems(){const t=G.tol.fac,p=demo;
 function demoStatus(){const pr=demoProblems();
   return pr.length?`<div class="hint" style="border-left:4px solid var(--big);background:var(--big-soft,rgba(214,80,110,.10))"><b style="color:var(--big);font-size:1.05rem">ŠPATNĚ ✗</b> &nbsp;mimo toleranci: <b>${pr.join(', ')}</b></div>`
     :`<div class="hint ok-b"><b style="color:var(--good);font-size:1.05rem">OK ✓</b> &nbsp;vše v toleranci</div>`;}
+function stageControls(){const p=demo,sf=ui.sel,v=sf?(p.e[sf]||0):0,isF=sf&&/^[PK][1-8]$/.test(sf);
+  const facBox=isF
+   ?`<div class="box"><h3>Fazeta ${tag(sf)}</h3>
+      <div class="selrow"><div class="selinfo"><span class="n ${facState(sf)==='ok'?'okval':'badval'}">${sval(v)}</span>${stChip(facState(sf))}</div>
+        <div class="vpm"><button class="pm" data-dadj="${sf}|1">+</button><button class="pm" data-dadj="${sf}|-1">−</button></div></div>
+      <div class="selrow2" style="margin-top:6px;gap:6px">${polSel(sf)}<button class="z0" data-sdefk="tilt|${sf}" title="Udělej křivou">Křivá</button><button class="z0" data-zero="fac|${sf}" title="Vynulovat">⟲</button></div></div>`
+   :`<div class="hint" style="font-size:.82rem">Klepni na fazetu na kameni, pak uprav <b>+ / −</b> nebo zvol leštění.</div>`;
+  const whole=`<div class="box"><h3>Celý kámen</h3>${part()!=='K'?devRow('sideP','1. strana (výška)',p.sideP,'side'):''}${part()!=='P'?devRow('sideK','2. strana (průměr)',p.sideK,'side')+devRow('K9','Tabulka',p.e.K9||0,'fac'):''}</div>`;
+  return demoStatus()+measTable(true)+facBox+whole+`<div class="row"><button data-sreset style="font-weight:700;flex:1">⟲ Vynulovat vše</button></div>`;}
 function demoTab(){const p=demo,u=um()?'µm':'mm';const sf=ui.sel,v=sf?(p.e[sf]||0):0;const sbad=sf&&facState(sf)!=='ok';
   const selEdit=`<div class="vpm"><button class="pm" data-dadj="${sf}|1" title="málo ubráno = malá">+</button><button class="pm" data-dadj="${sf}|-1" title="moc ubráno = velká">−</button></div></div><div class="sstep"><span class="muted">Krok</span><div class="seg">${[0.0005,0.001,0.002,0.005].map(x=>`<button data-step="${x}" class="${Math.abs(G.step-x)<1e-9?'on':''}">${fmt(x*1000,(x*1000)%1?1:0)}</button>`).join('')}</div><span class="muted">µm</span></div><div class="selrow2">${polSel(sf)}<button class="z0" data-zero="fac|${sf}" title="Vynulovat tuto fazetu">⟲</button></div>`;
   const sel=sf?`<div class="box selbox2"><div class="selrow"><div class="selinfo"><span class="tagf">${tag(sf)}</span> ${stChip(facState(sf))} <span class="n ${facState(sf)==='ok'?'okval':'badval'}">${sval(v)}</span>${isTilt(p,sf)?` <span class="muted" style="font-size:.78rem">křivá – srovnat fazetu</span>`:(sbad?` <span class="muted" style="font-size:.78rem">má být ${L(0)}</span>`:'')}</div>${RO?'</div>':selEdit}</div>`:`<div class="hint">Klepni na fazetu na kameni${RO?' pro zobrazení hodnot.':' a uprav ji tlačítky <b>+</b> / <b>−</b> &nbsp;(+ = málo ubráno → malá, − = moc ubráno → velká).'}</div>`;
@@ -906,7 +912,8 @@ function setTab(){const S=G.S,T=G.tol,u=um()?'µm':'mm',st=um()?1:0.001;
   <div class="row"><button data-secadd="1">+ přidat sekci (kde vzniká vada)</button></div></div>
   <div class="box"><h2>Přístup</h2><div class="muted" style="margin-bottom:6px">Tohle zařízení má odemčené úpravy. „Zamknout" přepne appku na tomto zařízení do režimu jen prohlížení (odemkneš zpět editační adresou).</div><div class="row"><button id="lockDev">🔒 Zamknout toto zařízení</button></div></div>
   <div class="row"><button id="resetAll">Vrátit výchozí nastavení</button></div>`}
-function bind(){const $=s=>body.querySelector(s),$$=s=>body.querySelectorAll(s),p=pc();
+function bind(){const _sc=document.getElementById('stageCtrl'),_scope=(_sc&&document.body.classList.contains('fs2'))?[body,_sc]:[body];
+  const $=s=>{for(const el of _scope){const r=el.querySelector(s);if(r)return r}return null},$$=s=>_scope.flatMap(el=>[...el.querySelectorAll(s)]),p=pc();
   if(G.mode==='tool'){
     $$('[data-tnum]').forEach(i=>i.onchange=()=>{const v=parseFloat(String(i.value).replace(',','.'));if(!isNaN(v)){G.tool[i.dataset.tnum]=v;save();render();}});
     $$('[data-tseg]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const key=sg.dataset.tseg,v=b.dataset.v;
