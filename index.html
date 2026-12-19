@@ -49,9 +49,15 @@ header .hdr{margin-left:auto}
 .app.toolm #legend{display:none}.app.toolm #dims{display:none}
 canvas{display:block;width:100%;height:100%;cursor:grab}
 .app:fullscreen,.app:-webkit-full-screen{height:100vh;background:var(--bg);padding:10px;box-sizing:border-box}
-.stage:fullscreen,.stage:-webkit-full-screen{width:100vw;height:100vh;background:var(--paper);padding:8px;box-sizing:border-box}
+.stage:fullscreen,.stage:-webkit-full-screen{width:100vw;height:100vh;background:var(--paper);padding:44px 8px 8px;box-sizing:border-box}
+.stage:fullscreen .tools,.stage:-webkit-full-screen .tools{max-width:600px;margin:0 auto;justify-content:center}
 body.fs #fullExit{display:block!important}
-#fullExit{position:fixed;right:14px;top:10px;z-index:50}
+#fullExit{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;border-radius:999px;padding:5px 12px;font-size:1.05rem}
+#stageCtrl{display:none}
+body.fs2 #stageCtrl{display:flex;flex-direction:column;gap:9px;position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:45;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px;box-shadow:0 4px 18px rgba(0,0,0,.18);max-height:94vh;overflow:auto;width:150px}
+#stageCtrl .scg{display:flex;flex-direction:column;gap:4px}
+#stageCtrl .scg b{font-size:.74rem;color:var(--accent);text-transform:uppercase;letter-spacing:.03em}
+#stageCtrl button{min-height:34px;font-size:.9rem;padding:4px 8px}
 .status{padding:8px 10px;border-top:1px solid var(--line);font-size:.9rem;display:flex;gap:6px 14px;flex-wrap:wrap}
 .status span{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 button{font-family:var(--f-body);font-size:.9rem;font-weight:700;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:6px 10px;cursor:pointer;min-height:34px}
@@ -157,8 +163,13 @@ details summary{cursor:pointer;list-style-position:outside}
         <button id="measUndo" style="min-height:28px;padding:3px 9px;font-size:.82rem">↶ Zpět</button>
         <button id="measClear" style="min-height:28px;padding:3px 9px;font-size:.82rem">🗑 Smazat</button>
       </div>
-      <button id="fullExit" title="Zavřít celou plochu" style="display:none;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.18)">✕ Zavřít</button></div>
+      <button id="fullExit" title="Zavřít" aria-label="Zavřít" style="display:none;background:var(--paper);border:1px solid var(--line);font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.18)">✕</button></div>
     <div class="status" id="legend"></div>
+    <div id="stageCtrl" aria-label="Vady">
+      <div class="scg"><b>Fazeta (označ ji)</b><button data-sdef="fac+">Malá</button><button data-sdef="fac-">Velká</button><button data-sdef="tilt">Křivá</button><button data-sdef="pol:nedolesteno">Nedoleštěná</button><button data-sdef="pol:spaleno">Spálená</button><button data-sdef="none">Bez vady</button></div>
+      <div class="scg"><b>Celý kámen</b><button data-sdef="tab-">Tabulka malá</button><button data-sdef="tab+">Tabulka velká</button><button data-sdef="d+">Průměr velký</button><button data-sdef="d-">Průměr malý</button><button data-sdef="h+">Vysoký</button><button data-sdef="h-">Nízký</button></div>
+      <button data-sreset style="font-weight:700">⟲ Vynulovat vše</button>
+    </div>
   </section>
   <section class="panel">
     <div class="toprow" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)">
@@ -274,7 +285,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='9.0';
+const VERSION='9.1';
 const EDITCODE='saton-edit';
 const qEdit=new URLSearchParams(location.search).get('edit')===EDITCODE;
 if(qEdit){try{localStorage.setItem('saton_edit','1')}catch(_){}}
@@ -490,7 +501,9 @@ document.getElementById('tSpin').onclick=()=>setSpin(!ui.spin);
 document.getElementById('tFull').onclick=()=>{const el=document.querySelector('.app');if(!document.fullscreenElement&&!document.webkitFullscreenElement){const r=el.requestFullscreen||el.webkitRequestFullscreen;if(r)try{const pr=r.call(el);if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}else{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)}};
 document.getElementById('fullExit').onclick=()=>{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)};
 document.getElementById('tFull2').onclick=()=>{const el=document.querySelector('.stage');if(!document.fullscreenElement&&!document.webkitFullscreenElement){const r=el.requestFullscreen||el.webkitRequestFullscreen;if(r)try{const pr=r.call(el);if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}else{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)}};
-function onFS(){document.body.classList.toggle('fs',!!(document.fullscreenElement||document.webkitFullscreenElement));setTimeout(resize,60)}
+function onFS(){const fe=document.fullscreenElement||document.webkitFullscreenElement;document.body.classList.toggle('fs',!!fe);document.body.classList.toggle('fs2',!!fe&&fe.classList&&fe.classList.contains('stage'));setTimeout(resize,60)}
+document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('[data-sdef]');if(d){if(G.mode!=='demo'){G.mode='demo';}if(d.dataset.sdef.startsWith('fac')||d.dataset.sdef.startsWith('pol')||d.dataset.sdef==='tilt'||d.dataset.sdef==='none'){if(!(ui.sel&&/^[PK][1-8]$/.test(ui.sel))){ui.sel='K1';}}applyDemoDefect(d.dataset.sdef);render();return}
+  const r=e.target.closest&&e.target.closest('[data-sreset]');if(r){demo=blank();G.demo=demo;save();ui.sel=null;render()}});
 document.addEventListener('fullscreenchange',onFS);
 document.addEventListener('webkitfullscreenchange',onFS);
 const zoomTo=z=>{ui.zoom=Math.max(.5,Math.min(8,z));document.getElementById('zLbl').textContent=fmt(ui.zoom,1)+'×';draw()};
@@ -794,6 +807,7 @@ function applyDemoDefect(sim){const s=G.S.D/1.8/1000,mF=12*s,mT=20*s,mD=22*s,mH=
   else if(sim==='fac+'){clr(fs);demo.e[fs]=mF;ui.sel=fs;}
   else if(sim==='fac-'){clr(fs);demo.e[fs]=-mF;ui.sel=fs;}
   else if(sim==='tilt'){clr(fs);(demo.tilt||(demo.tilt={}))[fs]=[0.07,0];ui.sel=fs;}
+  else if(sim==='none'){clr(fs);ui.sel=fs;}
   else if(sim==='tab+'){demo.e.K9=mT;}else if(sim==='tab-'){demo.e.K9=-mT;}
   else if(sim==='d+'){demo.sideK=mD;}else if(sim==='d-'){demo.sideK=-mD;}
   else if(sim==='h+'){demo.sideP=mH;}else if(sim==='h-'){demo.sideP=-mH;}
