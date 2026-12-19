@@ -37,7 +37,7 @@ header .hdr{margin-left:auto}
 .step.done{border-color:var(--good)} .step.done b{color:var(--good)}
 .step.cur{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)} .step.cur b{color:var(--accent)}
 @media (max-width:700px){.step span{display:none}.step{min-height:30px;align-items:center;justify-content:center}}
-.app{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,0.9fr);grid-template-rows:minmax(0,1fr);gap:12px;padding-block:0 12px;height:calc(100dvh - 92px);min-height:420px;overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;padding-block:0 12px;height:calc(100dvh - 92px);min-height:420px;overflow:hidden}
 @media (max-width:860px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto;overflow:visible}}
 .stage{background:var(--paper);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;min-width:0}
 .tools{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border-bottom:1px solid var(--line)}
@@ -48,6 +48,8 @@ header .hdr{margin-left:auto}
 .app.toolm .body{gap:7px}.app.toolm .box{padding:7px 9px}.app.toolm .box h3{margin:.1rem 0 .3rem;font-size:.72rem}
 .app.toolm #legend{display:none}.app.toolm #dims{display:none}
 canvas{display:block;width:100%;height:100%;cursor:grab}
+.canvasWrap:fullscreen,.canvasWrap:-webkit-full-screen{width:100vw;height:100vh;background:var(--paper);padding:0}
+.canvasWrap:fullscreen #fullExit,.canvasWrap:-webkit-full-screen #fullExit{display:block!important}
 .status{padding:8px 10px;border-top:1px solid var(--line);font-size:.9rem;display:flex;gap:6px 14px;flex-wrap:wrap}
 .status span{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 button{font-family:var(--f-body);font-size:.9rem;font-weight:700;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:6px 10px;cursor:pointer;min-height:34px}
@@ -65,7 +67,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .tabs button{border:0;border-radius:0;background:none;border-bottom:3px solid transparent;font-family:var(--f-disp);font-size:1.05rem;font-weight:600;padding:8px 12px;white-space:nowrap}
 .tabs button.act{border-bottom-color:var(--accent);color:var(--accent)}
 .modebar{margin:8px 0 4px}.modebar button{font-family:var(--f-disp);font-weight:600;padding:6px 18px}
-.body{padding:12px;display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1 1 auto;min-height:0;font-weight:700}
+.body{padding:12px 14px 12px 12px;display:flex;flex-direction:column;gap:10px;overflow:auto;scrollbar-gutter:stable;flex:1 1 auto;min-height:0;font-weight:700}
 
 h2{font-family:var(--f-disp);font-weight:600;font-size:1.25rem;margin:0}
 h3{font-family:var(--f-disp);font-weight:600;font-size:.95rem;margin:0;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
@@ -144,13 +146,15 @@ details summary{cursor:pointer;list-style-position:outside}
       <div class="seg" role="group" aria-label="Přiblížení"><button id="zOut" aria-label="oddálit">−</button><button id="zLbl" title="zpět na 1×">1,0×</button><button id="zIn" aria-label="přiblížit">+</button></div>
       <button id="tNums" class="on" title="Čísla fazet" aria-label="Čísla fazet">#</button>
       <button id="tMeas" title="Vlastní kóta – klepni dva body" aria-label="Vlastní kóta">✎ Kóta</button>
+      <button id="tFull" title="Celá plocha" aria-label="Celá plocha">⛶</button>
     </div>
     <div class="canvasWrap"><canvas id="cv" aria-label="Kámen – táhni pro otáčení, klepni na fazetu"></canvas>
       <div id="measBar" style="position:absolute;left:8px;top:8px;display:none;gap:6px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:5px 8px;box-shadow:0 2px 10px rgba(0,0,0,.14);z-index:5">
         <span id="measHint" style="font-size:.78rem;font-weight:600;color:var(--muted)">Klepni 2 body na kameni</span>
         <button id="measUndo" style="min-height:28px;padding:3px 9px;font-size:.82rem">↶ Zpět</button>
         <button id="measClear" style="min-height:28px;padding:3px 9px;font-size:.82rem">🗑 Smazat</button>
-      </div></div>
+      </div>
+      <button id="fullExit" title="Zavřít celou plochu" style="display:none;position:absolute;right:10px;top:10px;z-index:6;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.18)">✕ Zavřít</button></div>
     <div class="status" id="legend"></div>
   </section>
   <section class="panel">
@@ -267,7 +271,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='8.7';
+const VERSION='8.8';
 const EDITCODE='saton-edit';
 const qEdit=new URLSearchParams(location.search).get('edit')===EDITCODE;
 if(qEdit){try{localStorage.setItem('saton_edit','1')}catch(_){}}
@@ -302,7 +306,7 @@ function save(){try{localStorage.setItem(LS,JSON.stringify({...G,demo:undefined}
 const blank=()=>({e:{},sideP:0,sideK:0,pol:{},tilt:{}});
 let demo=G.demo||blank();
 let tr={pc:blank(),truth:[],marks:{f:{},g:[]},evald:false,no:0,res:null,fixed:false};
-let ui={sel:null,nums:true,deg:true,koty:true,spin:false,colors:true,yaw:-25,pitch:28,zoom:1,view:'free',meas:false,mk:[],mkA:null,mkDrag:null,catSec:null,catDef:null,pickSet:new Set()};
+let ui={sel:null,nums:true,deg:true,koty:true,spin:false,colors:true,yaw:-25,pitch:28,zoom:1,view:'free',meas:false,mk:[],mkA:null,mkDrag:null,catSec:null,catDef:null,pickSet:new Set(),manOpen:false};
 let toolStone=blank();
 const pc=()=>G.mode==='demo'?demo:G.mode==='tool'?toolStone:tr.pc;
 const lbl=id=>id==='K9'?'T':(G.labels[id]??id.slice(1));
@@ -480,6 +484,10 @@ document.getElementById('facPrev').onclick=()=>facetStep(-1);
 document.getElementById('facNext').onclick=()=>facetStep(1);
 document.getElementById('tDeg').onclick=e=>{ui.deg=!ui.deg;e.currentTarget.classList.toggle('on',ui.deg);draw()};
 document.getElementById('tSpin').onclick=()=>setSpin(!ui.spin);
+document.getElementById('tFull').onclick=()=>{const el=document.querySelector('.canvasWrap');if(!document.fullscreenElement&&!document.webkitFullscreenElement){const r=el.requestFullscreen||el.webkitRequestFullscreen;if(r)try{const pr=r.call(el);if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}else{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)}};
+document.getElementById('fullExit').onclick=()=>{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)};
+document.addEventListener('fullscreenchange',()=>setTimeout(resize,60));
+document.addEventListener('webkitfullscreenchange',()=>setTimeout(resize,60));
 const zoomTo=z=>{ui.zoom=Math.max(.5,Math.min(8,z));document.getElementById('zLbl').textContent=fmt(ui.zoom,1)+'×';draw()};
 document.getElementById('zIn').onclick=()=>{zoomTo(ui.zoom*1.5);saveView()};document.getElementById('zOut').onclick=()=>{zoomTo(ui.zoom/1.5);saveView()};document.getElementById('zLbl').onclick=()=>{zoomTo(1);saveView()};
 document.getElementById('tNums').onclick=e=>{ui.nums=!ui.nums;e.currentTarget.classList.toggle('on',ui.nums);draw()};
@@ -538,7 +546,7 @@ function demoTab(){const p=demo,u=um()?'µm':'mm';const sf=ui.sel,v=sf?(p.e[sf]|
   ${RO?'':`<div class="box"><h3>Celý kámen (${u})</h3>
    ${part()!=='K'?devRow('sideP','1. strana – úběr',p.sideP,'side'):''}
    ${part()!=='P'?devRow('sideK','2. strana – průměr',p.sideK,'side')+devRow('K9','Tabulka',p.e.K9||0,'fac'):''}</div>
-  <details class="box"><summary>Ruční zadání všech fazet (${u})</summary>
+  <details class="box" data-man${ui.manOpen?' open':''}><summary>Ruční zadání všech fazet (${u})</summary>
   ${part()!=='K'?`<div class="grp"><b>1. strana</b>${[1,2,3,4,5,6,7,8].map(i=>devRow('P'+i,'1.\u2009'+lbl('P'+i),p.e['P'+i]||0,'fac')).join('')}</div>`:''}
   ${part()!=='P'?`<div class="grp"><b>2. strana</b>${[1,2,3,4,5,6,7,8].map(i=>devRow('K'+i,'2.\u2009'+lbl('K'+i),p.e['K'+i]||0,'fac')).join('')}</div>`:''}
   </details>
@@ -947,6 +955,7 @@ function bind(){const $=s=>body.querySelector(s),$$=s=>body.querySelectorAll(s),
   $$('[data-mkdef]').forEach(b=>b.onclick=()=>{const [kind,id]=b.dataset.mkdef.split('|');if(!id)return;setFacetDefect(id,kind);ui.sel=id;render()});
   $$('[data-gdef]').forEach(b=>b.onclick=()=>{setGlobalDefect(b.dataset.gdef);render()});
   $('#emptyStone')&&($('#emptyStone').onclick=()=>{emptyTrainStone();ui.sel=null;render()});
+  {const mn=document.querySelector('[data-man]');if(mn)mn.ontoggle=()=>{ui.manOpen=mn.open};}
   $$('[data-secname]').forEach(t=>t.onchange=()=>{const sec=findSec(t.dataset.secname);if(sec){sec.name=t.value;save()}});
   $$('[data-dadd]').forEach(b=>b.onclick=()=>{const sec=findSec(b.dataset.dadd);if(sec){sec.items.push({id:uid(),name:'',fix:''});save();render()}});
   $$('[data-ddel]').forEach(b=>b.onclick=()=>{const [s,i]=b.dataset.ddel.split('|'),sec=findSec(s);if(sec){sec.items=sec.items.filter(x=>x.id!==i);save();render()}});
