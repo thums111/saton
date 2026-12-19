@@ -49,6 +49,7 @@ header .hdr{margin-left:auto}
 .app.toolm #legend{display:none}.app.toolm #dims{display:none}
 canvas{display:block;width:100%;height:100%;cursor:grab}
 .app:fullscreen,.app:-webkit-full-screen{height:100vh;background:var(--bg);padding:10px;box-sizing:border-box}
+.stage:fullscreen,.stage:-webkit-full-screen{width:100vw;height:100vh;background:var(--paper);padding:8px;box-sizing:border-box}
 body.fs #fullExit{display:block!important}
 #fullExit{position:fixed;right:14px;top:10px;z-index:50}
 .status{padding:8px 10px;border-top:1px solid var(--line);font-size:.9rem;display:flex;gap:6px 14px;flex-wrap:wrap}
@@ -67,13 +68,13 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}
 .tabs button{border:0;border-radius:0;background:none;border-bottom:3px solid transparent;font-family:var(--f-disp);font-size:1.05rem;font-weight:600;padding:8px 12px;white-space:nowrap}
 .tabs button.act{border-bottom-color:var(--accent);color:var(--accent)}
-.modebar{margin:8px 0 4px}.modebar button{font-family:var(--f-disp);font-weight:600;padding:6px 18px}
+.modebar{margin:6px 0}.modebar button{font-family:var(--f-disp);font-weight:600;padding:6px 18px}
 .body{padding:12px 14px 12px 12px;display:flex;flex-direction:column;gap:10px;overflow:auto;scrollbar-gutter:stable;flex:1 1 auto;min-height:0;font-weight:700}
 
 h2{font-family:var(--f-disp);font-weight:600;font-size:1.25rem;margin:0}
 h3{font-family:var(--f-disp);font-weight:600;font-size:.95rem;margin:0;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.box{border:1px solid var(--line);border-radius:5px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.box{border:1px solid var(--line);border-radius:5px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .muted{color:var(--muted);font-size:.88rem}
 .hint{border-left:3px solid var(--accent);padding:6px 10px;background:var(--accent-soft);border-radius:0 4px 4px 0}
 .ok{color:var(--good)} .wr{color:var(--warn)} .bd{color:var(--bad)}
@@ -147,7 +148,8 @@ details summary{cursor:pointer;list-style-position:outside}
       <div class="seg" role="group" aria-label="Přiblížení"><button id="zOut" aria-label="oddálit">−</button><button id="zLbl" title="zpět na 1×">1,0×</button><button id="zIn" aria-label="přiblížit">+</button></div>
       <button id="tNums" class="on" title="Čísla fazet" aria-label="Čísla fazet">#</button>
       <button id="tMeas" title="Vlastní kóta – klepni dva body" aria-label="Vlastní kóta">✎ Kóta</button>
-      <button id="tFull" title="Celá plocha" aria-label="Celá plocha">⛶</button>
+      <button id="tFull" title="Celá plocha (vše)" aria-label="Celá plocha">⛶</button>
+      <button id="tFull2" title="Obří kámen (jen kámen)" aria-label="Obří kámen">💎</button>
     </div>
     <div class="canvasWrap"><canvas id="cv" aria-label="Kámen – táhni pro otáčení, klepni na fazetu"></canvas>
       <div id="measBar" style="position:absolute;left:8px;top:8px;display:none;gap:6px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:5px 8px;box-shadow:0 2px 10px rgba(0,0,0,.14);z-index:5">
@@ -159,9 +161,9 @@ details summary{cursor:pointer;list-style-position:outside}
     <div class="status" id="legend"></div>
   </section>
   <section class="panel">
-    <div class="seg modebar" role="group" aria-label="Režim"><button data-mode="demo">Ukázka</button><button data-mode="tool">Rovina</button></div>
-    <div class="tabs" role="tablist">
-      <button data-tab="main">Kámen</button><button data-tab="set">Nastavení</button>
+    <div class="toprow" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)">
+      <div class="seg modebar" role="group" aria-label="Režim"><button data-mode="demo">Ukázka</button><button data-mode="tool">Rovina</button></div>
+      <div class="tabs" role="tablist" style="border:0;margin-left:auto"><button data-tab="main">Kámen</button><button data-tab="set">Nastavení</button></div>
     </div>
     <div class="dims" id="dims"></div>
     <div class="body" id="pbody"></div>
@@ -272,7 +274,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='8.9';
+const VERSION='9.0';
 const EDITCODE='saton-edit';
 const qEdit=new URLSearchParams(location.search).get('edit')===EDITCODE;
 if(qEdit){try{localStorage.setItem('saton_edit','1')}catch(_){}}
@@ -487,6 +489,7 @@ document.getElementById('tDeg').onclick=e=>{ui.deg=!ui.deg;e.currentTarget.class
 document.getElementById('tSpin').onclick=()=>setSpin(!ui.spin);
 document.getElementById('tFull').onclick=()=>{const el=document.querySelector('.app');if(!document.fullscreenElement&&!document.webkitFullscreenElement){const r=el.requestFullscreen||el.webkitRequestFullscreen;if(r)try{const pr=r.call(el);if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}else{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)}};
 document.getElementById('fullExit').onclick=()=>{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)};
+document.getElementById('tFull2').onclick=()=>{const el=document.querySelector('.stage');if(!document.fullscreenElement&&!document.webkitFullscreenElement){const r=el.requestFullscreen||el.webkitRequestFullscreen;if(r)try{const pr=r.call(el);if(pr&&pr.catch)pr.catch(()=>{})}catch(_){}}else{const x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)}};
 function onFS(){document.body.classList.toggle('fs',!!(document.fullscreenElement||document.webkitFullscreenElement));setTimeout(resize,60)}
 document.addEventListener('fullscreenchange',onFS);
 document.addEventListener('webkitfullscreenchange',onFS);
@@ -722,11 +725,9 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
   <div class="box"><h3>Svalení · vnější hrana (vnitřní = 0)</h3>
     <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><button class="pm" data-trov="-1" title="−1 µm">−</button><input class="num" data-tnum="rov" value="${t.rov}" inputmode="decimal" step="${stp}" style="flex:0 0 4.4em"><button class="pm" data-trov="1" title="+1 µm">+</button>${seg('runit',[['um','µm'],['mm','mm']],t.runit)}<span class="note" id="rovRead" style="margin:0;font-size:.88rem">= <b style="color:var(--ink)">${fm(mm,3)} mm</b></span><span class="muted" style="font-size:.78rem">±1 µm</span></div>
     <div class="row" style="gap:8px;align-items:center;margin-top:6px"><span class="muted" style="font-family:var(--f-mono);font-size:.78rem">−${sMax}</span><input type="range" data-tslider min="${-sMax}" max="${sMax}" step="${sStep}" value="${t.rov}" style="flex:1"><span class="muted" style="font-family:var(--f-mono);font-size:.78rem">+${sMax}</span></div>
-    <div class="row" style="gap:8px;align-items:center;margin-top:7px"><span class="muted" style="font-size:.85rem">Zobrazit kamenů</span>${seg('nShow',[['3','3'],['5','5'],['7','7'],['9','9']],t.nShow)}</div></div>
+    <div class="row" style="gap:8px;align-items:center;margin-top:6px;justify-content:flex-end"><span class="muted" style="font-size:.8rem">Zobrazit kamenů</span>${seg('nShow',[['3','3'],['5','5'],['7','7'],['9','9']],t.nShow)}</div></div>
   <div class="box"><h3>Výlisky na přípravku</h3>
-    <div class="row" style="gap:8px;align-items:center"><span class="muted" style="font-size:.85rem">Počet výlisků</span><input class="num" data-tnum="nPieces" value="${t.nPieces}" inputmode="numeric" step="1" style="flex:0 0 5em"></div>
-    <div class="note" style="margin-top:5px;font-size:1rem">V toleranci (dle průměru): <b style="color:${pct>=100?'var(--good)':pct>=50?'var(--ink)':'var(--big)'}">${okCnt} z ${nPc} = ${pct} %</b></div>
-    <div class="row" style="margin-top:8px"><button id="metodBtn" style="font-weight:700">📄 Metodika výpočtu</button></div></div>
+    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:.85rem">Počet</span><input class="num" data-tnum="nPieces" value="${t.nPieces}" inputmode="numeric" step="1" style="flex:0 0 4.5em"><span class="note" style="margin:0;font-size:.95rem">V toleranci: <b style="color:${pct>=100?'var(--good)':pct>=50?'var(--ink)':'var(--big)'}">${okCnt} z ${nPc} = ${pct} %</b></span><button id="metodBtn" style="font-weight:700;margin-left:auto">📄 Metodika</button></div></div>
   ${ui.metod?methodHTML():''}`;
 }
 // ---------- trénink ----------
