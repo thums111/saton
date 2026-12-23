@@ -813,7 +813,7 @@ function drawRovBig(){const box=document.getElementById('rovBigS');if(!box||!doc
   if(!box.firstChild)box.innerHTML='<div id="rbA"></div><div id="rbH"></div><div id="ptbar"></div>';
   rovHlava();const w=box.clientWidth,h=box.clientHeight;if(w<50||h<50)return;
   const Nk=toolNakMm()*1000,Vy=-(+G.tool.ref||0),n=toolN(),sel=toolSel(),big=w>700,fs=big?13:11;
-  const mx=big?64:28,half=w/2-mx,cx=w/2,sc=ptD?ptD.sb:(RS.big=0.13*h/(toolAmp()+8)),y0=h*(big?.74:.69),gap=h*0.38,scB=0.09*h/(Math.abs(Nk)/2+Math.abs(Vy)+12),X=x=>cx+x*half;
+  const mx=big?64:28,half=w/2-mx,cx=w/2,sc=ptD?ptD.sb:(RS.big=0.13*h/(toolAmp()+8)),y0=h*(big?.74:.69),gap=h*(big?.38:.32),scB=0.09*h/(Math.abs(Nk)/2+Math.abs(Vy)+12),X=x=>cx+x*half;
   const yT=x=>y0-sc*toolP(x)*1000,yB=x=>y0-gap+scB*(Nk/2*x-Vy),sp=2*half/(n-1),R=Math.max(2.2,Math.min(big?12:10,sp*.44)),nk=Math.max(1,Math.ceil(34/sp)),e=1+(R+4)/half,yR=y0-gap-R-3;
   const tx=(x,y,a,t)=>`<text x="${x}" y="${y}" font-size="${big?12:10.5}" fill="var(--muted)" text-anchor="${a}">${t}</text>`;
   let g=`<line x1="${X(-1)}" x2="${X(1)}" y1="${y0}" y2="${y0}" stroke="var(--line)"/><line x1="${cx}" x2="${cx}" y1="${yR}" y2="${h-26}" stroke="var(--line)" stroke-dasharray="3 5"/>`+(Nk||Vy?`<line x1="${X(-e)}" x2="${X(e)}" y1="${yR}" y2="${yR}" stroke="var(--muted)" stroke-dasharray="4 5" opacity=".6"/>`:'')+toolSegs(X,yT,big?5:4,okBarva)
