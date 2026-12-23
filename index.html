@@ -350,7 +350,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='13.9';
+const VERSION='14.0';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -429,10 +429,13 @@ function eff(p,mag){const e={},tl={};for(const f of D.F){let v=(p.e[f.id]||0);if
   return {e,tilt:tl,chips:[],lem:{},tm:{w:[0,0],s:[0,0]}}}
 function rebuild(){D=design(G.S);NOM=measure(D,eff(blank(),1),4)}
 const drawnFace=f=>f.kind==='ball'?part()==='P':(f.kind==='fac'&&(part()==='P'?f.id[0]==='P':true));
+// v Rovině drží obrázek měřítko správného kamene, takže malý kámen je menší a velký větší
+let NFK='',NF=0;
+function nomFit(l){const k=JSON.stringify(G.S)+l+part();if(k===NFK)return NF;let a=1e9,b=-1e9,r=0;for(const f of measure(D,eff(blank(),1),l).poly){if(!drawnFace(f))continue;for(const q of f.pts){a=Math.min(a,q[2]);b=Math.max(b,q[2]);r=Math.max(r,Math.hypot(q[0],q[1]))}}NFK=k;return NF=Math.max(r,(b-a)/2)||G.S.D/2}
 function recompute(){const p=pc();M=measure(D,eff(p,1),4);
   const mg=ui.meas?1:G.mag,lvl=part()==='P'?1:4;MD=measure(D,eff(p,mg),lvl);MD.mag=mg;
   let zmin=1e9,zmax=-1e9,rmax=0;for(const f of MD.poly){if(!drawnFace(f))continue;for(const q of f.pts){zmin=Math.min(zmin,q[2]);zmax=Math.max(zmax,q[2]);rmax=Math.max(rmax,Math.hypot(q[0],q[1]))}}
-  MD.zmid=zmin<zmax?(zmin+zmax)/2:0;MD.fit=Math.max(rmax,(zmax-zmin)/2)||G.S.D/2;MD.zmin=zmin;MD.zmax=zmax;MD.rmax=rmax;
+  MD.zmid=zmin<zmax?(zmin+zmax)/2:0;MD.fit=Math.max(rmax,(zmax-zmin)/2)||G.S.D/2;if(G.mode==='tool')MD.fit=Math.max(nomFit(lvl)*1.04,MD.fit/1.06);MD.zmin=zmin;MD.zmax=zmax;MD.rmax=rmax;
   // kóty hotového kamene: D1 (roh-roh), D (hrana-hrana), D4 (tabulka), girdle z, H2/H3
   let gr=0,gz=0,zt=-1e9,zb=1e9;for(const f of M.poly)for(const q of f.pts){const r=Math.hypot(q[0],q[1]);if(r>gr+1e-9){gr=r;gz=q[2]}if(q[2]>zt)zt=q[2];if(q[2]<zb)zb=q[2]}
   M.gr=gr;M.gz=gz;M.ztop=zt;M.ztip=zb;
