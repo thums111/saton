@@ -364,7 +364,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='14.5';
+const VERSION='14.6';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -927,35 +927,74 @@ function drawRow(){
   ctx.fillStyle=css('--muted');ctx.font='12px '+css('--f-body');ctx.textAlign='center';
   ctx.fillText('L (vnitřní = 0) → P (vnější) · rovina '+t.rov+' '+(t.runit==='um'?'µm':'mm')+' · malé fazety mizí se svalením',W/2,H-8);
 }
-function methodDefaultBody(){const T=G.tol,uD=Math.round(T.D*1000),uH=Math.round(T.h*1000),uT=Ln(T.tabD),tab=Ln(G.S.tabD);
-  const F=s=>`<div style="font-family:var(--f-mono);font-weight:700;background:var(--accent-soft);color:var(--ink);padding:5px 10px;border-radius:6px;margin:5px 0;white-space:pre-wrap;line-height:1.5">${s}</div>`;
-  return `<p style="margin:.3rem 0 .8rem">Z <b>naměřené roviny</b> brusného nástroje se spočítá, jak se mění rozměry výlisků podle jejich <b>polohy na přípravku</b>, kámen se znovu „změří" na 3D modelu výbrusu a porovná s tolerancí. Výstup: které kameny jsou OK / mimo a kolik % z přípravku vyhoví.</p>
-    <p style="margin:.3rem 0"><b>Značení:</b> <i>Z</i> = naměřená rovina (střed = 0, mm) · <i>R</i> = reference BA (+ blíž k nástroji, − dál, mm) · <i>B</i> = náklon BA (o kolik je pravý kraj níž než levý, mm) · <i>N</i> = počet výlisků · <i>D₀, H₀, T₀</i> = jmenovitý průměr / výška / tabulka · <i>tol</i> = tolerance.</p>
-    <h3 style="margin:1rem 0 .2rem">1. Rovina nástroje (vstup)</h3>
-    <p style="margin:.2rem 0">Měří se od vnitřní hrany (= 0) k vnější. Nic se neodhaduje – bere se, co se stejně vždy měří.</p>${F('Z(střed) = 0,  Z(1. bod) … Z(kraj) = naměřené hodnoty')}<p style="margin:.2rem 0">Mezi body se počítá přímka. Když je zadané jen svalení kraje S, platí Z(f) = S · f.</p>
-    <h3 style="margin:1rem 0 .2rem">2. Poloha výlisku na přípravku</h3>
-    <p style="margin:.2rem 0">Přípravek leží vodorovně, jeho střed je ve středu nástroje. Pro výlisek <i>i</i> (1…N):</p>${F('x_i = −1 + 2·(i−1)/(N−1)   ∈ ⟨−1 ; 1⟩\nf_i = |x_i|            (0 = střed, 1 = kraj)')}
-    <h3 style="margin:1rem 0 .2rem">3. Úběr materiálu</h3>
-    <p style="margin:.2rem 0">Vyšší místo nástroje ubere víc. BA blíž k nástroji ubere víc všude. Náklon BA přidá úběr na nižší straně a ubere na vyšší:</p>${F('u_i = Z(f_i) + (B/2) · x_i + R          [mm]')}
-    <h3 style="margin:1rem 0 .2rem">4. Promítnutí do výbrusu</h3>
-    <p style="margin:.2rem 0">Úběr se zadá jako posun broušených ploch kamene:</p>${F('strana 2 (průměr):  ΔK = − u_i\nstrana 1:           beze změny (brousí ji jiný nástroj)')}
-    <h3 style="margin:1rem 0 .2rem">5. Přeměření rozměrů</h3>
-    <p style="margin:.2rem 0">Z upraveného 3D modelu se spočítají <b>skutečné rozměry</b> – stejně, jako bys změřil hotový kámen: průměr <i>D</i>, výška <i>H</i>, tabulka <i>T</i>. Procenta se tedy neberou z ničeho – <b>měří se geometrie</b>.</p>
-    <h3 style="margin:1rem 0 .2rem">6. Vyhodnocení tolerance</h3>
-    <p style="margin:.2rem 0">Kámen je OK, když současně platí:</p>${F('|D − D₀| ≤ tol_D   a\n|H − H₀| ≤ tol_H   a\n|T − T₀| ≤ tol_T')}
-    <p style="margin:.2rem 0;color:var(--muted);font-size:.9rem">Teď nastaveno: tol_D = ${uD} µm · tol_H = ${uH} µm · tol tabulky = ${uT} · tabulka Ø (D4) = ${tab} (${um()?'µm':'mm'}).</p>
-    <h3 style="margin:1rem 0 .2rem">7. Procento vyhovujících kamenů</h3>
-    <p style="margin:.2rem 0">Na 3D modelu se najde mezní úběr, při kterém průměr právě vypadne z tolerance. Pak se projde všech N výlisků jeden po druhém:</p>${F('u_i větší než mez pro malý  → malý\nu_i menší než mez pro velký → velký\njinak                       → OK\npodíl OK = počet OK / N      → %')}
-    <h3 style="margin:1rem 0 .2rem">8. Kalibrace</h3>
-    <p style="margin:.2rem 0">Výpočet se ověří na <b>reálně změřených kusech</b> („při svalení X nám vyšlo Y"). Do dodání dat jsou čísla orientační – <b>princip a postup jsou pevné</b>.</p>
-    <h3 style="margin:1rem 0 .2rem">Předpoklady a meze (férově)</h3>
-    <ul style="margin:.2rem 0;padding-left:1.1rem">
-     <li>rovina je stejná na obě strany od středu (nástroj se točí),</li>
-     <li>vzorce výš platí pro 2. stranu. U 1. strany se posuzuje úběr: změna úběru = posun / cos(úhel fazet 1. strany),</li>
-     <li>náklon BA: hloubka se drží na střed BA, nakloněná BA se při broušení sama nesrovná,</li>
-     <li>výlisky rozmístěné rovnoměrně po liště,</li>
-     <li>hlavní kritérium % = průměr hotového výrobku,</li>
-     <li>model 1. řádu – směrový efekt (protisměr / po směru) a leštění zatím nepočítá.</li></ul>`;
+// uzavřené vzorce výbrusu 8/8 (metodika); musí sedět s 3D modelem, v metodice se to ukazuje vedle sebe
+function vzorce(){const S=G.S,a=S.tp*D2R,b=S.tc*D2R,c=Math.cos(22.5*D2R),Q=Math.tan(a)*c+Math.tan(b),V=S.D/2*Q;
+  return {c,Q,V,kP:1/Math.cos(a),kD:2/(Math.cos(b)*Q),kT:2/Math.sin(b),H:V-Math.tan(b)*S.tabD/2,h1:S.ball-S.cut1}}
+function methodDefaultBody(){const T=G.tol,S=G.S,q=vzorce(),t=G.tool,f=(x,n)=>fmt(x,n),us=n=>f(n*1000,1)+' µm',kM=(toolMeas(-.005).dMax-toolMeas(.005).dMax)/.01,tM=(toolMeas(-.005).d4-toolMeas(.005).d4)/.01,L=+t.baBarLen||450;
+  const F=s=>`<div style="font-family:var(--f-mono);font-weight:700;font-size:.86rem;background:var(--accent-soft);color:var(--ink);padding:6px 10px;border-radius:6px;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55">${s}</div>`,h=x=>`<h3 style="margin:1.1rem 0 .2rem">${x}</h3>`,P=x=>`<p style="margin:.25rem 0">${x}</p>`,
+    tr=(a,b,c)=>`<tr><td style="padding:2px 8px 2px 0">${a}</td><td style="text-align:right;padding:2px 8px;font-family:var(--f-mono)">${b}</td><td style="text-align:right;font-family:var(--f-mono)">${c}</td></tr>`;
+  return `${P('Simulátor počítá <b>geometrii</b>: z roviny nástroje, náklonu a posunu BA spočítá, o kolik se u každého kamene posunou broušené plochy a jaké rozměry z toho vyjdou. Neříká, co má obsluha udělat.')}
+${h('1. Vstupy a značení')}
+<ul style="margin:.2rem 0;padding-left:1.1rem">
+<li><b>ω</b> = vrcholový úhel 1. strany, měřený mezi protilehlými fazetami (ne hranami) = ${f(180-2*S.tp,1)}°</li>
+<li><b>α</b> = úhel fazet 1. strany, <b>β</b> = úhel fazet 2. strany = ${f(S.tc,2)}° (oba od roviny tabulky)</li>
+<li><b>K</b> = průměr kuličky = ${f(S.ball,3)} mm, <b>C</b> = úběr 1. strany od vrcholu = ${f(S.cut1,3)} mm</li>
+<li><b>D</b> = průměr roh–roh = ${f(S.D,3)} mm, <b>T</b> = tabulka hrana–hrana = ${f(S.tabD,3)} mm, <b>H</b> = výška</li>
+<li><b>Z</b> = rovina nástroje (střed = 0, + výš), <b>B</b> = náklon BA (o kolik je pravý kraj níž než levý), <b>R</b> = posun reference od OK bodu (+ blíž)</li>
+<li><b>N</b> = počet kamenů na BA, <b>u</b> = o kolik víc brus ubere, měřeno kolmo na fazetu</li></ul>
+${P('Každá strana má svůj nástroj a dva BA (sekce A a B), všechny čtyři pozice se počítají zvlášť.')}
+${h('2. Úhel fazety z vrcholového úhlu')}
+${F(`α = (180° − ω) / 2 = (180° − ${f(180-2*S.tp,1)}°) / 2 = ${f(S.tp,2)}°`)}
+${h('3. Kde kámen na BA leží')}
+${F('x_i = −1 + 2·(i − 1)/(N − 1)      i = 1 … N\nx = −1 levý kraj,  0 střed,  +1 pravý kraj')}
+${h('4. Rovina nástroje')}
+${P('Měří se v bodech od středu ke kraji, body jsou stejně daleko od sebe. Mezi sousedními body p₁ a p₂ se vede přímka (lineární interpolace):')}
+${F('Z(x) = Z₁ + (Z₂ − Z₁)·(|x| − p₁)/(p₂ − p₁)\njen svalení kraje S:   Z(x) = S·|x|')}
+${h('5. Náklon BA')}
+${P(`BA se naklání kolem středu, proto jeden kraj dostane polovinu navíc a druhý polovinu míň. Úhel náklonu je jen pro představu, L = ${f(L,0)} mm je délka BA:`)}
+${F('N_BA(x) = (B/2)·x\núhel náklonu = arctg(B / L)')}
+${h('6. Celkový úběr u jednoho kamene')}
+${F('u_i = Z(x_i) + (B/2)·x_i + R')}
+${h('7. 1. strana: změna úběru od vrcholu')}
+${P('Brus ubírá kolmo na fazetu, úběr se měří svisle v ose kamene. Mezi oběma směry je úhel α, svislá změna je přepona:')}
+${F(`ΔC = u / cos α = u / cos ${f(S.tp,2)}° = ${f(q.kP,3)}·u\nC_i = C + ΔC\nvýška po 1. straně = K − C = ${f(S.ball,3)} − ${f(S.cut1,3)} = ${f(q.h1,3)} mm`)}
+${h('8. 2. strana: průměr')}
+${P('Průměr vzniká tam, kde se fazety obou stran potkají. V osovém řezu klesá 1. strana se strmostí tg α a 2. strana se strmostí tg β. Strany jsou proti sobě pootočené o 22,5° (půl fazety), proto je v rohu u 1. strany cos 22,5°.')}
+${P('V = svislá vzdálenost špičky 1. strany a myšlené špičky, do které by se sbíhaly fazety 2. strany bez tabulky:')}
+${F(`V = (D/2)·(tg α·cos 22,5° + tg β)\n  = ${f(S.D/2,3)}·(${f(Math.tan(S.tp*D2R),4)}·${f(q.c,4)} + ${f(Math.tan(S.tc*D2R),4)}) = ${f(q.V,4)} mm`)}
+${P('Když 2. strana ubere kolmo o u, zmenší se V o u / cos β. Z toho změna průměru:')}
+${F(`ΔD = − 2·u / [cos β·(tg α·cos 22,5° + tg β)]\nΔD = − ${f(q.kD,3)}·u`)}
+${P(`Příklad: BA o 5 µm blíž → průměr se změní o −${f(5*q.kD,1)} µm.`)}
+${h('9. 2. strana: výška a tabulka')}
+${F(`H = V − tg β·T/2 = ${f(q.V,4)} − ${f(Math.tan(S.tc*D2R),4)}·${f(S.tabD/2,3)} = ${f(q.H,3)} mm\nΔT = − 2·u / sin β = − ${f(q.kT,3)}·u`)}
+${P('Rovina tabulky se při broušení fazet 2. strany nemění, proto výška zůstává a tabulka se zmenšuje.')}
+${h('10. Kontrola vzorců proti 3D modelu')}
+${P('Appka nepočítá rozměry z těchto vzorců, ale skládá kámen z rovin ve 3D a „měří" ho. Vzorce jsou nezávislá kontrola, obojí musí vyjít stejně:')}
+<table style="border-collapse:collapse;font-size:.9rem;margin:.3rem 0">${tr('','<b>vzorec</b>','<b>3D model</b>')}${tr('průměr na 1 µm úběru',f(q.kD,3)+' µm',f(kM,3)+' µm')}${tr('tabulka na 1 µm úběru',f(q.kT,3)+' µm',f(tM,3)+' µm')}${tr('výška hotového kamene',f(q.H,3)+' mm',f(NOM.H,3)+' mm')}</table>
+${h('11. Kdy je kámen OK')}
+${P('Rozhoduje jeden rozměr: u 1. strany úběr, u 2. strany průměr. Z tolerance se spočítá mez, kam až může u zajít:')}
+${F(`1. strana:  |ΔC| ≤ ${f(T.h,3)} mm   →  |u| ≤ tol·cos α = ${us(T.h/q.kP)}\n2. strana:  |ΔD| ≤ ${f(T.D,3)} mm   →  |u| ≤ tol / ${f(q.kD,3)} = ${us(T.D/q.kD)}`)}
+${P(`U vybraného kamene se navíc ukazuje výška (± ${f(T.h,3)} mm) a tabulka (± ${f(T.tabD,3)} mm), do počtů OK ale nevstupují.`)}
+${h('12. Kolik kamenů vyhoví')}
+${F('podíl OK = (počet kamenů s u v mezích / N)·100 %')}
+${P('Projde se všech N kamenů jeden po druhém, nic se neodhaduje.')}
+${h('13. Reference, OK bod a korekce')}
+${F(`R = (reference − OK bod)·1000                [µm]\nzměna průměru = − ${f(q.kD,3)}·posun reference   [µm]`)}
+${P('OK bod je reference, při které jsou kameny podle obsluhy dobré. Určuje ho člověk, appka ho nemění. Reference se zadává v mm na tři místa, 0,001 mm = 1 µm.')}
+${h('14. Vzorek (jen 2. strana)')}
+${P('Vzorek se roztřídí a zváží: velké (m_V), OK (m_OK), malé (m_M), odpad (m_X). Do historie jde podíl OK bez odpadu:')}
+${F('OK % = m_OK / (m_V + m_OK + m_M)·100\nrozdíl = (m_V − m_M) / (m_V + m_OK + m_M)·100')}
+${P('Rozdíl do 10 % = vyrovnané, jinak převažují velké, nebo malé. Sloupcový graf ukazuje podíly i s odpadem.')}
+${h('15. Předpoklady a meze')}
+<ul style="margin:.2rem 0;padding-left:1.1rem">
+<li>brus ubere přesně to, o kolik se BA přiblíží. Ostrost brusu, čas broušení, tlak a teplota ve výpočtu nejsou,</li>
+<li>nástroj, BA a tmel se neprohýbají,</li>
+<li>rovina je stejná na obě strany od středu, protože se nástroj točí. Obvodová vlna se jen porovná s mezí,</li>
+<li>kameny jsou na BA rozmístěné rovnoměrně,</li>
+<li>náklon BA se bere kolem jeho středu,</li>
+<li>odchylka 1. strany se do 2. nepřenáší: po přetmelení se neví, kde který kámen předtím seděl,</li>
+<li>leštění se do rozměrů nepočítá.</li></ul>
+${P('Skutečný úběr se proto může od výpočtu lišit. Tuhle část dodává provoz: OK bod a korekce podle vzorku.')}`;
 }
 function methodHTML(){
   const custom=G.tool.metodHTML&&G.tool.metodHTML.trim(),body=custom?G.tool.metodHTML:methodDefaultBody(),ed=ui.metodEdit;
