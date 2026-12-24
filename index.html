@@ -210,8 +210,10 @@ body.fs-rov .app{grid-template-rows:minmax(0,42%) minmax(0,1fr)}body.fs-rov #ful
 @media (max-width:860px){#rovBigV{flex-wrap:wrap;gap:2px 6px}#rbV{flex:1 1 100%}#rovBigV .rbA{order:3;margin-left:auto;gap:4px}#rovBigV .rbA button{padding:2px 8px;font-size:.82rem}#rovBigV select{width:4.2em;padding-left:6px;padding-right:2px}#rbSide button{padding:3px 7px}#rbSide small{font-size:.68rem;letter-spacing:-.03em}#rovBigT{padding-right:54px}}
 body.fs-rov .app .canvasWrap{height:auto;min-height:0;flex:1 1 auto}body.fs-rov .app .stage{min-height:0}
 body.fs-rov .app .body{overflow:auto;flex:1 1 auto;min-height:0}
-@media (max-width:860px) and (orientation:portrait){body.fs-rov .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,54%) minmax(0,20%) minmax(0,1fr)}}
+@media (max-width:860px) and (orientation:portrait){body.fs-rov .app{display:flex;flex-direction:column;overflow:auto}body.fs-rov .app>*{flex:none!important;min-height:0}body.fs-rov .app .stage{height:240px}body.fs-rov #rovBigS{flex:none;height:clamp(200px,30vh,300px)}body.fs-rov .app .panel{min-height:auto}body.fs-rov .app .body{overflow:visible;flex:none}}
 #rovHdr{cursor:zoom-in}
+@media (max-width:860px){body.fs-stage .app .canvasWrap,body.fs-stage .app.toolm .canvasWrap{height:auto;min-height:0;flex:1 1 auto}.toprow .tabs{flex:1 0 100%}.app.toolm .canvasWrap{height:32vh;min-height:230px}}
+@media (max-width:400px){.toprow{gap:4px 6px!important}.toprow .seg button{padding-left:9px;padding-right:9px}.tabs button{padding:8px 7px;font-size:1rem}.rfc{min-width:0}#pbody table{font-size:.86rem}}
 /* sbalení ovládání a nástrojů do proužku na hlavní stránce */
 @media (min-width:861px) and (max-width:1340px){body:not(.fs-stage):not(.fs-rov) .tools{gap:3px}body:not(.fs-stage):not(.fs-rov) .tools button{padding-left:5px;padding-right:5px}body:not(.fs-stage):not(.fs-rov) .tools .sbN{min-width:28px}}
 .sbP{display:none}.sbZ{min-width:40px;min-height:34px;padding:0;font-size:1.25rem;line-height:1;margin-left:auto}.tools .sbN{margin-left:auto;min-width:34px;font-size:1.05rem}
@@ -374,7 +376,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='14.7';
+const VERSION='14.8';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -482,7 +484,7 @@ const zc=()=>MD?MD.zmid:0;
 // z boku a šikmo: kámen vyplní volné místo na šířku i na výšku, po stranách zbyde místo na kóty
 function KzBok(){const a=Math.abs(ui.pitch)*D2R,f=MD.fit,sir=W-(ui.koty?(part()==='P'?2*98:2*96):24),v=(MD.zmax-MD.zmin)*Math.cos(a)+(part()==='P'?2:1.1)*f*Math.sin(a);
   return Math.max(12,Math.min(sir/(2*f),H*.8/v))*ui.zoom}
-function Kz(){if(MD&&Math.abs(ui.pitch)<42)return KzBok();const ortho=(ui.pitch===90||ui.pitch===-90||Math.abs(ui.pitch)<42);const deg=ui.deg&&(part()==='P'||!ui.koty)&&(ui.pitch===90||ui.pitch===-90);
+function Kz(){if(MD&&Math.abs(ui.pitch)<42)return KzBok();if(MD&&ui.koty&&part()==='K'&&Math.abs(ui.pitch)===90)return Math.max(12,Math.min(W-(document.body.classList.contains('fs-stage')?96:24),H-(H>=260?128:92))/(2*MD.fit))*ui.zoom;const ortho=(ui.pitch===90||ui.pitch===-90||Math.abs(ui.pitch)<42);const deg=ui.deg&&(part()==='P'||!ui.koty)&&(ui.pitch===90||ui.pitch===-90);
   const fit=ui.koty&&ortho?0.64:deg?0.74:ui.koty&&H<260?0.54:0.86;return Math.min(W,H)*fit/(2*(MD?MD.fit:G.S.D/2))*ui.zoom}
 function scr(p){const r=rot([p[0],p[1],p[2]-zc()]),k=Kz(),mx=flipP()?-1:1;return [W/2+ui.panX+mx*k*r[0],H/2+ui.panY-k*r[2],r[1]]}
 function unproj(sx,sy){const k=Kz(),mx=flipP()?-1:1;const X=(sx-W/2-ui.panX)/(mx*k),Z=(H/2+ui.panY-sy)/k;
@@ -610,7 +612,7 @@ document.getElementById('facNext').onclick=()=>facetStep(1);
 document.getElementById('tDeg').onclick=e=>{ui.deg=!ui.deg;e.currentTarget.classList.toggle('on',ui.deg);draw()};
 document.getElementById('tSpin').onclick=()=>setSpin(!ui.spin);
 function closeFull(){document.body.classList.remove('fs','fs-app','fs-stage','fs-rov');clrPos(document.querySelector('.tools'));clrPos(document.getElementById('stageCtrl'));render();setTimeout(resize,60)}
-function toggleFull(mode){const cls='fs-'+mode;if(document.body.classList.contains(cls)){closeFull();return}document.body.classList.remove('fs-app','fs-stage','fs-rov');document.body.classList.add('fs',cls);render();setTimeout(resize,60)}
+function toggleFull(mode){const cls='fs-'+mode;if(document.body.classList.contains(cls)){closeFull();return}document.body.classList.remove('fs-app','fs-stage','fs-rov');document.body.classList.add('fs',cls);render();if(mode==='stage'&&innerWidth<=700){setMini('tools',true);setMini('ctrl',true)}setTimeout(resize,60)}
 document.getElementById('tFull').onclick=()=>toggleFull('app');
 document.getElementById('tFull2').onclick=()=>toggleFull('stage');
 document.getElementById('fullExit').onclick=()=>closeFull();
@@ -1069,7 +1071,7 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
     <div class="row chipsR" style="flex-wrap:nowrap;gap:4px">${chips}</div>
     ${document.body.classList.contains('fs-rov')?'':'<button id="rovFull" class="pri" style="width:100%;margin-top:6px;min-height:42px;font-size:1.08rem;font-weight:800">⛶ Rovina přes celé okno</button>'}
     <div id="rovHdr" title="Klepni – přes celé okno" style="text-align:center;font-size:.9rem;margin:6px 0 2px;padding:4px 6px;background:var(--accent-soft);border-radius:7px">${rovLabel()}</div>
-    <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px"><div class="baSvg" style="flex:0 0 auto">${svg}</div><div id="toolMtbl" style="flex:1 1 150px;min-width:140px">${mtbl}</div></div>
+    <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px"><div class="baSvg" style="flex:0 0 auto">${svg}</div><div id="toolMtbl" style="flex:1 1 230px;min-width:0">${mtbl}</div></div>
     ${t.prOn?'':'<div class="muted" style="text-align:center;font-size:.72rem;margin-top:3px">A = záporné svalení · V = kladné svalení</div>'}</div>
   <div class="box"><h3>Rovina nástroje · střed = 0</h3>
     <div class="row" style="gap:6px">${seg('prOn',[['1','Naměřené body'],['0','Jen svalení kraje']],t.prOn?'1':'0')}${t.prOn?`<span class="muted">${t.runit==='mm'?'mm':'µm'}</span>`:''}</div>
@@ -1289,7 +1291,7 @@ function novyNastroj(){const P=op()==='P',d=vzD(),t=G.tool,AB=['A','B'],ok=k=>(G
 const refUm=o=>o.ref==null||o.ref0==null?0:Math.round((o.ref-o.ref0)*1000);
 const refHead=()=>{const d=vzD();return ['A','B'].filter(k=>d[k].ref!=null).map(k=>`${k} ${refT(d[k].ref0)}${refUm(d[k])?` → ${refT(d[k].ref)}`:''}`).join(' · ')||'nezadaná'};
 const refLog=o=>o.ref==null?'':`<b style="color:${refUm(o)?'var(--accent)':'var(--muted)'}">${umT(refUm(o))}</b>${refUm(o)?`<span>průměr <b>${prV(-refUm(o)*prF())}</b></span>`:''}${o.log.length?`<span>${o.log.slice(-6).map(l=>{const q=new Date(l.t);return `${q.getHours()}:${String(q.getMinutes()).padStart(2,'0')} ${l.um>0?'+':'−'}${umm()?fmt(Math.abs(l.um)/1000,3):Math.abs(l.um)}`}).join(' · ')}</span>`:''}`;
-function refBox(){const d=vzD();return `<div class="box"><h2>Reference · 2. strana · <span style="text-transform:none">mm</span></h2><div class="vzg">${['A','B'].map(k=>{const o=d[k];return `<div class="rfc"><b class="rfk">Sekce ${k}</b><label><span>Výchozí</span><input class="num" data-vzr0="${k}" value="${o.ref0==null?'':refT(o.ref0)}" inputmode="decimal" autocomplete="off"></label><label><span>Teď</span><input class="num now" data-vzr="${k}" value="${o.ref==null?'':refT(o.ref)}" inputmode="decimal" autocomplete="off"></label><div class="rfb"><button data-vzst="${k}|-1" aria-label="${k} o mikron dál">−</button><button data-vzst="${k}|1" aria-label="${k} o mikron blíž">+</button></div><div class="rfl" data-rfl="${k}">${refLog(o)}</div></div>`}).join('')}</div><div class="row" style="justify-content:flex-end"><button class="rfn" data-nn="1">🔧 Nový nástroj</button></div></div>`}
+function refBox(){const d=vzD();return `<div class="box"><h2>Reference · 2. strana (mm)</h2><div class="vzg">${['A','B'].map(k=>{const o=d[k];return `<div class="rfc"><b class="rfk">Sekce ${k}</b><label><span>Výchozí</span><input class="num" data-vzr0="${k}" value="${o.ref0==null?'':refT(o.ref0)}" inputmode="decimal" autocomplete="off"></label><label><span>Teď</span><input class="num now" data-vzr="${k}" value="${o.ref==null?'':refT(o.ref)}" inputmode="decimal" autocomplete="off"></label><div class="rfb"><button data-vzst="${k}|-1" aria-label="${k} o mikron dál">−</button><button data-vzst="${k}|1" aria-label="${k} o mikron blíž">+</button></div><div class="rfl" data-rfl="${k}">${refLog(o)}</div></div>`}).join('')}</div><div class="row" style="justify-content:flex-end"><button class="rfn" data-nn="1">🔧 Nový nástroj</button></div></div>`}
 // po změně reference přepíše jen to, co se změnilo, ať kurzor nezmizí
 function refUI(){const d=vzD(),q=a=>document.querySelector(a);for(const k of ['A','B']){const o=d[k],put=(a,v)=>{const i=q(a);if(i&&i!==document.activeElement)i.value=v==null?'':refT(v)};put(`[data-vzr0="${k}"]`,o.ref0);put(`[data-vzr="${k}"]`,o.ref);const l=q(`[data-rfl="${k}"]`);if(l)l.innerHTML=refLog(o);const v=q(`[data-vzo="${k}"]`);if(v)v.innerHTML=vzVysl(k)}
   const c=q('[data-col="vz:Reference"] .colv');if(c)c.textContent=refHead()}
