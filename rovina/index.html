@@ -38,8 +38,19 @@ th{font-size:.72rem;text-transform:uppercase;color:var(--muted);text-align:right
 th:first-child,td:first-child{text-align:left}
 td{font-family:var(--f-mono);font-weight:700;padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
 .note{font-size:.78rem;color:var(--muted);line-height:1.5;margin-top:6px}
-</style></head><body><div class="app">
-<header><h1>Rovina nástroje → výbrus</h1><span class="ver" id="ver"></span><span style="flex:1"></span>
+</style><style>
+/* jednotné tlačítko aktualizace vedle čísla verze (stejné ve všech appkách) */
+#auBtn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;margin:-10px 0 -10px 4px;vertical-align:middle;border-radius:10px;cursor:pointer;color:inherit;-webkit-text-fill-color:currentColor;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#auBtn[hidden]{display:none}
+#auBtn svg{width:22px;height:22px;display:block}
+#auBtn:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+#auBtn.on{background:#ffb627;color:#1a1300}
+#auBtn.toci svg{animation:auToc 1s linear infinite}
+@keyframes auToc{to{transform:rotate(360deg)}}
+#auMsg{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;background:#1f2937;color:#fff;font:600 15px/1.35 system-ui,sans-serif;padding:11px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center}
+</style>
+</head><body><div class="app">
+<header><h1>Rovina nástroje → výbrus</h1><span class="ver" id="ver"></span><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button><span style="flex:1"></span>
 <span class="leg"><span><span class="sw" style="background:var(--small)"></span>větší (málo ubráno)</span><span><span class="sw" style="background:var(--big)"></span>menší (moc ubráno)</span><span><span class="sw" style="background:var(--good)"></span>0</span></span></header>
 
 <div class="wrap"><canvas id="cv"></canvas>
@@ -79,7 +90,7 @@ td{font-family:var(--f-mono);font-weight:700;padding:4px 6px;border-bottom:1px s
 </div>
 
 <script>
-const VERSION='0.3';
+const VERSION='0.4';
 document.getElementById('ver').textContent='v'+VERSION;
 const $=s=>document.getElementById(s);
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -254,4 +265,33 @@ $('interp').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.interp=b.data
 $('mag').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.mag=+b.dataset.m;$('mag').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw();});
 new ResizeObserver(resize).observe(cv);
 resize();
-</script></body></html>
+</script><script>
+/* Aktualizace appky (jednotné ve všech appkách): kulatá šipka vedle čísla verze.
+   Klepnutí stáhne appku znovu z webu a načte ji, uložená data zůstanou. Když vyjde novější verze, šipka zežloutne. */
+(function(){
+  var b=document.getElementById('auBtn');if(!b)return;
+  if(!/^http/.test(location.protocol)){b.hidden=true;return;}          // appka otevřená ze souboru se aktualizovat nedá
+  var RE=/const VERSION='([\d.]+)'/,busy=function(){return '';},KEY='aktualizace:'+location.pathname;
+  var ver=function(t){return(RE.exec(t)||[])[1]||'';},num=function(v){return v.split('.').reduce(function(a,x,i){return a+x/Math.pow(1000,i);},0);};
+  var my=ver(document.documentElement.outerHTML),last=0,box=null,tm=0;
+  function say(t){if(!box){box=document.createElement('div');box.id='auMsg';box.setAttribute('role','status');document.body.appendChild(box);}
+    box.textContent=t;box.hidden=false;box.style.display='';clearTimeout(tm);tm=setTimeout(function(){box.style.display='none';},3000);}
+  function web(){return fetch(location.pathname+'?kontrola='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();})
+    .then(function(t){var v=ver(t);if(!v)throw 0;return v;});}
+  function look(){if(document.hidden||Date.now()-last<600000)return;last=Date.now();
+    web().then(function(v){b.classList.toggle('on',num(v)>num(my));}).catch(function(){last=0;});}
+  // nová verze pro práci bez internetu (service worker) se stáhne dřív, než se stránka načte
+  function sw(){if(!navigator.serviceWorker)return Promise.resolve();
+    var w=navigator.serviceWorker.getRegistration().then(function(r){return r&&r.update().then(function(){var n=r.installing||r.waiting;
+      return n&&new Promise(function(ok){n.addEventListener('statechange',function(){if(n.state==='activated'||n.state==='redundant')ok();});});});}).catch(function(){});
+    return Promise.race([w,new Promise(function(ok){setTimeout(ok,6000);})]);}
+  b.addEventListener('click',function(e){e.stopPropagation();if(b.classList.contains('toci'))return;
+    var q=busy();if(q&&!confirm(q))return;b.classList.add('toci');
+    web().then(function(){try{sessionStorage.setItem(KEY,'1');}catch(e){}
+      return sw().then(function(){return fetch(location.pathname,{cache:'reload'}).catch(function(){});}).then(function(){location.reload();});})
+    .catch(function(){b.classList.remove('toci');say('Nejde internet. Zkus to za chvíli znovu.');});});
+  try{if(sessionStorage.getItem(KEY)){sessionStorage.removeItem(KEY);say('✓ Máš nejnovější verzi '+my);}}catch(e){}
+  setTimeout(look,2000);document.addEventListener('visibilitychange',look);
+})();
+</script>
+</body></html>

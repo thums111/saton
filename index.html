@@ -1,5 +1,16 @@
 <!doctype html>
-<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2340b5"><!--W1--><link rel="manifest" id="mf" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><!--W2--><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Šaton"></head><body>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2340b5"><!--W1--><link rel="manifest" id="mf" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><!--W2--><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Šaton"><!--W1--><style>
+/* jednotné tlačítko aktualizace vedle čísla verze (stejné ve všech appkách) */
+#auBtn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;margin:-10px 0 -10px 4px;vertical-align:middle;border-radius:10px;cursor:pointer;color:inherit;-webkit-text-fill-color:currentColor;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#auBtn[hidden]{display:none}
+#auBtn svg{width:22px;height:22px;display:block}
+#auBtn:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+#auBtn.on{background:#ffb627;color:#1a1300}
+#auBtn.toci svg{animation:auToc 1s linear infinite}
+@keyframes auToc{to{transform:rotate(360deg)}}
+#auMsg{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;background:#1f2937;color:#fff;font:600 15px/1.35 system-ui,sans-serif;padding:11px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center}
+</style><!--W2-->
+</head><body>
 <title>Šaton</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <!--W1--><link rel="preconnect" href="https://fonts.googleapis.com">
@@ -216,7 +227,7 @@ body.sb-p:not(.fs-stage):not(.fs-rov) .sbP{display:flex;align-items:center;justi
 </style>
 
 <header>
-  <h1>Šaton <span class="ver" id="ver"></span></h1><span id="pro" class="muted" style="font-weight:600;white-space:nowrap" hidden></span>
+  <h1>Šaton <span class="ver" id="ver"></span><!--W1--><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button><!--W2--></h1><span id="pro" class="muted" style="font-weight:600;white-space:nowrap" hidden></span>
   <label class="selbox" title="Velikost – průměr kamene">Ø <input id="selD" class="num" type="number" step="0.01" style="width:5.6em;text-align:center"> mm</label>
   <button id="tKoty" class="on">Kóty</button>
 </header>
@@ -233,7 +244,6 @@ body.sb-p:not(.fs-stage):not(.fs-rov) .sbP{display:flex;align-items:center;justi
       <button id="tMeas" title="Vlastní kóta – klepni dva body" aria-label="Vlastní kóta">✎ Kóta</button>
       <button id="tFull" title="Celá plocha (vše)" aria-label="Celá plocha">⛶</button>
       <button id="tFull2" title="Obří kámen (jen kámen)" aria-label="Obří kámen">💎</button>
-      <button id="tReload" title="Aktualizovat appku" aria-label="Aktualizovat">🔄</button>
       <button class="sbN" data-sb="n" title="Sbalit / rozbalit nástroje" aria-label="Sbalit nebo rozbalit nástroje"><span class="sbC">–</span><span class="sbO">Nástroje ▾</span></button>
     </div>
     <div class="canvasWrap"><canvas id="cv" aria-label="Kámen – táhni pro otáčení, klepni na fazetu"></canvas>
@@ -364,7 +374,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='14.6';
+const VERSION='14.7';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -605,7 +615,6 @@ document.getElementById('tFull').onclick=()=>toggleFull('app');
 document.getElementById('tFull2').onclick=()=>toggleFull('stage');
 document.getElementById('fullExit').onclick=()=>closeFull();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('fs'))closeFull()});
-document.getElementById('tReload').onclick=()=>{try{if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.update()))}catch(_){}location.reload()};
 function clrPos(el){if(el){el.style.left=el.style.top=el.style.right=el.style.transform='';}}
 const miniEl=k=>k==='tools'?document.querySelector('.tools'):document.getElementById('stageCtrl');
 function setMini(k,v){const el=miniEl(k),st=el.style;const cur=[st.left,st.top,st.right,st.transform];
@@ -1429,7 +1438,7 @@ function helpTab(){const cur=ui.help||(ui.zTab==='vz'?'vz':G.mode==='tool'?'rov'
   ${sec('barvy','Co znamenají barvy',`<p><b>Ukázka</b> – barva jedné fazety:</p>${ul([c('small','modrá')+' = fazeta malá, málo ubráno',c('big','růžová')+' = fazeta velká, moc ubráno',c('warn','oranžová')+' = fazeta křivá nebo spálená','šrafy = špatné leštění'])}<p><b>Rovina</b> – barva celého kamene:</p>${ul([c('good','zelená')+' = průměr OK',c('bad','červená')+' = průměr mimo toleranci',c('warn','oranžová')+' = průměr sedí, ale výška nebo tabulka ne'])}<p>Jestli jsou kameny malé, nebo velké, ukazují počty nahoře: ${c('small','modrá')} = malé, moc ubráno, ${c('big','růžová')} = velké, málo ubráno.</p><p>Pozor, je to obráceně: když ubereš moc, fazeta je velká, ale kámen malý.</p><p><b>Vady zvětšené ×${G.mag}</b> znamená, že vady na obrázku jsou schválně přehnané, aby byly vidět. Čísla jsou skutečná.</p>`)}
   ${sec('slova','Slovníček',ul(['<b>Nástroj</b> = brus nebo leštička.','<b>BA</b> = brousící aparát, přípravek s kameny. Na jednom nástroji jsou dva.','<b>Sekce A a B</b> = ty dva BA. Rovinu nástroje mají společnou, referenci, OK bod, korekci a náklon má každý svůj.','<b>Rovina</b> = o kolik je nástroj v různých místech výš nebo níž než ve středu.','<b>Svalení</b> = o kolik je kraj nástroje jinak než střed. <b>A</b> = kraj níž, <b>V</b> = kraj výš.','<b>Obvodová vlna</b> = rozdíl nejnižšího a nejvyššího místa za jednu otáčku.','<b>–</b> = sbalí ovládání nebo nástroje do proužku a kámen se zvětší. Klepnutím na proužek je vrátíš.','<b>mm / µm</b> = přepínač nahoře, platí pro odchylky, rovinu a korekce. Rozměry kamene jsou vždy v mm. Reference a OK bod zůstávají vždy v mm (12,345), protože je to poloha serva.','<b>Tabulka</b> = vodorovná ploška nahoře na kameni.','<b>Tolerance</b> = o kolik se rozměr smí lišit.','<b>µm</b> = tisícina milimetru. 5 µm = 0,005 mm.']))}
   ${sec('ovl','Ovládání a tlačítka',ul(['<b>Otáčení:</b> táhni po kameni prstem nebo levým tlačítkem myši.','<b>Záporné číslo na tabletu a mobilu:</b> klepni do pole, otevře se malý číselník s <b>+/−</b>.','<b>− a +:</b> klepnutí = jeden krok, podržení načítá samo. Jsou i v malém číselníku, takže fungují u každého čísla.','<b>Přiblížení:</b> dva prsty nebo kolečko myši.','<b>Posun:</b> dva prsty nebo pravé tlačítko myši.','<b>⬈ ↓ ↑ →</b> pohled šikmo, shora, zdola, z boku','<b>⟳</b> kámen se točí sám, <b>‹ ›</b> otočí o jednu fazetu','<b>°</b> stupně, <b>#</b> čísla fazet, <b>Kóty</b> rozměry','<b>✎ Kóta</b> změříš si cokoli: klepni na dva body','<b>⛶</b> appka přes celé okno','<b>💎</b> obří kámen. Bloky po stranách zmenšíš tlačítkem <b>–</b> a klepnutím na proužek vrátíš.','<b>▸ ▾</b> klepnutím na nadpis sekci otevřeš nebo zavřeš','<b>✕</b> zavře velké zobrazení']))}
-  ${sec('potiz','Když něco nejde',ul(['<b>Kámen zmizel nebo je moc velký:</b> klepni na číslo mezi − a + (třeba 1,0×), vrátí se doprostřed.',SEED?'<b>Nová verze:</b> dostaneš ji jako nový soubor. Číslo verze je nahoře vedle názvu.':'<b>Stará verze:</b> klepni na 🔄. Číslo verze je nahoře vedle názvu.',...(RO?['<b>Nejde nic upravit:</b> máš verzi jen k prohlížení. Rovinu si ale zkoušet můžeš.']:['<b>Appka je zamčená:</b> klepni nahoře na 🔒 a zadej kód.','<b>Zmizelo nastavení nebo katalog:</b> Nastavení → Obnovit ze zálohy. Proto po větší úpravě vždycky klepni na 💾 Zálohovat.'])]))}`}
+  ${sec('potiz','Když něco nejde',ul(['<b>Kámen zmizel nebo je moc velký:</b> klepni na číslo mezi − a + (třeba 1,0×), vrátí se doprostřed.',SEED?'<b>Nová verze:</b> dostaneš ji jako nový soubor. Číslo verze je nahoře vedle názvu.':'<b>Stará verze:</b> klepni na kulatou šipku vedle čísla verze nahoře.',...(RO?['<b>Nejde nic upravit:</b> máš verzi jen k prohlížení. Rovinu si ale zkoušet můžeš.']:['<b>Appka je zamčená:</b> klepni nahoře na 🔒 a zadej kód.','<b>Zmizelo nastavení nebo katalog:</b> Nastavení → Obnovit ze zálohy. Proto po větší úpravě vždycky klepni na 💾 Zálohovat.'])]))}`}
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(g){document.querySelector(`[data-mode="${g.dataset.go}"]`).click();document.querySelector('.stage').scrollIntoView({block:'start'});return}
   const h=e.target.closest&&e.target.closest('.hlp>summary');if(h){const d=h.parentElement,op=d.open;document.querySelectorAll('.hlp').forEach(x=>{if(x!==d)x.open=false});ui.help=op?'-':d.dataset.help}});
 // ---------- soubor pro předání ----------
@@ -1601,7 +1610,7 @@ function bind(){kpPrep(document);const _sc=document.getElementById('stageCtrl'),
     {const x=ui.tab;ui.tab='vz';opSync();ui.tab=x}
     const keep={opS:G.opS,stats:G.stats,vz:G.vz||[],vzD:G.vzD,okRef:G.okRef,okDen:G.okDen,kor:G.kor||[],korOd:G.korOd,help:G.help||{}};G={...JSON.parse(JSON.stringify(DEFAULTS)),...keep};demo=blank();reb()});
 }
-if(SEED){document.getElementById('tReload').style.display='none';const e=document.getElementById('pro');if(SEED.pro){e.hidden=false;e.textContent=`Pro: ${SEED.pro} · ${SEED.den}`}}
+if(SEED){const e=document.getElementById('pro');if(SEED.pro){e.hidden=false;e.textContent=`Pro: ${SEED.pro} · ${SEED.den}`}}
 {const ve=document.getElementById('ver');ve.textContent='v'+VERSION+(RO?' · 🔒 jen prohlížení':'');
 if(RO){ve.style.cursor='pointer';ve.title='Odemknout úpravy';ve.onclick=()=>{const k=prompt('Odemknout úpravy – zadej kód:');if(k==null)return;
   if(jeKod(k.trim().split('edit=').pop())){lsK(KOD);location.href=location.pathname}else alert('Kód nesouhlasí.')}}}
@@ -1623,4 +1632,33 @@ render();
 </script>
 
 <!--W1--><script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script><!--W2-->
+<!--W1--><script>
+/* Aktualizace appky (jednotné ve všech appkách): kulatá šipka vedle čísla verze.
+   Klepnutí stáhne appku znovu z webu a načte ji, uložená data zůstanou. Když vyjde novější verze, šipka zežloutne. */
+(function(){
+  var b=document.getElementById('auBtn');if(!b)return;
+  if(!/^http/.test(location.protocol)){b.hidden=true;return;}          // appka otevřená ze souboru se aktualizovat nedá
+  var RE=/const VERSION='([\d.]+)'/,busy=function(){return '';},KEY='aktualizace:'+location.pathname;
+  var ver=function(t){return(RE.exec(t)||[])[1]||'';},num=function(v){return v.split('.').reduce(function(a,x,i){return a+x/Math.pow(1000,i);},0);};
+  var my=ver(document.documentElement.outerHTML),last=0,box=null,tm=0;
+  function say(t){if(!box){box=document.createElement('div');box.id='auMsg';box.setAttribute('role','status');document.body.appendChild(box);}
+    box.textContent=t;box.hidden=false;box.style.display='';clearTimeout(tm);tm=setTimeout(function(){box.style.display='none';},3000);}
+  function web(){return fetch(location.pathname+'?kontrola='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text();})
+    .then(function(t){var v=ver(t);if(!v)throw 0;return v;});}
+  function look(){if(document.hidden||Date.now()-last<600000)return;last=Date.now();
+    web().then(function(v){b.classList.toggle('on',num(v)>num(my));}).catch(function(){last=0;});}
+  // nová verze pro práci bez internetu (service worker) se stáhne dřív, než se stránka načte
+  function sw(){if(!navigator.serviceWorker)return Promise.resolve();
+    var w=navigator.serviceWorker.getRegistration().then(function(r){return r&&r.update().then(function(){var n=r.installing||r.waiting;
+      return n&&new Promise(function(ok){n.addEventListener('statechange',function(){if(n.state==='activated'||n.state==='redundant')ok();});});});}).catch(function(){});
+    return Promise.race([w,new Promise(function(ok){setTimeout(ok,6000);})]);}
+  b.addEventListener('click',function(e){e.stopPropagation();if(b.classList.contains('toci'))return;
+    var q=busy();if(q&&!confirm(q))return;b.classList.add('toci');
+    web().then(function(){try{sessionStorage.setItem(KEY,'1');}catch(e){}
+      return sw().then(function(){return fetch(location.pathname,{cache:'reload'}).catch(function(){});}).then(function(){location.reload();});})
+    .catch(function(){b.classList.remove('toci');say('Nejde internet. Zkus to za chvíli znovu.');});});
+  try{if(sessionStorage.getItem(KEY)){sessionStorage.removeItem(KEY);say('✓ Máš nejnovější verzi '+my);}}catch(e){}
+  setTimeout(look,2000);document.addEventListener('visibilitychange',look);
+})();
+</script><!--W2-->
 </body></html>

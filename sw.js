@@ -1,10 +1,11 @@
-const C='saton-v14.6';
+const C='saton-v14.7';
 const A=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
 // nová verze se nasadí, až když je stažená celá; když se stahování nepovede, zůstane ta stará a offline jede dál
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
+  if (e.request.url.includes('?kontrola=')) return;   // dotaz na novou verzi jde vždy přímo na web
   const u=new URL(e.request.url);
   if(u.origin!==location.origin)return;
   const isDoc=e.request.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('index.html');
