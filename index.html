@@ -376,7 +376,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='14.8';
+const VERSION='14.9';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -742,6 +742,14 @@ function toolSel(){return Math.min(Math.max(0,+G.tool.sel||0),toolN()-1);}
 function toolX(i){const n=toolN();return n<=1?0:-1+2*i/(n-1);}
 function toolNakMm(){return (+G.tool.nak||0)/1000;} // náklon BA: o kolik je pravý kraj níž než levý (− = níž je levý)
 // naměřená rovina: body v µm od středu (0) ke kraji, stejně daleko od sebe; prázdné pole se přeskočí, prázdné na konci se nepočítá
+// vynulování svalení: všechny body (nebo kraj) na 0, dokud se nic nezmění, jde vrátit
+let nulZ=null;
+const nulS=()=>{const t=G.tool;return JSON.stringify([op(),t.prOn,t.prof,+t.rov||0])},jeNul=()=>{const t=G.tool;return t.prOn?!(t.prof||[]).some(v=>v):!+t.rov};
+const nulB=()=>{const z=nulZ&&nulZ.po===nulS();return `<button data-nul="1" style="margin-left:auto"${!z&&jeNul()?' disabled':''}>${z?'⟲ Vrátit hodnoty':'Vynulovat'}</button>`};
+document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-nul]')))return;const t=G.tool;
+  if(nulZ&&nulZ.po===nulS()){t.prof=nulZ.prof;t.rov=nulZ.rov;if(nulZ.j!==t.runit)t.rov=t.runit==='mm'?+(t.rov/1000).toFixed(4):Math.round(t.rov*1e4)/10;nulZ=null}
+  else{const z={prof:(t.prof||[]).slice(),rov:+t.rov||0,j:t.runit};if(t.prOn)t.prof=z.prof.map(v=>v==null?null:0);else t.rov=0;nulZ={...z,po:nulS()}}
+  ui.pt=null;save();render()});
 function profPts(){const v=(G.tool.prof||[]).slice(0,5);while(v.length&&v[v.length-1]==null)v.pop();const n=v.length,p=[[0,0]];v.forEach((q,i)=>{if(q!=null)p.push([(i+1)/n,q,i])});return p}
 function toolP(x){const a=Math.abs(x);if(!G.tool.prOn)return toolOuterMm()*a;const p=profPts();
   for(let i=1;i<p.length;i++)if(a<=p[i][0]+1e-9){const [x0,y0]=p[i-1],[x1,y1]=p[i];return (y0+(y1-y0)*(a-x0)/(x1-x0))/1000}return 0}
@@ -1074,7 +1082,7 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
     <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px"><div class="baSvg" style="flex:0 0 auto">${svg}</div><div id="toolMtbl" style="flex:1 1 230px;min-width:0">${mtbl}</div></div>
     ${t.prOn?'':'<div class="muted" style="text-align:center;font-size:.72rem;margin-top:3px">A = záporné svalení · V = kladné svalení</div>'}</div>
   <div class="box"><h3>Rovina nástroje · střed = 0</h3>
-    <div class="row" style="gap:6px">${seg('prOn',[['1','Naměřené body'],['0','Jen svalení kraje']],t.prOn?'1':'0')}${t.prOn?`<span class="muted">${t.runit==='mm'?'mm':'µm'}</span>`:''}</div>
+    <div class="row" style="gap:6px">${seg('prOn',[['1','Naměřené body'],['0','Jen svalení kraje']],t.prOn?'1':'0')}${t.prOn?`<span class="muted">${t.runit==='mm'?'mm':'µm'}</span>`:''}${nulB()}</div>
     ${t.prOn?`<div class="profG"><div><span>střed</span><input class="num" value="0" disabled aria-label="střed"></div>${[0,1,2,3,4].map(i=>`<div><span>${i===4?'5. kraj':(i+1)+'. bod'}</span><input class="num" data-prof="${i}" value="${profVal(i)}" inputmode="decimal" autocomplete="off" aria-label="bod ${i+1}"></div>`).join('')}</div>
     <div class="muted" style="font-size:.78rem">Platí pro obě sekce. Od středu ke kraji, body stejně daleko od sebe. + je výš (brousí víc), − je níž. Měříš jen 4 body? Poslední nech prázdný.</div>`:`
     <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><button class="pm" data-trov="-1" title="−1 µm">−</button><input class="num" data-tnum="rov" value="${t.rov}" inputmode="decimal" step="${stp}" style="flex:0 0 4.4em"><button class="pm" data-trov="1" title="+1 µm">+</button><span class="muted">${t.runit==='mm'?'mm':'µm'}</span><span class="note" id="rovRead" style="margin:0;font-size:.88rem">= <b style="color:var(--ink)">${fm(mm,3)} mm</b></span><span class="muted" style="font-size:.78rem">±1 µm</span></div>
