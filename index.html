@@ -364,7 +364,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='14.4';
+const VERSION='14.5';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -398,7 +398,7 @@ const fmt=(x,n=1)=>Number(x).toLocaleString('cs-CZ',{minimumFractionDigits:n,max
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const LS='saton.v3';
-const DEFAULTS={S:{ball:2.0,cut1:0.10,D:1.80,tp:41.8,tc:33.7,tabD:0.81},tol:{D:0.015,h:0.02,tabD:0.03,fac:0.004},
+const DEFAULTS={S:{ball:2.0,cut1:0.10,D:1.80,tp:41.75,tc:33.7,tabD:0.81},tol:{D:0.015,h:0.02,tabD:0.03,fac:0.004},
   unit:'mm',polish:{...DEF_POLTXT},labels:{},mode:'demo',mag:5,step:0.005,part:'P',trOpt:{n:2,T:true,D:true,pol:true},
   tool:{rov:50,runit:'um',nShow:9,sel:4,nak:0,ref:0,vlna:null,vlnaMax:10,prOn:true,prof:[-5,-7,-3,1,5],nPieces:135,baBrusOut:500,baBrusIn:200,baLestOut:500,baLestIn:200,baBarLen:450,metodHTML:''},
   catalog:seedCatalog(),
@@ -951,7 +951,7 @@ function methodDefaultBody(){const T=G.tol,uD=Math.round(T.D*1000),uH=Math.round
     <h3 style="margin:1rem 0 .2rem">Předpoklady a meze (férově)</h3>
     <ul style="margin:.2rem 0;padding-left:1.1rem">
      <li>rovina je stejná na obě strany od středu (nástroj se točí),</li>
-     <li>vzorce výš platí pro 2. stranu. U 1. strany se posuzuje úběr: změna úběru = posun / cos(náklon 1. strany),</li>
+     <li>vzorce výš platí pro 2. stranu. U 1. strany se posuzuje úběr: změna úběru = posun / cos(úhel fazet 1. strany),</li>
      <li>náklon BA: hloubka se drží na střed BA, nakloněná BA se při broušení sama nesrovná,</li>
      <li>výlisky rozmístěné rovnoměrně po liště,</li>
      <li>hlavní kritérium % = průměr hotového výrobku,</li>
@@ -1190,9 +1190,9 @@ function facStateTr(id){const v=(tr.pc.e[id]||0),t=G.tol.fac;return v>t?'mala':v
 // ---------- vlastní malý číselník na tabletu a mobilu (klávesnice systému se neotevře) ----------
 const KP=matchMedia('(any-pointer:coarse)').matches&&!/Windows|Macintosh/.test(navigator.userAgent);
 // velikost jednoho kroku podle toho, co pole měří
-function numStep(i){const d=i.dataset;if(d.prof!=null||d.tin||d.tnum==='rov'||d.prk||i.id==='vlnaIn'||i.id==='vlnaMax')return G.tool.runit==='mm'?.001:1;if(d.val||d.len)return um()?1:.001;if(d.num)return .05;if(i.id==='selD')return .01;if(d.vzr||d.vzr0||i.id==='rbAbs'||i.id==='rbOk')return .001;return 1}
+function numStep(i){const d=i.dataset;if(d.prof!=null||d.tin||d.tnum==='rov'||d.prk||i.id==='vlnaIn'||i.id==='vlnaMax')return G.tool.runit==='mm'?.001:1;if(d.val||d.len)return um()?1:.001;if(d.num)return .05;if(d.vrch)return .1;if(i.id==='selD')return .01;if(d.vzr||d.vzr0||i.id==='rbAbs'||i.id==='rbOk')return .001;return 1}
 function numMove(i,dir){const st=numStep(i),d=i.dataset,sg=d.prof!=null||d.prk||d.tin||d.tnum==='rov'||d.val,v=parseFloat(i.value.replace('−','-').replace(',','.'))||0;
-  let z=Math.round((v+dir*st)/st)*st;if(!sg)z=Math.max(d.len||d.num||i.id==='selD'||d.tnum==='nPieces'||d.ba?st:0,z);i.value=String(+z.toFixed(4)).replace('.',i.type==='number'?'.':',');i._sg=true;i._ch=false}
+  let z=Math.round((v+dir*st)/st)*st;if(!sg)z=Math.max(d.len||d.num||d.vrch||i.id==='selD'||d.tnum==='nPieces'||d.ba?st:0,z);i.value=String(+z.toFixed(4)).replace('.',i.type==='number'?'.':',');i._sg=true;i._ch=false}
 document.addEventListener('keydown',e=>{const i=e.target;if((e.key==='ArrowUp'||e.key==='ArrowDown')&&i.matches&&i.matches('input.num:not(.lbl)')&&i.type==='text'){e.preventDefault();numMove(i,e.key==='ArrowUp'?1:-1)}});
 document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input.num'))e.target._sg=false});
 if(!KP)document.addEventListener('focusout',e=>{const i=e.target;if(i._sg&&!i._ch&&i.isConnected){i._sg=false;i.dispatchEvent(new Event('change',{bubbles:true}))}});
@@ -1258,7 +1258,7 @@ const pf=(n,d=0)=>{const a=fmt(Math.abs(n),d);return (parseFloat(a.replace(',','
 const prV=n=>umm()?pf(n/1000,3)+' mm':pf(n)+' µm',prP=()=>umm()?`0,001 mm = ${fmt(prF()/1000,4)} mm`:`1 µm = ${fmt(prF(),2)} µm`;
 const prI=(n,d)=>(umm()?pf(n/1000,3+d):pf(n,d)).replace('−','-')||'0';
 const prU=()=>G.prK==null?5:+G.prK,prA=()=>prI(prU(),Math.abs(prU()-Math.round(prU()))<.05?0:1),prD=()=>prI(-prU()*prF(),1);
-function prBox(){const j=umm()?'mm':'µm';return `<div class="box"><h2>Přepočet korekce</h2><div class="prg"><label><span>Reference</span><span><input class="num" data-prk="ref" value="${prA()}" inputmode="decimal" autocomplete="off"> ${j}</span></label><b>→</b><label><span>Průměr kamene</span><span><input class="num" data-prk="d" value="${prD()}" inputmode="decimal" autocomplete="off"> ${j}</span></label></div><div class="muted" style="font-size:.82rem;margin-top:6px">${prP()} na průměru · úhel ${fmt(G.S.tc,1)}° · piš do kteréhokoli pole</div></div>`}
+function prBox(){const j=umm()?'mm':'µm';return `<div class="box"><h2>Přepočet korekce</h2><div class="prg"><label><span>Reference</span><span><input class="num" data-prk="ref" value="${prA()}" inputmode="decimal" autocomplete="off"> ${j}</span></label><b>→</b><label><span>Průměr kamene</span><span><input class="num" data-prk="d" value="${prD()}" inputmode="decimal" autocomplete="off"> ${j}</span></label></div><div class="muted" style="font-size:.82rem;margin-top:6px">${prP()} na průměru · úhel fazet ${fmt(G.S.tc,1)}° · piš do kteréhokoli pole</div></div>`}
 // reference = poloha serva: vždy v mm na tři desetinná místa, přepínač mm/µm se jí netýká
 const refT=v=>fmt(v,3);
 // přečte referenci z pole; null = vynulovat, undefined = nic neměnit
@@ -1440,7 +1440,7 @@ function setTab(){const S=G.S,T=G.tol,u=um()?'µm':'mm',st=um()?1:0.001;
   <div class="box"><h2>Kámen</h2>
   <div class="row">${len(S.ball,'Ø kuličky','S','ball')}${len(S.cut1,'Úběr 1. strany od vrcholu','S','cut1')}</div>
   <div class="row">${len(S.D,'Ø kamene','S','D')}${len(S.tabD,'Tabulka Ø (D4)','S','tabD')}</div>
-  <div class="row"><label>Náklon 1. strany <input class="num" data-num="S|tp" type="number" step="0.05" value="${S.tp}"> °</label><label>Náklon 2. strany <input class="num" data-num="S|tc" type="number" step="0.05" value="${S.tc}"> °</label></div>
+  <div class="row"><label>Vrcholový úhel 1. strany <input class="num" data-vrch="tp" type="number" step="0.1" value="${+(180-2*S.tp).toFixed(3)}"> ° <span class="muted">(fazety ${String(+S.tp.toFixed(3)).replace('.',',')}°)</span></label><label>Úhel fazet 2. strany <input class="num" data-num="S|tc" type="number" step="0.05" value="${S.tc}"> °</label></div>
   <div class="muted">Výška kamene z toho vychází ${Lm(NOM.H)}.</div></div>
   <div class="box"><h2>Tolerance</h2><div class="row">${len(T.D,'Průměr ±','T','D')}${len(T.h,'Výška a úběr 1. strany ±','T','h')}${len(T.tabD,'Tabulka ±','T','tabD')}${len(T.fac,'Fazeta OK do ±','T','fac')}</div></div>
   <div class="box"><h2>Kontrola nástroje</h2><div class="row"><label>Obvodová vlna nejvýš <input class="num" id="vlnaMax" value="${kVal('vlnaMax')}" inputmode="decimal"> ${umm()?'mm':'µm'}</label></div><div class="muted">Větší vlnu appka v Rovině ukáže červeně.</div></div>
@@ -1538,6 +1538,8 @@ function bind(){kpPrep(document);const _sc=document.getElementById('stageCtrl'),
   $('#statReset')&&($('#statReset').onclick=()=>{G.stats={pieces:0,found:0,total:0,falses:0};save();render()});
   const reb=()=>{save();rebuild();render()};
   $$('[data-len]').forEach(i=>i.onchange=()=>{const [o,k]=i.dataset.len.split('|'),v=fromIn(i.value);if(v===null||v<=0)return;(o==='S'?G.S:G.tol)[k]=v;reb()});
+  // vrcholový úhel = 180 − 2 × úhel fazet
+  $$('[data-vrch]').forEach(i=>i.onchange=()=>{const v=parseFloat(String(i.value).replace(',','.'));if(v>=40&&v<=160){G.S[i.dataset.vrch]=+((180-v)/2).toFixed(4);reb()}else render()});
   $$('[data-num]').forEach(i=>i.onchange=()=>{const [o,k]=i.dataset.num.split('|'),v=parseFloat(String(i.value).replace(',','.'));if(!(v>0))return;(o==='S'?G.S:G.tol)[k]=v;reb()});
   $$('[data-lbl]').forEach(i=>i.onchange=()=>{G.labels[i.dataset.lbl]=i.value.trim()||i.dataset.lbl.slice(1);save();render()});
   const findSec=id=>G.catalog.find(s=>s.id===id);
@@ -1571,6 +1573,8 @@ document.getElementById('tKoty').onclick=e=>{ui.koty=!ui.koty;e.currentTarget.cl
 document.getElementById('tMeas').onclick=e=>{ui.meas=!ui.meas;e.currentTarget.classList.toggle('on',ui.meas);if(!ui.meas)ui.mkA=null;document.getElementById('measBar').style.display=ui.meas?'flex':'none';cv.style.cursor=ui.meas?'crosshair':'grab';updateMeasBar();recompute();draw()};
 document.getElementById('measUndo').onclick=()=>{if(ui.mkA)ui.mkA=null;else ui.mk.pop();updateMeasBar();draw()};
 document.getElementById('measClear').onclick=()=>{ui.mk=[];ui.mkA=null;updateMeasBar();draw()};
+// dřívější výchozí 41,8° odpovídalo vrcholu 96,4°; správně je 96,5° (jen jednou, ručně zadané se nemění)
+if(!G.vrch965){if(G.S.tp===41.8)G.S.tp=41.75;G.vrch965=true}
 rovSpolecna();rebuild();if(G.view&&typeof G.view.yaw==='number'){ui.yaw=G.view.yaw;ui.pitch=G.view.pitch;ui.view=G.view.view||'free';ui.zoom=Math.max(.5,Math.min(8,G.view.zoom||1));document.getElementById('zLbl').textContent=fmt(ui.zoom,1)+'×';markView()}else setView(partView(part()));
 new ResizeObserver(resize).observe(cv);
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',draw);
