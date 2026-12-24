@@ -75,7 +75,7 @@ input.num::-webkit-inner-spin-button,input.num::-webkit-outer-spin-button{-webki
 textarea{width:100%;min-height:64px;resize:vertical}
 .seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0;margin-left:-1px}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:6px;min-width:0;min-height:0;display:flex;flex-direction:column}
-.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}
+.toprow .tabs{max-width:100%}.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}
 .tabs button{border:0;border-radius:0;background:none;border-bottom:3px solid transparent;font-family:var(--f-disp);font-size:1.05rem;font-weight:600;padding:8px 12px;white-space:nowrap}
 .tabs button.act{border-bottom-color:var(--accent);color:var(--accent)}
 .modebar{margin:6px 0}.modebar button{font-family:var(--f-disp);font-weight:600;padding:6px 18px}
@@ -201,6 +201,17 @@ body.fs-rov .app .canvasWrap{height:auto;min-height:0;flex:1 1 auto}body.fs-rov 
 body.fs-rov .app .body{overflow:auto;flex:1 1 auto;min-height:0}
 @media (max-width:860px) and (orientation:portrait){body.fs-rov .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,54%) minmax(0,20%) minmax(0,1fr)}}
 #rovHdr{cursor:zoom-in}
+/* sbalení ovládání a nástrojů do proužku na hlavní stránce */
+@media (min-width:861px) and (max-width:1340px){body:not(.fs-stage):not(.fs-rov) .tools{gap:3px}body:not(.fs-stage):not(.fs-rov) .tools button{padding-left:5px;padding-right:5px}body:not(.fs-stage):not(.fs-rov) .tools .sbN{min-width:28px}}
+.sbP{display:none}.sbZ{min-width:40px;min-height:34px;padding:0;font-size:1.25rem;line-height:1;margin-left:auto}.tools .sbN{margin-left:auto;min-width:34px;font-size:1.05rem}
+.sbN .sbO{display:none;font-size:.85rem}body.fs-stage .sbN,body.fs-stage .sbZ{display:none}
+body.sb-n:not(.fs-stage):not(.fs-rov) .tools>*:not(.sbN):not([aria-label="Strana"]){display:none!important}
+body.sb-n:not(.fs-stage):not(.fs-rov) .sbN .sbO{display:inline}body.sb-n:not(.fs-stage):not(.fs-rov) .sbN .sbC{display:none}
+body.sb-p:not(.fs-stage):not(.fs-rov) .panel{padding:0;overflow:hidden}
+body.sb-p:not(.fs-stage):not(.fs-rov) .panel>*:not(.sbP){display:none!important}
+body.sb-p:not(.fs-stage):not(.fs-rov) .sbP{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:100%;min-height:44px;border:0;background:var(--accent-soft);color:var(--accent);font-size:1rem;font-weight:800;letter-spacing:.03em}
+@media (min-width:861px){body.sb-p:not(.fs-stage):not(.fs-rov) .app{grid-template-columns:minmax(0,1fr) 44px}body.sb-p:not(.fs-stage):not(.fs-rov) .sbP{writing-mode:vertical-rl}}
+@media (max-width:860px){body.sb-p:not(.fs-stage):not(.fs-rov) .app{height:calc(100dvh - 76px);grid-template-rows:minmax(0,1fr) 46px;overflow:hidden}body.sb-p:not(.fs-stage):not(.fs-rov) .app .stage{flex:1 1 auto;min-height:0}body.sb-p:not(.fs-stage):not(.fs-rov) .app .canvasWrap{height:auto;min-height:0;flex:1 1 auto}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -223,6 +234,7 @@ body.fs-rov .app .body{overflow:auto;flex:1 1 auto;min-height:0}
       <button id="tFull" title="Celá plocha (vše)" aria-label="Celá plocha">⛶</button>
       <button id="tFull2" title="Obří kámen (jen kámen)" aria-label="Obří kámen">💎</button>
       <button id="tReload" title="Aktualizovat appku" aria-label="Aktualizovat">🔄</button>
+      <button class="sbN" data-sb="n" title="Sbalit / rozbalit nástroje" aria-label="Sbalit nebo rozbalit nástroje"><span class="sbC">–</span><span class="sbO">Nástroje ▾</span></button>
     </div>
     <div class="canvasWrap"><canvas id="cv" aria-label="Kámen – táhni pro otáčení, klepni na fazetu"></canvas>
       <div id="measBar" style="position:absolute;left:8px;top:8px;display:none;gap:6px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:5px 8px;box-shadow:0 2px 10px rgba(0,0,0,.14);z-index:5">
@@ -235,10 +247,12 @@ body.fs-rov .app .body{overflow:auto;flex:1 1 auto;min-height:0}
     <div id="stageCtrl" aria-label="Vady"></div>
   </section>
   <section class="panel">
+    <button class="sbP" data-sb="p" aria-label="Rozbalit ovládání"><span>Ovládání</span></button>
     <div class="toprow" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line)">
       <div class="seg modebar" role="group" aria-label="Režim"><button data-mode="demo">Ukázka</button><button data-mode="tool">Rovina</button></div>
       <div class="seg jedn" role="group" aria-label="Jednotky"><button data-unit="mm">mm</button><button data-unit="um">µm</button></div>
-      <div class="tabs" role="tablist" style="border:0;margin-left:auto"><button data-tab="main">Kámen</button><button data-tab="vz">Vzorek</button><button data-tab="set">Nastavení</button><button data-tab="help">Nápověda</button></div>
+      <button class="sbZ" data-sb="p" title="Sbalit ovládání, kámen se zvětší" aria-label="Sbalit ovládání">–</button>
+      <div class="tabs" role="tablist" style="border:0"><button data-tab="main">Kámen</button><button data-tab="vz">Vzorek</button><button data-tab="set">Nastavení</button><button data-tab="help">Nápověda</button></div>
     </div>
     <div class="dims" id="dims"></div>
     <div class="body" id="pbody"></div>
@@ -350,7 +364,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='14.3';
+const VERSION='14.4';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -455,7 +469,10 @@ function resize(){const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio
 function rot(p){if(flipP())p=[p[0],-p[1],-p[2]];const y=ui.yaw*D2R,pt=ui.pitch*D2R,cy=Math.cos(y),sy=Math.sin(y),cp=Math.cos(pt),sp=Math.sin(pt);
   const x1=p[0]*cy-p[1]*sy,y1=p[0]*sy+p[1]*cy,z1=p[2];return [x1,y1*cp-z1*sp,y1*sp+z1*cp]}
 const zc=()=>MD?MD.zmid:0;
-function Kz(){const ortho=(ui.pitch===90||ui.pitch===-90||Math.abs(ui.pitch)<42);const deg=ui.deg&&(part()==='P'||!ui.koty)&&(ui.pitch===90||ui.pitch===-90);
+// z boku a šikmo: kámen vyplní volné místo na šířku i na výšku, po stranách zbyde místo na kóty
+function KzBok(){const a=Math.abs(ui.pitch)*D2R,f=MD.fit,sir=W-(ui.koty?(part()==='P'?2*98:2*96):24),v=(MD.zmax-MD.zmin)*Math.cos(a)+(part()==='P'?2:1.1)*f*Math.sin(a);
+  return Math.max(12,Math.min(sir/(2*f),H*.8/v))*ui.zoom}
+function Kz(){if(MD&&Math.abs(ui.pitch)<42)return KzBok();const ortho=(ui.pitch===90||ui.pitch===-90||Math.abs(ui.pitch)<42);const deg=ui.deg&&(part()==='P'||!ui.koty)&&(ui.pitch===90||ui.pitch===-90);
   const fit=ui.koty&&ortho?0.64:deg?0.74:ui.koty&&H<260?0.54:0.86;return Math.min(W,H)*fit/(2*(MD?MD.fit:G.S.D/2))*ui.zoom}
 function scr(p){const r=rot([p[0],p[1],p[2]-zc()]),k=Kz(),mx=flipP()?-1:1;return [W/2+ui.panX+mx*k*r[0],H/2+ui.panY-k*r[2],r[1]]}
 function unproj(sx,sy){const k=Kz(),mx=flipP()?-1:1;const X=(sx-W/2-ui.panX)/(mx*k),Z=(H/2+ui.panY-sy)/k;
@@ -635,7 +652,10 @@ function dimBox(){const db=document.getElementById('dims');if(!db)return;if(!ui.
 function jednSync(){const t=G.tool,u=um()?'um':'mm';if(PV||t.runit===u)return;const f=v=>u==='mm'?+((+v||0)/1000).toFixed(4):Math.round((+v||0)*1e4)/10;
   t.rov=f(t.rov);t.runit=u}
 const umm=()=>G.tool.runit==='mm';
-function render(){opSync();jednSync();if(G.mode==='tool')computeTool();recompute();draw();dimBox();drawRovBig();if(document.activeElement!==selD)selD.value=fmt(G.S.D,2).replace(',','.');
+// sbalené bloky hlavní stránky (p = ovládání, n = nástroje), appka si je pamatuje
+function sbSync(){const b=G.sb||{};document.body.classList.toggle('sb-p',!!b.p);document.body.classList.toggle('sb-n',!!b.n)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sb]');if(!b)return;const k=b.dataset.sb;G.sb={...G.sb,[k]:!(G.sb||{})[k]};sbSync();save();resize()});
+function render(){sbSync();opSync();jednSync();if(G.mode==='tool')computeTool();recompute();draw();dimBox();drawRovBig();if(document.activeElement!==selD)selD.value=fmt(G.S.D,2).replace(',','.');
   document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===G.mode));
   document.querySelector('.app').classList.toggle('toolm',G.mode==='tool');
   document.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('on',b.dataset.unit===G.unit));
@@ -1368,7 +1388,7 @@ function helpTab(){const cur=ui.help||(ui.zTab==='vz'?'vz':G.mode==='tool'?'rov'
     +'<p><b>Obvodová vlna</b> je jen kontrola nástroje, počty nemění.</p><p>Výsledky jsou výpočet. Vždycky je porovnej se skutečně změřenými kameny.</p>')}
   ${sec('vz','Vzorek a reference',ol(['<b>Reference:</b> Výchozí = s čím začal den, Teď = po korekcích. Měníš ji jen ty, appka nikdy. Smažeš ji nulou nebo prázdným polem.','<b>Přepočet korekce:</b> napiš, o kolik posuneš referenci, a uvidíš, o kolik se změní průměr. Funguje i obráceně. Počítá se podle nastaveného úhlu 2. strany.','Váhy napiš zvlášť pro <b>sekci A</b> a <b>sekci B</b>, každá má i svoji referenci. OK v číselníku skočí na další. Appka ukáže, jestli převažují velké, nebo malé.','Rozhodni se a ulož, jestli jsi zasáhl, nebo nechal být. Dole vidíš vývoj.','<b>🔧 Nový nástroj:</b> je společný pro obě sekce. Vynuluje reference a OK body A i B a naměřenou rovinu a výměnu zapíše do vývoje. Pak zadej nová čísla.','<b>Mazání:</b> ve vývoji zaškrtni záznamy, zadej kód správce a vyber, jestli chceš před vymazáním zálohu.'])+'<p>+ = BA blíž k nástroji = menší kámen. − = dál = větší kámen.</p><p>Nadpisem každou sekci schováš.</p>')}
   ${sec('barvy','Co znamenají barvy',`<p><b>Ukázka</b> – barva jedné fazety:</p>${ul([c('small','modrá')+' = fazeta malá, málo ubráno',c('big','růžová')+' = fazeta velká, moc ubráno',c('warn','oranžová')+' = fazeta křivá nebo spálená','šrafy = špatné leštění'])}<p><b>Rovina</b> – barva celého kamene:</p>${ul([c('good','zelená')+' = průměr OK',c('bad','červená')+' = průměr mimo toleranci',c('warn','oranžová')+' = průměr sedí, ale výška nebo tabulka ne'])}<p>Jestli jsou kameny malé, nebo velké, ukazují počty nahoře: ${c('small','modrá')} = malé, moc ubráno, ${c('big','růžová')} = velké, málo ubráno.</p><p>Pozor, je to obráceně: když ubereš moc, fazeta je velká, ale kámen malý.</p><p><b>Vady zvětšené ×${G.mag}</b> znamená, že vady na obrázku jsou schválně přehnané, aby byly vidět. Čísla jsou skutečná.</p>`)}
-  ${sec('slova','Slovníček',ul(['<b>Nástroj</b> = brus nebo leštička.','<b>BA</b> = brousící aparát, přípravek s kameny. Na jednom nástroji jsou dva.','<b>Sekce A a B</b> = ty dva BA. Rovinu nástroje mají společnou, referenci, OK bod, korekci a náklon má každý svůj.','<b>Rovina</b> = o kolik je nástroj v různých místech výš nebo níž než ve středu.','<b>Svalení</b> = o kolik je kraj nástroje jinak než střed. <b>A</b> = kraj níž, <b>V</b> = kraj výš.','<b>Obvodová vlna</b> = rozdíl nejnižšího a nejvyššího místa za jednu otáčku.','<b>mm / µm</b> = přepínač nahoře, platí pro odchylky, rovinu a korekce. Rozměry kamene jsou vždy v mm. Reference a OK bod zůstávají vždy v mm (12,345), protože je to poloha serva.','<b>Tabulka</b> = vodorovná ploška nahoře na kameni.','<b>Tolerance</b> = o kolik se rozměr smí lišit.','<b>µm</b> = tisícina milimetru. 5 µm = 0,005 mm.']))}
+  ${sec('slova','Slovníček',ul(['<b>Nástroj</b> = brus nebo leštička.','<b>BA</b> = brousící aparát, přípravek s kameny. Na jednom nástroji jsou dva.','<b>Sekce A a B</b> = ty dva BA. Rovinu nástroje mají společnou, referenci, OK bod, korekci a náklon má každý svůj.','<b>Rovina</b> = o kolik je nástroj v různých místech výš nebo níž než ve středu.','<b>Svalení</b> = o kolik je kraj nástroje jinak než střed. <b>A</b> = kraj níž, <b>V</b> = kraj výš.','<b>Obvodová vlna</b> = rozdíl nejnižšího a nejvyššího místa za jednu otáčku.','<b>–</b> = sbalí ovládání nebo nástroje do proužku a kámen se zvětší. Klepnutím na proužek je vrátíš.','<b>mm / µm</b> = přepínač nahoře, platí pro odchylky, rovinu a korekce. Rozměry kamene jsou vždy v mm. Reference a OK bod zůstávají vždy v mm (12,345), protože je to poloha serva.','<b>Tabulka</b> = vodorovná ploška nahoře na kameni.','<b>Tolerance</b> = o kolik se rozměr smí lišit.','<b>µm</b> = tisícina milimetru. 5 µm = 0,005 mm.']))}
   ${sec('ovl','Ovládání a tlačítka',ul(['<b>Otáčení:</b> táhni po kameni prstem nebo levým tlačítkem myši.','<b>Záporné číslo na tabletu a mobilu:</b> klepni do pole, otevře se malý číselník s <b>+/−</b>.','<b>− a +:</b> klepnutí = jeden krok, podržení načítá samo. Jsou i v malém číselníku, takže fungují u každého čísla.','<b>Přiblížení:</b> dva prsty nebo kolečko myši.','<b>Posun:</b> dva prsty nebo pravé tlačítko myši.','<b>⬈ ↓ ↑ →</b> pohled šikmo, shora, zdola, z boku','<b>⟳</b> kámen se točí sám, <b>‹ ›</b> otočí o jednu fazetu','<b>°</b> stupně, <b>#</b> čísla fazet, <b>Kóty</b> rozměry','<b>✎ Kóta</b> změříš si cokoli: klepni na dva body','<b>⛶</b> appka přes celé okno','<b>💎</b> obří kámen. Bloky po stranách zmenšíš tlačítkem <b>–</b> a klepnutím na proužek vrátíš.','<b>▸ ▾</b> klepnutím na nadpis sekci otevřeš nebo zavřeš','<b>✕</b> zavře velké zobrazení']))}
   ${sec('potiz','Když něco nejde',ul(['<b>Kámen zmizel nebo je moc velký:</b> klepni na číslo mezi − a + (třeba 1,0×), vrátí se doprostřed.',SEED?'<b>Nová verze:</b> dostaneš ji jako nový soubor. Číslo verze je nahoře vedle názvu.':'<b>Stará verze:</b> klepni na 🔄. Číslo verze je nahoře vedle názvu.',...(RO?['<b>Nejde nic upravit:</b> máš verzi jen k prohlížení. Rovinu si ale zkoušet můžeš.']:['<b>Appka je zamčená:</b> klepni nahoře na 🔒 a zadej kód.','<b>Zmizelo nastavení nebo katalog:</b> Nastavení → Obnovit ze zálohy. Proto po větší úpravě vždycky klepni na 💾 Zálohovat.'])]))}`}
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(g){document.querySelector(`[data-mode="${g.dataset.go}"]`).click();document.querySelector('.stage').scrollIntoView({block:'start'});return}
