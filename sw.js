@@ -1,4 +1,4 @@
-const C='saton-v15.0';
+const C='saton-v15.1';
 const A=['./','index.html','manifest.json','icon-192.png','icon-512.png'];
 // nová verze se nasadí, až když je stažená celá; když se stahování nepovede, zůstane ta stará a offline jede dál
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
