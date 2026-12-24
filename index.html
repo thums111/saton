@@ -376,7 +376,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='15.2';
+const VERSION='15.3';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -755,7 +755,8 @@ let kamT='',kamC=null,kamE=''; // vložený text a zvolený sloupec, jen v pamě
 const kamNum=t=>{t=t.replace(/[\s\u00a0\u202f]/g,'').replace(/(mm|µm|μm|um)$/i,'').replace(',','.');return /^[+-]?\d+(\.\d+)?$/.test(t)?+t:null};
 const kamMed=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)];
 function kamCti(t){const L=t.replace(/\r/g,'').split('\n').map(l=>l.split(/\t|;/)),n=Math.max(0,...L.map(l=>l.length)),C=[];
-  for(let c=0;c<n;c++){const v=L.map(l=>kamNum(l[c]||'')),f=v.findIndex(x=>x!=null);if(f<0)continue;let l=v.length-1;while(v[l]==null)l--;
+  for(let c=0;c<n;c++){let v=L.map(l=>kamNum(l[c]||''));{const z=v.filter(x=>x),m=z.length?kamMed(z):0;if(z.length&&z.filter(x=>x*m>0&&Math.abs(x)>Math.abs(m)*.3).length>z.length*.9)v=v.map(x=>x===0?null:x)} // nula u výšky = kámen chybí
+    const f=v.findIndex(x=>x!=null);if(f<0)continue;let l=v.length-1;while(v[l]==null)l--;
     const w=v.slice(f,l+1),ok=w.filter(x=>x!=null);if(ok.length<20||ok.length<w.length*.6)continue;
     if(ok.every((x,i)=>!i||Math.abs(x-ok[i-1]-(ok[1]-ok[0]))<1e-9)&&ok[1]!==ok[0])continue; // pořadová čísla
     const q=ok.slice().sort((x,y)=>x-y),roz=q[Math.floor(q.length*.9)]-q[Math.floor(q.length*.1)],d=Math.abs(kamMed(ok))>20||roz>.5?1000:1;if(roz/d>.5||!roz)continue;
@@ -789,7 +790,7 @@ function kamBox(){if(op()!=='P')return '';const K=(G.kamP||{})[side()],F=K&&kamF
     ${F.vyn||F.chybi?`<div class="muted" style="font-size:.8rem">${[F.vyn?`Kameny daleko od ostatních, do výpočtu se neberou (prázdné kroužky): ${F.vyn}`:'',F.chybi?`Chybějící kameny: ${F.chybi}`:''].filter(Boolean).join(' · ')}</div>`:''}
     <div class="row" style="margin-top:6px;gap:6px"><button class="pri" data-kam="sim">Zadat do simulace</button><button data-kam="oto" title="Když je sloupec zprava doleva">⇄ Otočit</button><button data-kam="del" style="margin-left:auto">Vymazat</button></div>
     ${K.cs&&K.cs.length>1&&kamT?`<div class="row" style="margin-top:6px"><label>Sloupec <select id="kamS">${K.cs.map(c=>`<option value="${c[0]}"${c[0]===kamC?' selected':''}>${esc(String(c[1]))}</option>`).join('')}</select></label></div>`:''}`
-   :`<textarea id="kamI" rows="3" style="width:100%;box-sizing:border-box" placeholder="Sem vlož z Excelu sloupec s výškou nebo úběrem" aria-label="Výška nebo úběr kamenů z Excelu" autocomplete="off" spellcheck="false"></textarea><div class="badval" role="alert" style="font-size:.86rem">${kamE}</div><div class="muted" style="font-size:.8rem">Jeden kámen na řádek, zleva doprava, jak seděly na BA. Z jednoho BA a jednoho broušení. Když kámen chybí, nech řádek prázdný.</div>`}</div>`}
+   :`<textarea id="kamI" rows="3" style="width:100%;box-sizing:border-box" placeholder="Sem vlož z Excelu sloupec s výškou nebo úběrem" aria-label="Výška nebo úběr kamenů z Excelu" autocomplete="off" spellcheck="false"></textarea><div class="badval" role="alert" style="font-size:.86rem">${kamE}</div><div class="muted" style="font-size:.8rem">Jeden kámen na řádek, zleva doprava, jak seděly na BA. Z jednoho BA a jednoho broušení. Když kámen chybí, nech řádek prázdný nebo 0, řádek nemaž.</div>`}</div>`}
 document.addEventListener('input',e=>{if(e.target.id!=='kamI')return;const t=e.target.value;if(t.split('\n').length<20&&!t.includes('\t'))return;clearTimeout(kamBox.t);kamBox.t=setTimeout(()=>{kamT=t;kamC=null;kamVloz();if(kamE&&document.getElementById('kamI')){document.getElementById('kamI').nextElementSibling.textContent=kamE}else render()},150)});
 document.addEventListener('change',e=>{if(e.target.id==='kamS'){kamC=+e.target.value;kamVloz();render()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kam]');if(!b)return;const k=side(),K=(G.kamP||{})[k],t=G.tool;if(!K)return;
