@@ -376,7 +376,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.side==='P').map(f=>pPlane(D,pc
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='15.5';
+const VERSION='15.6';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -462,13 +462,13 @@ const drawnFace=f=>f.kind==='ball'?part()==='P':(f.kind==='fac'&&(part()==='P'?f
 let NFK='',NF=0;
 function nomFit(l){const k=JSON.stringify(G.S)+l+part();if(k===NFK)return NF;let a=1e9,b=-1e9,r=0;for(const f of measure(D,eff(blank(),1),l).poly){if(!drawnFace(f))continue;for(const q of f.pts){a=Math.min(a,q[2]);b=Math.max(b,q[2]);r=Math.max(r,Math.hypot(q[0],q[1]))}}NFK=k;return NF=Math.max(r,(b-a)/2)||G.S.D/2}
 function recompute(){const p=pc();M=measure(D,eff(p,1),4);
-  const mg=ui.meas?1:G.mag,lvl=part()==='P'?1:4;MD=measure(D,eff(p,mg),lvl);MD.mag=mg;MD.hT=part()==='P'?(mg===1?MD.H:measure(D,eff(p,1),1).H):0;
+  const mg=ui.meas?1:G.mag,lvl=part()==='P'?1:4;MD=measure(D,eff(p,mg),lvl);MD.mag=mg;MD.kt=part()==='K'?measure(D,eff(p,mg),4):null;MD.hT=part()==='P'?(mg===1?MD.H:measure(D,eff(p,1),1).H):0;
   let zmin=1e9,zmax=-1e9,rmax=0;for(const f of MD.poly){if(!drawnFace(f))continue;for(const q of f.pts){zmin=Math.min(zmin,q[2]);zmax=Math.max(zmax,q[2]);rmax=Math.max(rmax,Math.hypot(q[0],q[1]))}}
   MD.zmid=zmin<zmax?(zmin+zmax)/2:0;MD.fit=Math.max(rmax,(zmax-zmin)/2)||G.S.D/2;if(G.mode==='tool')MD.fit=Math.max(nomFit(lvl)*1.04,MD.fit/1.06);MD.zmin=zmin;MD.zmax=zmax;MD.rmax=rmax;
   // kóty hotového kamene: D1 (roh-roh), D (hrana-hrana), D4 (tabulka), girdle z, H2/H3
   let gr=0,gz=0,zt=-1e9,zb=1e9;for(const f of M.poly)for(const q of f.pts){const r=Math.hypot(q[0],q[1]);if(r>gr+1e-9){gr=r;gz=q[2]}if(q[2]>zt)zt=q[2];if(q[2]<zb)zb=q[2]}
   M.gr=gr;M.gz=gz;M.ztop=zt;M.ztip=zb;
-  let dmn=1e9;for(let k=0;k<16;k++){const a=k*11.25*D2R,ux=Math.cos(a),uy=Math.sin(a);let mx=-1e9,mn=1e9;for(const f of M.poly)for(const q of f.pts){const t=q[0]*ux+q[1]*uy;if(t>mx)mx=t;if(t<mn)mn=t}dmn=Math.min(dmn,mx-mn)}M.dMinC=dmn;
+  const dHr=M=>{let dmn=1e9;for(let k=0;k<16;k++){const a=k*11.25*D2R,ux=Math.cos(a),uy=Math.sin(a);let mx=-1e9,mn=1e9;for(const f of M.poly)for(const q of f.pts){const t=q[0]*ux+q[1]*uy;if(t>mx)mx=t;if(t<mn)mn=t}dmn=Math.min(dmn,mx-mn)}return dmn};M.dMinC=dHr(M);if(MD.kt)MD.kt.dMinC=dHr(MD.kt);
   const tf=M.poly.find(f=>f.id==='K9');let d4=0;if(tf){let mn=1e9;for(let k=0;k<8;k++){const a=k*22.5*D2R,ux=Math.cos(a),uy=Math.sin(a);let mx=-1e9,m2=1e9;for(const q of tf.pts){const t=q[0]*ux+q[1]*uy;if(t>mx)mx=t;if(t<m2)m2=t}mn=Math.min(mn,mx-m2)}d4=mn}M.d4=d4;}
 // stav fazety podle odchylky (v ukázce)
 function isTilt(p,id){const t=p.tilt&&p.tilt[id];return !!(t&&(Math.abs(t[0])>1e-6||Math.abs(t[1])>1e-6))}
@@ -574,9 +574,10 @@ function drawKoty(){const bok=Math.abs(ui.pitch)<42,top=Math.abs(ui.pitch)>66;co
     else{const t=scr([0,0,M.ztop])[1],g=scr([0,0,M.gz])[1],b=scr([0,0,M.ztip])[1];
       dimV(xR+24,t,g,'H2 '+Ln(M.ztop-M.gz),xR);dimV(xR+24,g,b,'H3 '+Ln(M.gz-M.ztip),xR);dimV(xL-14,t,b,'H '+Ln(M.ztop-M.ztip),xL,'left')}
   } else if(top&&part()!=='P'){
-    const cx=W/2;dimH(cx-M.dMinC*k/2,cx+M.dMinC*k/2,yB+22,'D '+Ln(M.dMinC),yB);
-    if(H>=260)dimH(cx-M.dMax*k/2,cx+M.dMax*k/2,yB+42,'D1 '+Ln(M.dMax),yB);
-    dimH(cx-M.d4*k/2,cx+M.d4*k/2,yT-22,'D4 '+Ln(M.d4),yT)}
+    // kóty jdou s kamenem i při posunu; čáry sedí na nakreslený (zvětšený) kámen, čísla jsou skutečná
+    const cx=W/2+ui.panX,q=MD.kt||M;dimH(cx-q.dMinC*k/2,cx+q.dMinC*k/2,yB+22,'D '+Ln(M.dMinC),yB);
+    if(H>=260)dimH(cx-q.dMax*k/2,cx+q.dMax*k/2,yB+42,'D1 '+Ln(M.dMax),yB);
+    dimH(cx-q.d4*k/2,cx+q.d4*k/2,yT-22,'D4 '+Ln(M.d4),yT)}
 }
 let raf=null;function spinLoop(){if(!ui.spin){raf=null;return}ui.yaw+=0.5;draw();raf=requestAnimationFrame(spinLoop)}
 function setSpin(v){ui.spin=v;document.getElementById('tSpin').classList.toggle('on',v);if(v&&!raf&&!matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(spinLoop)}
