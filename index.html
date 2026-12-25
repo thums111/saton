@@ -160,6 +160,7 @@ body.fs-stage .mini>*:not(.toolgrip):not(.grip){display:none!important}
 body.fs-stage .mini .gripT,body.fs-stage .mini [data-mini]{display:none}
 body.fs-stage .mini .stripT{display:block;writing-mode:vertical-rl;margin:0 auto;padding:14px 0;letter-spacing:.04em;font-weight:700;font-size:.92rem;line-height:36px;color:var(--accent)}
 #stageCtrl #metodBtn{display:none}
+@media (max-width:390px){.nshow .seg button{padding-left:7px;padding-right:7px;min-width:0}}
 #hEdB{outline:2px dashed var(--accent);border-radius:6px;padding:8px 10px;margin-top:6px;min-height:90px;font-weight:500;background:var(--paper)}
 .hlp{font-weight:500}.hlp p{margin:.4rem 0 0}.hlp ol,.hlp ul{margin:.4rem 0 0;padding-left:1.4rem}.hlp li{margin:.35rem 0}.hlp summary{font-size:1.02rem;padding:4px 0}
 @media (max-width:560px){.tabs button{padding:8px 9px}}
@@ -392,7 +393,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.id[0]==='P').map(f=>pPlane(D,p
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='16.4';
+const VERSION='16.5';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -732,7 +733,7 @@ function render(){sbSync();opSync();fzSync();jednSync();if(G.mode==='tool')compu
   bind();vzDelUI();body.scrollTop=_sc}
 // sekce jdou zavřít klepnutím na nadpis; zavřená ukazuje hodnotu, stav se pamatuje
 const COLOPEN={vz:['Reference','Přepočet korekce','Vývoj'],tool:['Vybraný kámen','Rovina nástroje'],set:['Záloha','Soubor pro ostatní','Maxima']};
-const colVal=n=>{const t=G.tool;return n==='Přepočet korekce'?prP()+' průměru':n==='Reference'?refHead():n==='Maxima'?pct(G.S.mL)+' / '+pct(G.S.mL2):n==='Reference BA'?vysTxt():n==='Náklon BA'?nakTxt():n==='Výlisky na přípravku'?t.nPieces+' ks':n==='Rovina nástroje'?rovTxt().replace(/^[^:]*: /,''):''};
+const colVal=n=>{const t=G.tool;return n==='Přepočet korekce'?prP()+' průměru':n==='Reference'?refHead():n==='Maxima'?pct(G.S.mL)+' / '+pct(G.S.mL2):n==='Reference BA'?vysTxt():n==='Náklon BA'?nakTxt():n==='Rovina nástroje'?rovTxt().replace(/^[^:]*: /,''):''};
 function colBoxes(root,g){if(!root)return;for(const b of root.querySelectorAll(':scope > .box')){const h=b.firstElementChild;if(!h||!/^H[23]$/.test(h.tagName))continue;
   const n=h.textContent.split(/ [·–] /)[0].trim(),k=g+':'+n,c=G.col&&k in G.col?G.col[k]:!COLOPEN[g].includes(n);
   b.classList.add('col');b.classList.toggle('shut',c);h.dataset.col=k;h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!c));
@@ -1217,7 +1218,8 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
     <div class="row" style="gap:8px;align-items:center;margin-top:6px"><span class="muted" style="font-family:var(--f-mono);font-size:.78rem">−${sMax}</span><input type="range" data-tslider min="${-sMax}" max="${sMax}" step="${sStep}" value="${t.rov}" style="flex:1"><span class="muted" style="font-family:var(--f-mono);font-size:.78rem">+${sMax}</span></div>
     `}
     ${vlnaRow()}
-    <div class="row" style="gap:8px;align-items:center;margin-top:6px;justify-content:flex-end"><button class="rfn" data-nn="1" style="margin-right:auto">🔧 Nový nástroj</button><span class="muted" style="font-size:.8rem">Zobrazit kamenů</span>${seg('nShow',NSH,t.nShow)}</div></div>
+    <div class="row" style="gap:8px;align-items:center;margin-top:6px;justify-content:flex-end"><button class="rfn" data-nn="1" style="margin-right:auto">🔧 Nový nástroj</button><label style="display:flex;gap:8px;align-items:center;margin:0"><span class="muted" style="font-size:.8rem">Výlisků na přípravku</span><input class="num" data-tnum="nPieces" value="${t.nPieces}" inputmode="numeric" step="1" style="flex:0 0 4.5em;width:4.5em"></label></div>
+    <div class="row nshow" style="gap:8px;align-items:center;margin-top:6px;justify-content:flex-end"><span class="muted" style="font-size:.8rem">Zobrazit kamenů</span>${seg('nShow',NSH,t.nShow)}</div></div>
   ${kamBox()}
   <div class="box"><h3>Reference BA · sekce ${side()}${G.S.mx?fz()?' · malé fazetky':' · velké fazety':''}</h3>
     <div class="row" style="gap:6px;align-items:center"><button class="pm" data-tstep="ref|-1" title="dál o 1 µm" aria-label="dál">−</button><input class="num" data-tin="ref" value="${kVal('ref')}" inputmode="decimal" aria-label="Reference BA" style="flex:0 0 4.4em"><button class="pm" data-tstep="ref|1" title="blíž o 1 µm" aria-label="blíž">+</button><span class="muted">${t.runit==='mm'?'mm':'µm'}</span><button class="z0" data-tzero="ref" title="Zpět na nulu" aria-label="Zpět na nulu">⟲</button><b id="vysRead" style="font-size:.88rem">${vysTxt()}</b></div>
@@ -1229,8 +1231,7 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
     <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><button class="pm" data-tstep="nak|-1" title="levá níž" aria-label="levá níž">−</button><input class="num" id="nakIn" data-tin="nak" value="${kVal('nak')}" inputmode="decimal" aria-label="Náklon BA" style="flex:0 0 4.4em"><button class="pm" data-tstep="nak|1" title="pravá níž" aria-label="pravá níž">+</button><span class="muted">${t.runit==='mm'?'mm':'µm'}</span><button class="z0" data-tzero="nak" title="Srovnat BA" aria-label="Srovnat BA">⟲</button><span class="muted" id="nakRead" style="font-size:.84rem">${nakRead()}</span></div>
     <div class="row" style="gap:8px;align-items:center;margin-top:6px;flex-wrap:nowrap"><span class="muted" style="font-size:.78rem">levá níž</span><input type="range" data-tsl="nak" min="-200" max="200" step="1" value="${+t.nak||0}" style="flex:1;min-width:0"><span class="muted" style="font-size:.78rem">pravá níž</span></div>
     <div class="muted" style="font-size:.78rem">Rozdíl výšky mezi levým a pravým krajem BA. Nižší strana brousí víc, vyšší míň, střed se nemění.</div></div>
-  <div class="box"><h3>Výlisky na přípravku</h3>
-    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:.85rem">Počet</span><input class="num" data-tnum="nPieces" value="${t.nPieces}" inputmode="numeric" step="1" style="flex:0 0 4.5em"><span class="note" style="margin:0;font-size:.95rem"><span id="okRead">${okHTML()}</span></span><button id="metodBtn" style="font-weight:700;margin-left:auto">📄 Metodika</button></div></div>
+  <div class="row" style="justify-content:flex-end"><button id="metodBtn" style="font-weight:700">📄 Metodika</button></div>
   ${ui.metod?methodHTML():''}`;
 }
 // ---------- trénink ----------
