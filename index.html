@@ -231,7 +231,7 @@ body.sb-p:not(.fs-stage):not(.fs-rov) .sbP{display:flex;align-items:center;justi
 <header>
   <h1>Šaton <span class="ver" id="ver"></span><!--W1--><button id="auBtn" type="button" title="Aktualizovat appku" aria-label="Aktualizovat appku"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 3v4.5h-4.5"/></svg></button><!--W2--></h1><span id="pro" class="muted" style="font-weight:600;white-space:nowrap" hidden></span>
   <label class="selbox" title="Velikost – průměr kamene">Ø <input id="selD" class="num" type="number" step="0.01" style="width:5.6em;text-align:center"> mm</label>
-  <div class="seg" role="group" aria-label="Výrobek"><button data-vyr="0">Šaton</button><button data-vyr="1" title="Šaton se 4 fazetkami na 1. straně">Maxima</button></div>
+  <div class="seg" role="group" aria-label="Výrobek"><button data-vyr="0">Šaton</button><button data-vyr="1" title="Na každé straně 9 velkých fazet a 6 malých">Maxima</button></div>
   <button id="tKoty" class="on">Kóty</button>
 </header>
 <div class="app">
@@ -325,18 +325,29 @@ const BALLK=0.9925;
 // ---- návrh šatonu z kuličky ----
 // S: ball (Ø kuličky), cut1 (o kolik je špička 1. strany pod vrcholem kuličky), D (Ø do ostra), tp, tc (náklony), tab (% Ø), lem, dFinal
 // úběr fazetky (kolmo) od rohu na obvodu, při kterém by sahala až do špičky; délka je přímo úměrná úběru
-const mxK=S=>S.D/2*Math.sin(S.tp*D2R)*(1-Math.cos(22.5*D2R));
+const nF=S=>S.mx?9:8,pulF=S=>180/nF(S);
+// 9 fazet je lichý počet: naproti rohu na hraně 1. strany leží roh na hraně 2. strany, průměr je součet obou poloměrů; ro = jaký díl z něj připadá na 1. stranu
+const roF=S=>{if(!S.mx)return .5;const a=Math.tan(S.tp*D2R),b=Math.tan(S.tc*D2R),c=Math.cos(pulF(S)*D2R),q=a*c+b,w=a+b*c;return w/(q+w)};
+// tabulka hrana–hrana: u lichého počtu je naproti hraně roh
+const tabA=S=>S.mx?S.tabD/(1+1/Math.cos(pulF(S)*D2R)):S.tabD/2;
+// hrana, po které malá fazetka běží (vodorovně): 1. strana od obvodu do špičky, 2. strana od obvodu k rohu tabulky
+const mxR2=S=>S.D*(1-roF(S)),mxRT=S=>tabA(S)/Math.cos(pulF(S)*D2R);
+const mxK=(S,k)=>(k==='K'?(mxR2(S)-mxRT(S))*Math.sin(S.tc*D2R):S.D*roF(S)*Math.sin(S.tp*D2R))*(1-Math.cos(pulF(S)*D2R));
+// Maxima: malé fazetky na dvou hranách za sebou, třetí je bez (6 z 9); M = 1. strana, N = 2. strana, proti hraně bez malé je na druhé straně kamene taky hrana bez
+const mxI={M:[20,60,140,180,260,300],N:[0,80,120,200,240,320]},mxR=id=>mxI[id[0]][id[1]-1],mxN=[1,2,3,4,5,6];
 function design(S){
   const Rb=S.ball/2,tp=S.tp*D2R,tc=S.tc*D2R,a=Rb-S.cut1,F=[];
-  for(let i=0;i<8;i++){const f=i*45*D2R;F.push({id:'P'+(i+1),side:'P',rot:i*45,n:[Math.sin(tp)*Math.cos(f),Math.sin(tp)*Math.sin(f),-Math.cos(tp)],d0:a*Math.cos(tp)})}
-  for(let i=0;i<8;i++){const r=22.5+i*45,f=r*D2R;F.push({id:'K'+(i+1),side:'K',rot:r,n:[Math.sin(tc)*Math.cos(f),Math.sin(tc)*Math.sin(f),Math.cos(tc)],d0:0})}
-  // Maxima: 4 fazetky přes každou 2. hranu 1. strany, stejný úhel jako hlavní fazety, jen méně hluboko; mL = jak daleko od obvodu po hraně sahají
+  const N=nF(S),st=360/N;
+  for(let i=0;i<N;i++){const f=i*st*D2R;F.push({id:'P'+(i+1),side:'P',rot:i*st,n:[Math.sin(tp)*Math.cos(f),Math.sin(tp)*Math.sin(f),-Math.cos(tp)],d0:a*Math.cos(tp)})}
+  for(let i=0;i<N;i++){const r=st/2+i*st,f=r*D2R;F.push({id:i===8?'K10':'K'+(i+1),side:'K',rot:r,n:[Math.sin(tc)*Math.cos(f),Math.sin(tc)*Math.sin(f),Math.cos(tc)],d0:0})}
+  // Maxima: na každé straně 6 malých fazetek přes hrany, stejný úhel jako velké, jen méně hluboko; mL, mL2 = jak daleko od obvodu po hraně sahají
   const P=F.filter(f=>f.side==='P'),Kf=F.filter(f=>f.side==='K');
   const maxR=dK=>{const pl=[...P.map(f=>({n:f.n,d:f.d0})),...Kf.map(f=>({n:f.n,d:dK}))];let m=0;for(const f of buildPoly(pl,Rb*6))for(const p of f.pts)m=Math.max(m,Math.hypot(p[0],p[1]));return m};
-  let lo=-Rb,hi=Rb*3;for(let k=0;k<44;k++){const mid=(lo+hi)/2;if(maxR(mid)<S.D/2)lo=mid;else hi=mid}
+  let lo=-Rb,hi=Rb*3;for(let k=0;k<44;k++){const mid=(lo+hi)/2;if(maxR(mid)<S.D*roF(S))lo=mid;else hi=mid}
   const dK=(lo+hi)/2;Kf.forEach(f=>f.d0=dK);
-  F.push({id:'K9',side:'K',rot:0,table:true,n:[0,0,1],d0:(dK-Math.sin(tc)*S.tabD/2)/Math.cos(tc)});
-  if(S.mx)for(let i=0;i<4;i++){const r=22.5+i*90,f=r*D2R;F.push({id:'M'+(i+1),side:'P',rot:r,n:[Math.sin(tp)*Math.cos(f),Math.sin(tp)*Math.sin(f),-Math.cos(tp)],d0:a*Math.cos(tp)+(1-S.mL)*mxK(S)})}
+  F.push({id:'K9',side:'K',rot:0,table:true,n:[0,0,1],d0:(dK-Math.sin(tc)*tabA(S))/Math.cos(tc)});
+  if(S.mx)for(const i of mxN){let id='M'+i,r=mxR(id),f=r*D2R;F.push({id,side:'P',rot:r,n:[Math.sin(tp)*Math.cos(f),Math.sin(tp)*Math.sin(f),-Math.cos(tp)],d0:a*Math.cos(tp)+(1-S.mL)*mxK(S)});
+    id='N'+i;r=mxR(id);f=r*D2R;F.push({id,side:'K',rot:r,n:[Math.sin(tc)*Math.cos(f),Math.sin(tc)*Math.sin(f),Math.cos(tc)],d0:dK+(mxR2(S)-S.mL2*(mxR2(S)-mxRT(S)))*Math.sin(tc)*(1-Math.cos(pulF(S)*D2R))})}
   return {F,Rb,tp,tc,a,S};
 }
 // rovina 2. strany s přetmelením (nakřivo w, mimo osu s)
@@ -360,7 +371,7 @@ function measure(D,pc,level){
   const planes=planesAt(D,pc,level),poly=buildPoly(planes,D.Rb*3);
   const V=[];for(const f of poly)for(const p of f.pts)if(!V.some(q=>Math.abs(q[0]-p[0])+Math.abs(q[1]-p[1])+Math.abs(q[2]-p[2])<1e-10))V.push(p);
   const zs=V.map(p=>p[2]);const m={poly,planes,H:Math.max(...zs)-Math.min(...zs)};
-  let w=[];for(let k=0;k<16;k++){const a=k*11.25*D2R,u=[Math.cos(a),Math.sin(a),0];let mx=-1e9,mn=1e9;for(const p of V){const t=dot(p,u);if(t>mx)mx=t;if(t<mn)mn=t}w.push(mx-mn)}
+  const nn=nF(D.S);let w=[];for(let k=0;k<2*nn;k++){const a=k*90/nn*D2R,u=[Math.cos(a),Math.sin(a),0];let mx=-1e9,mn=1e9;for(const p of V){const t=dot(p,u);if(t>mx)mx=t;if(t<mn)mn=t}w.push(mx-mn)}
   m.dMax=Math.max(...w);
   m.area={};for(const f of poly)if(f.kind==='fac')m.area[f.id]=(m.area[f.id]||0)+f.area;
   m.ballArea=level>=3?poly.filter(f=>f.kind==='ball').reduce((a,f)=>a+f.area,0):0;
@@ -368,8 +379,8 @@ function measure(D,pc,level){
   const tf=poly.find(f=>f.id==='K9');
   if(tf){let s=0,n=0;for(let i=0;i<tf.pts.length;i++){const a=tf.pts[i],b=tf.pts[(i+1)%tf.pts.length],e=[b[0]-a[0],b[1]-a[1]],L=Math.hypot(e[0],e[1]);if(L<1e-6)continue;
       s+=Math.abs(a[0]*e[1]-a[1]*e[0]);n+=L}m.tablePct=2*s/n/m.dMax*100;
-    let mn4=1e9;for(let k=0;k<8;k++){const a2=k*22.5*D2R,ux=Math.cos(a2),uy=Math.sin(a2);let mx=-1e9,m2=1e9;for(const q of tf.pts){const t=q[0]*ux+q[1]*uy;if(t>mx)mx=t;if(t<m2)m2=t}mn4=Math.min(mn4,mx-m2)}m.d4=mn4}
-  if(level>=3){const fp=planes.map((p,i)=>i).filter(i=>planes[i].kind==='fac'&&planes[i].id!=='K9'&&planes[i].id[0]!=='M');const g={a:[],b:[]};
+    let mn4=1e9;for(let k=0;k<nn;k++){const a2=k*180/nn*D2R,ux=Math.cos(a2),uy=Math.sin(a2);let mx=-1e9,m2=1e9;for(const q of tf.pts){const t=q[0]*ux+q[1]*uy;if(t>mx)mx=t;if(t<m2)m2=t}mn4=Math.min(mn4,mx-m2)}m.d4=mn4}
+  if(level>=3){const fp=planes.map((p,i)=>i).filter(i=>planes[i].kind==='fac'&&planes[i].id!=='K9'&&!/[MN]/.test(planes[i].id[0]));const g={a:[],b:[]};
     for(const v of V){let np=0,nk=0;for(const i of fp){if(Math.abs(dot(planes[i].n,v)-planes[i].d)<1e-9){if(planes[i].id[0]==='P')np++;else nk++}}
       if(np===2&&nk===1)g.a.push(v[2]);if(np===1&&nk===2)g.b.push(v[2])}
     const rg=a=>a.length?Math.max(...a)-Math.min(...a):0;m.edge=Math.max(rg(g.a),rg(g.b))}
@@ -381,7 +392,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.id[0]==='P').map(f=>pPlane(D,p
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='16.0';
+const VERSION='16.1';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -415,7 +426,7 @@ const fmt=(x,n=1)=>Number(x).toLocaleString('cs-CZ',{minimumFractionDigits:n,max
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const LS='saton.v3';
-const DEFAULTS={S:{ball:2.0,cut1:0.10,D:1.80,tp:41.75,tc:33.7,tabD:0.81,mx:false,mL:0.6},tol:{D:0.015,h:0.02,tabD:0.03,fac:0.004,mf:0.004},
+const DEFAULTS={S:{ball:2.0,cut1:0.10,D:1.80,tp:41.75,tc:33.7,tabD:0.81,mx:false,mL:0.3,mL2:0.5},tol:{D:0.015,h:0.02,tabD:0.03,fac:0.004,mf:0.004},
   unit:'mm',polish:{...DEF_POLTXT},labels:{},mode:'demo',mag:5,step:0.005,part:'P',trOpt:{n:2,T:true,D:true,pol:true},
   tool:{rov:50,runit:'um',nShow:9,sel:4,nak:0,ref:0,vlna:null,vlnaMax:10,prOn:true,prof:[-5,-7,-3,1,5],nPieces:135,baBrusOut:500,baBrusIn:200,baLestOut:500,baLestIn:200,baBarLen:450,metodHTML:''},
   catalog:seedCatalog(),
@@ -435,14 +446,14 @@ try{const x=JSON.parse(localStorage.getItem(LS)||'null');
 delete G.sort;delete G.sizeIx;
 if(!['demo','tool'].includes(G.mode))G.mode='demo';
 function save(){if(PV)return;try{localStorage.setItem(LS,JSON.stringify({...G,demo:undefined}))}catch(_){}}
-const blank=()=>({e:{},sideP:0,sideK:0,sideM:0,pol:{},tilt:{}});
+const blank=()=>({e:{},sideP:0,sideK:0,sideM:0,sideN:0,pol:{},tilt:{}});
 let demo=G.demo||blank();
 let tr={pc:blank(),truth:[],marks:{f:{},g:[]},evald:false,no:0,res:null,fixed:false};
 let ui={sel:null,nums:true,deg:true,koty:true,spin:false,colors:true,yaw:-25,pitch:28,zoom:1,view:'free',meas:false,mk:[],mkA:null,mkDrag:null,catSec:null,catDef:null,pickSet:new Set(),manOpen:false,panX:0,panY:0};
 let toolStone=blank();
 const pc=()=>G.mode==='demo'?demo:G.mode==='tool'?toolStone:tr.pc;
-const jeM=id=>id[0]==='M',je1=id=>id[0]==='P'||jeM(id),facTol=id=>jeM(id)?G.tol.mf:G.tol.fac;
-const lbl=id=>id==='K9'?'T':jeM(id)?id:(G.labels[id]??id.slice(1));
+const jeM=id=>id[0]==='M'||id[0]==='N',je1=id=>id[0]==='P'||id[0]==='M',facTol=id=>jeM(id)?G.tol.mf:G.tol.fac;
+const lbl=id=>id==='K9'?'T':jeM(id)?id:id==='K10'?'9':(G.labels[id]??id.slice(1));
 const tag=id=>id==='K9'?'tabulka':(je1(id)?'1.':'2.')+' '+lbl(id);
 const um=()=>G.unit==='um';
 const L=v=>um()?fmt(v*1000,1)+' µm':fmt(v,3)+' mm';
@@ -460,14 +471,15 @@ const part=()=>G.part==='P'?'P':'K';
 // co patří do hodnocení: u hotového kamene se projeví vady obou stran
 const inPart=id=>part()==='K'||je1(id);
 const flipP=()=>part()==='P';
-function eff(p,mag){const e={},tl={},sm=G.S.mx?1:mag;for(const f of D.F){let v=(p.e[f.id]||0);if(!f.table)v=v*mag+(f.side==='P'?p.sideP:p.sideK)*sm;e[f.id]=f.table?v*mag:v;if(jeM(f.id))e[f.id]=p.sideP+(p.e[f.id]||0)+(p.sideM||0);const t=p.tilt&&p.tilt[f.id];if(t)tl[f.id]=[t[0]*mag,t[1]*mag]}
+function eff(p,mag){const e={},tl={},sm=G.S.mx?1:mag;for(const f of D.F){let v=(p.e[f.id]||0);if(!f.table)v=v*mag+(f.side==='P'?p.sideP:p.sideK)*sm;e[f.id]=f.table?v*mag:v;if(jeM(f.id))e[f.id]=(p.e[f.id]||0)+(f.side==='P'?p.sideP+(p.sideM||0):p.sideK+(p.sideN||0));const t=p.tilt&&p.tilt[f.id];if(t)tl[f.id]=[t[0]*mag,t[1]*mag]}
   return {e,tilt:tl,chips:[],lem:{},tm:{w:[0,0],s:[0,0]}}}
 function rebuild(){D=design(G.S);NOM=measure(D,eff(blank(),1),4)}
 // délka každé fazetky Maximy po hraně od obvodu (1 = až do špičky), změřená na 3D modelu proti skutečnému průměru kamene
-const mxLen=m=>[1,2,3,4].map(i=>{const f=m.poly.find(q=>q.id==='M'+i);return f?1-Math.min(...f.pts.map(q=>Math.hypot(q[0],q[1])))/(m.dMax/2):0});
-const mxTol=()=>G.tol.mf/mxK(G.S);
-// průměr v místě fazetek: tam je kámen o kousek užší než roh–roh
-const mxD=m=>Math.min(...[22.5,112.5].map(a=>{const x=Math.cos(a*D2R),y=Math.sin(a*D2R);let u=-1e9,v=1e9;for(const f of m.poly)for(const q of f.pts){const t=q[0]*x+q[1]*y;if(t>u)u=t;if(t<v)v=t}return u-v}));
+const mxLen=(m,k)=>mxN.map(i=>{const f=m.poly.find(q=>q.id===(k==='K'?'N':'M')+i);if(!f)return 0;const S=G.S,r=Math.min(...f.pts.map(q=>Math.hypot(q[0],q[1])));
+  if(k!=='K')return 1-r/(m.dMax*roF(S));const c=Math.cos(pulF(S)*D2R),R=m.dMax*(1-roF(S)),t=(m.d4||0)/(1+1/c)/c;return (R-r)/(R-t)});
+const mxL0=k=>k==='K'?G.S.mL2:G.S.mL,mxTol=k=>G.tol.mf/mxK(G.S,k);
+// průměr v místě malých fazetek: tam je kámen o kousek užší než roh–roh
+const mxD=m=>Math.min(...['M','N'].flatMap(q=>mxN.map(i=>mxR(q+i))).map(a=>{const x=Math.cos(a*D2R),y=Math.sin(a*D2R);let u=-1e9,v=1e9;for(const f of m.poly)for(const q of f.pts){const t=q[0]*x+q[1]*y;if(t>u)u=t;if(t<v)v=t}return u-v}));
 const pct=v=>fmt(v*100,0)+' %';
 const drawnFace=f=>f.kind==='ball'?part()==='P':(f.kind==='fac'&&(part()==='P'?je1(f.id):true));
 function recompute(){const p=pc();M=measure(D,eff(p,1),4);
@@ -477,8 +489,8 @@ function recompute(){const p=pc();M=measure(D,eff(p,1),4);
   // kóty hotového kamene: D1 (roh-roh), D (hrana-hrana), D4 (tabulka), girdle z, H2/H3
   let gr=0,gz=0,zt=-1e9,zb=1e9;for(const f of M.poly)for(const q of f.pts){const r=Math.hypot(q[0],q[1]);if(r>gr+1e-9){gr=r;gz=q[2]}if(q[2]>zt)zt=q[2];if(q[2]<zb)zb=q[2]}
   M.gr=gr;M.gz=gz;M.ztop=zt;M.ztip=zb;
-  const dHr=M=>{let dmn=1e9;for(let k=G.S.mx?1:0;k<16;k+=G.S.mx?2:1){const a=k*11.25*D2R,ux=Math.cos(a),uy=Math.sin(a);let mx=-1e9,mn=1e9;for(const f of M.poly)for(const q of f.pts){const t=q[0]*ux+q[1]*uy;if(t>mx)mx=t;if(t<mn)mn=t}dmn=Math.min(dmn,mx-mn)}return dmn};M.dMinC=dHr(M);if(MD.kt)MD.kt.dMinC=dHr(MD.kt);
-  const tf=M.poly.find(f=>f.id==='K9');let d4=0;if(tf){let mn=1e9;for(let k=0;k<8;k++){const a=k*22.5*D2R,ux=Math.cos(a),uy=Math.sin(a);let mx=-1e9,m2=1e9;for(const q of tf.pts){const t=q[0]*ux+q[1]*uy;if(t>mx)mx=t;if(t<m2)m2=t}mn=Math.min(mn,mx-m2)}d4=mn}M.d4=d4;}
+  const dHr=M=>{let dmn=1e9;for(let k=G.S.mx?1:0;k<2*nF(G.S);k+=G.S.mx?2:1){const a=k*pulF(G.S)/2*D2R,ux=Math.cos(a),uy=Math.sin(a);let mx=-1e9,mn=1e9;for(const f of M.poly)for(const q of f.pts){const t=q[0]*ux+q[1]*uy;if(t>mx)mx=t;if(t<mn)mn=t}dmn=Math.min(dmn,mx-mn)}return dmn};M.dMinC=dHr(M);if(MD.kt)MD.kt.dMinC=dHr(MD.kt);
+  const tf=M.poly.find(f=>f.id==='K9');let d4=0;if(tf){let mn=1e9;for(let k=0;k<nF(G.S);k++){const a=k*pulF(G.S)*D2R,ux=Math.cos(a),uy=Math.sin(a);let mx=-1e9,m2=1e9;for(const q of tf.pts){const t=q[0]*ux+q[1]*uy;if(t>mx)mx=t;if(t<m2)m2=t}mn=Math.min(mn,mx-m2)}d4=mn}M.d4=d4;}
 // stav fazety podle odchylky (v ukázce)
 function isTilt(p,id){const t=p.tilt&&p.tilt[id];return !!(t&&(Math.abs(t[0])>1e-6||Math.abs(t[1])>1e-6))}
 function facState(id){const p=pc();if(isTilt(p,id))return 'kriva';const v=(p.e[id]||0);const t=facTol(id);return v>t?'mala':v<-t?'velka':'ok'}
@@ -557,7 +569,7 @@ function draw(){
   // odměřování – stupně po fazetách jako na výkrese (pohled shora/zdola)
   if(ui.deg&&(part()==='P'||!ui.koty)&&(ui.pitch===90||ui.pitch===-90)){
     const R=(MD?MD.fit:G.S.D/2)*1.02;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 12px "JetBrains Mono",monospace';
-    for(const f of D.F){if(f.table||f.id[0]!==part())continue;const i=+f.id.slice(1)-1;const deg=part()==='P'?i*45:22.5+i*45;
+    for(const f of D.F){if(f.table||f.id[0]!==part())continue;const deg=f.rot;
       const a=f.rot*D2R,dir=[Math.cos(a),Math.sin(a),0];const p=scr(mul(dir,R*1.17));
       ctx.fillStyle=hexA(ink,.5);ctx.fillText(fmt(deg, deg%1?1:0)+'°',p[0],p[1])}}
   ctx.font='600 12px "Barlow Condensed",sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';
@@ -590,17 +602,18 @@ function drawKoty(){const bok=Math.abs(ui.pitch)<42,top=Math.abs(ui.pitch)>66;co
 }
 // Maxima: kóta délky fazetky přímo na kameni (skutečná délka na hotovém kameni + % hrany); vybraná fazetka, jinak ta nejlíp vidět
 function drawFaz(){const ms=proj.filter(q=>q.f.kind==='fac'&&jeM(q.f.id));
-  if(!M.poly.some(f=>jeM(f.id))){ctx.font='700 15px "Barlow Condensed",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle=css('--bad');ctx.fillText('BEZ FAZETEK',W/2,document.body.classList.contains('fs-stage')?46:8);return}
-  const fr=ms.filter(q=>q.front),q=fr.find(q=>q.f.id===ui.sel)||fr.sort((a,b)=>Math.round((a.nr[1]-b.nr[1])*50)||a.f.id.localeCompare(b.f.id))[0];if(!q)return;
+  const bez=['M','N'].filter(k=>(k==='M'||part()==='K')&&!M.poly.some(f=>f.id[0]===k));
+  if(bez.length){ctx.font='700 15px "Barlow Condensed",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle=css('--bad');ctx.fillText('BEZ MALÝCH FAZETEK'+(part()==='K'&&bez.length<2?bez[0]==='M'?' · 1. STRANA':' · 2. STRANA':''),W/2,document.body.classList.contains('fs-stage')?46:4)}
+  const fk=G.mode==='tool'&&fz()?op()==='P'?'M':'N':'',fa=ms.filter(q=>q.front),fr=fa.some(q=>q.f.id[0]===fk)?fa.filter(q=>q.f.id[0]===fk):fa,q=fr.find(q=>q.f.id===ui.sel)||fr.sort((a,b)=>Math.round((a.nr[1]-b.nr[1])*50)||a.f.id.localeCompare(b.f.id))[0];if(!q)return;
   const z=mzdy(q.f),R=mzdy(M.poly.find(f=>f.id===q.f.id)||q.f),a=scr(z[0]),b=scr(z[1]),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<3)return;
   const dx=(b[0]-a[0])/l,dy=(b[1]-a[1])/l,nx=-dy,ny=dx,o=Math.max(...q.P.map(p=>(p[0]-a[0])*nx+(p[1]-a[1])*ny))+9,c=css('--accent'),A=[a[0]+nx*o,a[1]+ny*o],B=[b[0]+nx*o,b[1]+ny*o];
   ctx.save();ctx.strokeStyle=hexA(c,.35);ctx.lineWidth=1;ctx.beginPath();for(const [p,P] of [[a,A],[b,B]]){ctx.moveTo(p[0],p[1]);ctx.lineTo(P[0]+nx*4,P[1]+ny*4)}ctx.stroke();
   ctx.strokeStyle=ctx.fillStyle=c;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke();
   if(l>18)for(const [P,s] of [[A,1],[B,-1]]){ctx.beginPath();ctx.moveTo(...P);ctx.lineTo(P[0]+s*dx*7-dy*3,P[1]+s*dy*7+dx*3);ctx.lineTo(P[0]+s*dx*7+dy*3,P[1]+s*dy*7-dx*3);ctx.closePath();ctx.fill()}
-  const t=Ln(vlen(sub(R[1],R[0])))+' · '+pct(mxLen(M)[+q.f.id[1]-1]);ctx.font='600 12px "JetBrains Mono",monospace';const w=ctx.measureText(t).width+8,x=Math.max(w/2+2,Math.min(W-w/2-2,B[0]+dx*(Math.abs(dx)*w/2+14)+Math.sign(dx)*w*.3)),y=Math.max(10,Math.min(H-10,B[1]+dy*(Math.abs(dx)*w/2+14)));
+  const t=Ln(vlen(sub(R[1],R[0])))+' · '+pct(mxLen(M,je1(q.f.id)?'P':'K')[+q.f.id[1]-1]);ctx.font='600 12px "JetBrains Mono",monospace';const w=ctx.measureText(t).width+8,x=Math.max(w/2+2,Math.min(W-w/2-2,B[0]+dx*(Math.abs(dx)*w/2+14)+Math.sign(dx)*w*.3)),y=Math.max(10,Math.min(H-10,B[1]+dy*(Math.abs(dx)*w/2+14)));
   ctx.fillStyle=hexA(css('--paper'),.86);ctx.fillRect(x-w/2,y-9,w,18);ctx.fillStyle=c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y);ctx.restore()}
 // začátek (hrot u špičky) a konec (u obvodu) fazetky na její ose
-function mzdy(f){const a=(22.5+(+f.id[1]-1)*90)*D2R,u=q=>q[0]*Math.cos(a)+q[1]*Math.sin(a),h=f.pts.reduce((p,q)=>u(q)<u(p)?q:p),P=f.pts;let e=h;
+function mzdy(f){const a=mxR(f.id)*D2R,u=q=>q[0]*Math.cos(a)+q[1]*Math.sin(a),h=f.pts.reduce((p,q)=>u(q)<u(p)?q:p),P=f.pts;let e=h;
   for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],sd=v=>-v[0]*Math.sin(a)+v[1]*Math.cos(a),s=sd(p),t=sd(q),c=Math.abs(s)<1e-9?p:s*t<0?addv(p,mul(sub(q,p),s/(s-t))):null;if(c&&u(c)>u(e))e=c}return [h,e]}
 let raf=null;function spinLoop(){if(!ui.spin){raf=null;return}ui.yaw+=0.5;draw();raf=requestAnimationFrame(spinLoop)}
 function setSpin(v){ui.spin=v;document.getElementById('tSpin').classList.toggle('on',v);if(v&&!raf&&!matchMedia('(prefers-reduced-motion: reduce)').matches)raf=requestAnimationFrame(spinLoop)}
@@ -629,7 +642,7 @@ const VIEWS={top:[-90,90],bottom:[-90,-90],side:[0,3],free:[-25,28]};
 function saveView(){G.view={yaw:ui.yaw,pitch:ui.pitch,view:ui.view,zoom:ui.zoom};save()}
 function setView(v){ui.view=v;[ui.yaw,ui.pitch]=VIEWS[v];ui.panX=ui.panY=0;setSpin(false);markView();draw();saveView()}
 function markView(){document.querySelectorAll('[data-view]').forEach(b=>{const v=VIEWS[b.dataset.view];b.classList.toggle('on',v[0]===ui.yaw&&v[1]===ui.pitch)})}
-function facetStep(d){setSpin(false);ui.yaw+=d*45;markView();draw();saveView()}
+function facetStep(d){setSpin(false);ui.yaw+=d*360/nF(G.S);markView();draw();saveView()}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 document.getElementById('facPrev').onclick=()=>facetStep(-1);
 document.getElementById('facNext').onclick=()=>facetStep(1);
@@ -666,7 +679,7 @@ const partView=p=>p==='P'?'top':'free';
 document.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{G.part=b.dataset.part;ui.sel=null;save();ui.zoom=1;setView(partView(G.part));render()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-op]');if(b&&b.dataset.op!==op())document.querySelector(`[data-part="${b.dataset.op}"]`).click()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-unit]');if(b&&b.dataset.unit!==G.unit){G.unit=b.dataset.unit;render();save()}});
-document.querySelectorAll('[data-vyr]').forEach(b=>b.onclick=()=>{const v=b.dataset.vyr==='1';if(v===!!G.S.mx)return;G.S.mx=v;if(ui.sel&&jeM(ui.sel))ui.sel=null;ui.mk=[];ui.mkA=null;rebuild();save();render()});
+document.querySelectorAll('[data-vyr]').forEach(b=>b.onclick=()=>{const v=b.dataset.vyr==='1';if(v===!!G.S.mx)return;G.S.mx=v;ui.sel=null;ui.mk=[];ui.mkA=null;rebuild();save();render()});
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ui.zTab=ui.tab;ui.tab=b.dataset.tab;render()});
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='lockDev'){if(confirm('Zamknout úpravy na tomto zařízení? Odemkneš je zpět klepnutím na 🔒 nahoře a zadáním kódu.')){try{localStorage.removeItem('saton_edit')}catch(_){}location.href=location.pathname}}});
 ui.tab='main';
@@ -678,13 +691,14 @@ function measRows(){const T=G.tol;const all=[
   {t:'Průměr',v:Lm(M.dMax),must:`${Ln(NOM.dMax)} ± ${Ln(T.D)}`,ok:Math.abs(M.dMax-NOM.dMax)<=T.D+1e-9},
   {t:'Výška',v:Lm(M.H),must:`${Ln(NOM.H)} ± ${Ln(T.h)}`,ok:Math.abs(M.H-NOM.H)<=T.h+1e-9},
   {t:'Tabulka',v:Lm(M.d4),must:`${Ln(NOM.d4)} ± ${Ln(T.tabD)}`,ok:Math.abs(M.d4-NOM.d4)<=T.tabD+1e-9}];
-  if(G.S.mx){const w=mxLen(M).sort((a,b)=>Math.abs(b-G.S.mL)-Math.abs(a-G.S.mL))[0];all.push({t:'Fazetky',v:pct(w),must:pct(G.S.mL)+' ± '+pct(mxTol()),ok:Math.abs(w-G.S.mL)<=mxTol()+1e-6})}
-  return part()==='P'?all.filter(r=>r.t==='Výška'||r.t==='Fazetky'):all}
+  if(G.S.mx)for(const k of ['P','K']){const L=mxL0(k),w=mxLen(M,k).sort((a,b)=>Math.abs(b-L)-Math.abs(a-L))[0];all.push({t:k==='P'?'Malé 1':'Malé 2',v:pct(w),must:pct(L)+' ± '+pct(mxTol(k)),ok:Math.abs(w-L)<=mxTol(k)+1e-6})}
+  return part()==='P'?all.filter(r=>r.t==='Výška'||r.t==='Malé 1'):all}
 function measTable(color,short){const sl={'Průměr':'Ø','Tabulka':'Tab'};return `<div class="tbl"><table><thead><tr><th>Měříš</th><th>Naměřeno</th><th>Má být</th></tr></thead><tbody>${measRows().map(r=>`<tr><td>${short?(sl[r.t]||r.t):r.t}</td><td class="n ${color?(r.ok?'ok':'bd'):''}">${r.v}${color?(r.ok?' ✓':' ✗'):''}</td><td class="n">${r.must}</td></tr>`).join('')}</tbody></table></div>`}
 function dimBox(){const db=document.getElementById('dims');if(!db)return;if(!ui.koty){db.innerHTML='';return}
   const r=(a,b)=>`<div class="dr"><span>${a}</span><b>${b}</b></div>`;
-  db.innerHTML=part()==='P'?r('Výška H',Lm(MD.hT))+r('Ø do ostra',Lm(M.dMax))+(G.S.mx?r('Fazetky',M.poly.some(f=>jeM(f.id))?mxLen(M).every((v,i,a)=>Math.abs(v-a[0])<.005)?pct(mxLen(M)[0]):mxLen(M).map(pct).join(', '):'nejsou'):'')
-    :r('D1 roh–roh',Lm(M.dMax))+r('D hrana–hrana',Lm(M.dMinC))+r('D4 tabulka',Lm(M.d4))+r('H',Lm(M.ztop-M.ztip))+r('H2 koruna',Lm(M.ztop-M.gz))+r('H3 pavilon',Lm(M.gz-M.ztip))+(G.S.mx?r('Ø přes fazetky',Lm(mxD(M))):'')}
+  const mxDim=k=>{if(!G.S.mx)return '';const v=mxLen(M,k),q=[...new Set(v.map(pct))];return r(k==='P'?'Malé 1. str.':'Malé 2. str.',v.every(x=>!x)?'nejsou':q.length>1?Math.round(Math.min(...v)*100)+'–'+pct(Math.max(...v)):q[0])};
+  db.innerHTML=part()==='P'?r('Výška H',Lm(MD.hT))+r('Ø do ostra',Lm(M.dMax))+mxDim('P')
+    :r('D1 roh–roh',Lm(M.dMax))+r('D hrana–hrana',Lm(M.dMinC))+r('D4 tabulka',Lm(M.d4))+r('H',Lm(M.ztop-M.ztip))+r('H2 koruna',Lm(M.ztop-M.gz))+r('H3 pavilon',Lm(M.gz-M.ztip))+(G.S.mx?r('Ø přes malé',Lm(mxD(M)))+mxDim('P')+mxDim('K'):'')}
 // jeden přepínač mm/µm pro celou appku: rovina jde vždy podle něj, čísla se jen přepočtou
 function jednSync(){const t=G.tool,u=um()?'um':'mm';if(PV||t.runit===u)return;const f=v=>u==='mm'?+((+v||0)/1000).toFixed(4):Math.round((+v||0)*1e4)/10;
   t.rov=f(t.rov);t.runit=u}
@@ -710,7 +724,7 @@ function render(){sbSync();opSync();fzSync();jednSync();if(G.mode==='tool')compu
   bind();vzDelUI();body.scrollTop=_sc}
 // sekce jdou zavřít klepnutím na nadpis; zavřená ukazuje hodnotu, stav se pamatuje
 const COLOPEN={vz:['Reference','Přepočet korekce','Vývoj'],tool:['Vybraný kámen','Rovina nástroje'],set:['Záloha','Soubor pro ostatní','Maxima']};
-const colVal=n=>{const t=G.tool;return n==='Přepočet korekce'?prP()+' průměru':n==='Reference'?refHead():n==='Maxima'?pct(G.S.mL):n==='Reference BA'?vysTxt():n==='Náklon BA'?nakTxt():n==='Výlisky na přípravku'?t.nPieces+' ks':n==='Rovina nástroje'?rovTxt().replace(/^[^:]*: /,''):''};
+const colVal=n=>{const t=G.tool;return n==='Přepočet korekce'?prP()+' průměru':n==='Reference'?refHead():n==='Maxima'?pct(G.S.mL)+' / '+pct(G.S.mL2):n==='Reference BA'?vysTxt():n==='Náklon BA'?nakTxt():n==='Výlisky na přípravku'?t.nPieces+' ks':n==='Rovina nástroje'?rovTxt().replace(/^[^:]*: /,''):''};
 function colBoxes(root,g){if(!root)return;for(const b of root.querySelectorAll(':scope > .box')){const h=b.firstElementChild;if(!h||!/^H[23]$/.test(h.tagName))continue;
   const n=h.textContent.split(/ [·–] /)[0].trim(),k=g+':'+n,c=G.col&&k in G.col?G.col[k]:!COLOPEN[g].includes(n);
   b.classList.add('col');b.classList.toggle('shut',c);h.dataset.col=k;h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!c));
@@ -725,20 +739,20 @@ function devRow(id,label,val,kind){return `<div class="drow${kind==='side'||id==
 function polSel(id){return `<select data-pol="${id}" aria-label="leštění"><option value="">leštění OK</option>${Object.entries(POL).map(([a,b])=>`<option value="${a}"${pc().pol[id]===a?' selected':''}>${b}</option>`).join('')}</select>`}
 function demoProblems(){const p=demo;
   const badF=D.F.filter(f=>!f.table&&inPart(f.id)&&(Math.abs(p.e[f.id]||0)>facTol(f.id)+1e-9||isTilt(p,f.id))).map(f=>'fazeta '+tag(f.id)+(isTilt(p,f.id)?' (křivá)':''));
-  const pol=Object.keys(p.pol).filter(inPart).map(id=>'leštění '+(id==='K9'?'tabulka':tag(id)));
+  const pol=Object.keys(p.pol).filter(id=>inPart(id)&&D.F.some(f=>f.id===id)).map(id=>'leštění '+(id==='K9'?'tabulka':tag(id)));
   const rows=measRows().filter(r=>!r.ok).map(r=>r.t);
   return [...new Set([...rows,...badF,...pol])];}
 function demoStatus(){const pr=demoProblems();
   return pr.length?`<div class="hint" style="border-left:4px solid var(--big);background:var(--big-soft,rgba(214,80,110,.10))"><b style="color:var(--big);font-size:1.05rem">ŠPATNĚ ✗</b> &nbsp;mimo toleranci: <b>${pr.join(', ')}</b></div>`
     :`<div class="hint ok-b"><b style="color:var(--good);font-size:1.05rem">OK ✓</b> &nbsp;vše v toleranci</div>`;}
-function stageControls(){const p=demo,sf=ui.sel,v=sf?(p.e[sf]||0):0,isF=sf&&/^([PK][1-8]|M[1-4])$/.test(sf);
+function stageControls(){const p=demo,sf=ui.sel,v=sf?(p.e[sf]||0):0,isF=sf&&sf!=='K9'&&/^([PK][1-9]0?|[MN][1-6])$/.test(sf);
   const facBox=isF
    ?`<div class="box"><h3>Fazeta ${tag(sf)}</h3>
       <div class="selrow"><div class="selinfo"><span class="n ${facState(sf)==='ok'?'okval':'badval'}">${sval(v)}</span>${stChip(facState(sf))}</div>
         <div class="vpm"><button class="pm" data-dadj="${sf}|1">+</button><button class="pm" data-dadj="${sf}|-1">−</button></div></div>
       <div class="selrow2" style="margin-top:6px;gap:6px">${polSel(sf)}<button class="z0" data-sdefk="tilt|${sf}" title="Udělej křivou">Křivá</button><button class="z0" data-zero="fac|${sf}" title="Vynulovat">⟲</button></div></div>`
    :`<div class="hint" style="font-size:.82rem">Klepni na fazetu na kameni, pak uprav <b>+ / −</b> nebo zvol leštění.</div>`;
-  const whole=`<div class="box"><h3>Celý kámen</h3>${part()!=='K'?devRow('sideP','1. strana (výška)',p.sideP,'side'):''}${part()!=='K'&&G.S.mx?devRow('sideM','4 fazetky – úběr',p.sideM||0,'side'):''}${part()!=='P'?devRow('sideK','2. strana (průměr)',p.sideK,'side')+devRow('K9','Tabulka',p.e.K9||0,'fac'):''}</div>`;
+  const whole=`<div class="box"><h3>Celý kámen</h3>${part()!=='K'?devRow('sideP','1. strana (výška)',p.sideP,'side'):''}${part()!=='K'&&G.S.mx?devRow('sideM','6 malých – úběr',p.sideM||0,'side'):''}${part()!=='P'&&G.S.mx?devRow('sideN','6 malých – úběr',p.sideN||0,'side'):''}${part()!=='P'?devRow('sideK','2. strana (průměr)',p.sideK,'side')+devRow('K9','Tabulka',p.e.K9||0,'fac'):''}</div>`;
   return ctrlGrip()+demoStatus()+measTable(true,true)+facBox+whole+`<div class="row"><button data-sreset style="font-weight:700;flex:1">⟲ Vynulovat vše</button></div>`;}
 const ctrlGrip=()=>`<div class="grip" title="Posuň blok"><button data-mini="ctrl" title="Zmenšit do proužku" aria-label="Zmenšit do proužku">–</button><span class="gripT">⠿ posuň</span><span class="stripT">Ovládání</span></div>`;
 function demoTab(){const p=demo,u=um()?'µm':'mm';const sf=ui.sel,v=sf?(p.e[sf]||0):0;const sbad=sf&&facState(sf)!=='ok';
@@ -750,11 +764,11 @@ function demoTab(){const p=demo,u=um()?'µm':'mm';const sf=ui.sel,v=sf?(p.e[sf]|
   ${sel}
   ${RO?'':`<div class="box"><h3>Celý kámen <span style="text-transform:none">(${u})</span></h3>
    ${part()!=='K'?devRow('sideP','1. strana – úběr',p.sideP,'side'):''}
-   ${part()!=='K'&&G.S.mx?devRow('sideM','4 fazetky – úběr',p.sideM||0,'side'):''}
+   ${part()!=='K'&&G.S.mx?devRow('sideM','6 malých – úběr',p.sideM||0,'side'):''}${part()!=='P'&&G.S.mx?devRow('sideN','6 malých – úběr',p.sideN||0,'side'):''}
    ${part()!=='P'?devRow('sideK','2. strana – průměr',p.sideK,'side')+devRow('K9','Tabulka',p.e.K9||0,'fac'):''}</div>
   <details class="box" data-man${ui.manOpen?' open':''}><summary>Ruční zadání všech fazet (${u})</summary>
-  ${part()!=='K'?`<div class="grp"><b>1. strana</b>${[1,2,3,4,5,6,7,8].map(i=>devRow('P'+i,'1.\u2009'+lbl('P'+i),p.e['P'+i]||0,'fac')).join('')}${G.S.mx?[1,2,3,4].map(i=>devRow('M'+i,'1.\u2009M'+i,p.e['M'+i]||0,'fac')).join(''):''}</div>`:''}
-  ${part()!=='P'?`<div class="grp"><b>2. strana</b>${[1,2,3,4,5,6,7,8].map(i=>devRow('K'+i,'2.\u2009'+lbl('K'+i),p.e['K'+i]||0,'fac')).join('')}</div>`:''}
+  ${part()!=='K'?`<div class="grp"><b>1. strana</b>${[1,2,3,4,5,6,7,8,...(G.S.mx?[9]:[])].map(i=>devRow('P'+i,'1.\u2009'+lbl('P'+i),p.e['P'+i]||0,'fac')).join('')}${G.S.mx?mxN.map(i=>devRow('M'+i,'1.\u2009M'+i,p.e['M'+i]||0,'fac')).join(''):''}</div>`:''}
+  ${part()!=='P'?`<div class="grp"><b>2. strana</b>${[1,2,3,4,5,6,7,8,...(G.S.mx?[10]:[])].map(i=>devRow('K'+i,'2.\u2009'+lbl('K'+i),p.e['K'+i]||0,'fac')).join('')}${G.S.mx?mxN.map(i=>devRow('N'+i,'2.\u2009N'+i,p.e['N'+i]||0,'fac')).join(''):''}</div>`:''}
   </details>
   <div class="row"><button id="dRand">Náhodné vady</button><button id="dZero">Vše vynulovat</button></div>`}`}
 // ---------- rovina nástroje ----------
@@ -838,14 +852,16 @@ function toolP(x){const a=Math.abs(x);if(!G.tool.prOn)return toolOuterMm()*a;con
   for(let i=1;i<p.length;i++)if(a<=p[i][0]+1e-9){const [x0,y0]=p[i-1],[x1,y1]=p[i];return (y0+(y1-y0)*(a-x0)/(x1-x0))/1000}return 0}
 function toolU(x){return toolP(x)+toolNakMm()/2*x+(+G.tool.ref||0)/1000;} // úběr navíc = rovina nástroje + náklon BA + reference (vyšší = BA blíž k nástroji)
 function toolRemoved(i){return toolU(toolX(i));}
-// Maxima, 1. strana: rovina, náklon a posun působí buď na 4 fazetky, nebo na hlavní fazety
-const fz=()=>op()==='P'&&!!G.S.mx&&G.mxF!==false,fzL=u=>Math.max(0,Math.min(1,G.S.mL+u/mxK(G.S))),fzT=u=>fzL(u)<.005?'bez fazetky':'fazetka '+pct(fzL(u));
+// Maxima: rovina, náklon a posun působí buď na 6 malých fazetek, nebo na hlavní fazety
+const fz=()=>!!G.S.mx&&G.mxF!==false,fzL=u=>Math.max(0,Math.min(1,mxL0(op())+u/mxK(G.S,op()))),fzT=u=>fzL(u)<.005?'bez fazetky':'fazetka '+pct(fzL(u));
 // fazetky se brousí při jiné referenci než hlavní fazety: každé broušení má svoji referenci i OK bod (sekce A a B zvlášť), rovina a náklon jsou společné
-function fzSada(k){const c=G.mxSet||0;if(c===k)return;const t=G.tool,o=G.mxR||{},ja=side(),dr=ja==='A'?'B':'A';
-  G.mxR={okRef:G.okRef||{},okDen:G.okDen||{},ref:{[ja]:+t.ref||0,[dr]:+((t.sd||{})[dr]||{}).ref||0}};G.okRef=o.okRef||{};G.okDen=o.okDen||{};
-  const q=o.ref||{};t.ref=+q[ja]||0;t.sd={...t.sd,[dr]:{nak:+((t.sd||{})[dr]||{}).nak||0,ref:+q[dr]||0}};G.mxSet=k}
-function fzSync(){if(PV||op()!=='P')return;const k=fz()?1:0;if((G.mxSet||0)!==k){fzSada(k);save()}}
-function toolDevR(removed){const s=blank();s[fz()?'sideM':op()==='P'?'sideP':'sideK']=-removed;return s}
+function fzSada(k){const w=op();if(G.mxR&&G.mxR.okRef){G.mxR={P:G.mxR};G.mxSet={P:G.mxSet||0}}const all=G.mxSet=G.mxSet||{};if((all[w]||0)===k)return;
+  const t=G.tool,o=(G.mxR||{})[w]||{},ja=side(),dr=ja==='A'?'B':'A';
+  G.mxR={...G.mxR,[w]:{okRef:G.okRef||{},okDen:G.okDen||{},ref:{[ja]:+t.ref||0,[dr]:+((t.sd||{})[dr]||{}).ref||0}}};G.okRef=o.okRef||{};G.okDen=o.okDen||{};
+  const q=o.ref||{};t.ref=+q[ja]||0;t.sd={...t.sd,[dr]:{nak:+((t.sd||{})[dr]||{}).nak||0,ref:+q[dr]||0}};all[w]=k}
+// ve Vzorku se vždy pracuje s referencí velkých fazet
+function fzSync(){if(PV)return;const k=fz()&&ui.tab!=='vz'?1:0;if(typeof G.mxSet==='number'||((G.mxSet||{})[op()]||0)!==k){fzSada(k);rovSync();save()}}
+function toolDevR(removed){const s=blank();s[fz()?op()==='P'?'sideM':'sideN':op()==='P'?'sideP':'sideK']=-removed;return s}
 const toolDevK=u=>{const s=blank();s.sideK=-u;return s}; // průměr dělá vždy 2. strana
 // ---- 1. strana (nástroj 1, z kuličky) a 2. strana (nástroj 2): každá má svůj nástroj, dva BA, reference i OK body ----
 const op=()=>G.op==='P'?'P':'K',OPF=['prof','prOn','rov','vlna','nak','ref','side','sd'];
@@ -861,16 +877,16 @@ let TMC=new Map(),TMD=null;
 function toolMeas(u){if(TMD!==D){TMC=new Map();TMD=D}const k=Math.round(u*1e6);let m=TMC.get(k);if(!m){const q=measure(D,eff(toolDevK(u),1),4);m={dMax:q.dMax,H:q.H,d4:q.d4};TMC.set(k,m);if(TMC.size>4000)TMC.clear()}return m}
 // mezní úběr, kdy průměr vypadne z tolerance: [velký pod tímto, malý nad tímto]
 let KRK='',KR=[0,0];
-function toolKr(){if(op()==='P'){const l=fz()?G.tol.mf+1e-9:(G.tol.h+1e-9)*cosP();return [-l,l]}const k=JSON.stringify([G.S,G.tol.D]);if(k===KRK)return KR;
+function toolKr(){if(fz()){const l=G.tol.mf+1e-9;return [-l,l]}if(op()==='P'){const l=(G.tol.h+1e-9)*cosP();return [-l,l]}const k=JSON.stringify([G.S,G.tol.D]);if(k===KRK)return KR;
   const d=u=>measure(D,eff(toolDevK(u),1),4).dMax-NOM.dMax,T=G.tol.D+1e-9;
   const lim=(sg,out)=>{let a=0,b=sg*Math.min(.4,G.S.D*.2);if(!out(d(b)))return sg*Infinity;for(let i=0;i<22;i++){const m=(a+b)/2;if(out(d(m)))b=m;else a=m}return a};
   KR=[lim(-1,v=>v>T),lim(1,v=>v<-T)];KRK=k;return KR}
 const toolCls=u=>{const k=toolKr();return u>k[1]+1e-9?'m':u<k[0]-1e-9?'v':'ok'};
 let KGK='',KG=[0,0]; // rozsah úběru, kdy sedí průměr, výška i tabulka
-function toolKg(){if(op()==='P')return toolKr();const k=JSON.stringify([G.S,G.tol]);if(k===KGK)return KG;const lim=sg=>{let a=0,b=sg*Math.min(.4,G.S.D*.2);if(!toolBadR(b))return sg*Infinity;for(let i=0;i<20;i++){const m=(a+b)/2;if(toolBadR(m))b=m;else a=m}return a};KG=[lim(-1),lim(1)];KGK=k;return KG}
+function toolKg(){if(op()==='P'||fz())return toolKr();const k=JSON.stringify([G.S,G.tol]);if(k===KGK)return KG;const lim=sg=>{let a=0,b=sg*Math.min(.4,G.S.D*.2);if(!toolBadR(b))return sg*Infinity;for(let i=0;i<20;i++){const m=(a+b)/2;if(toolBadR(m))b=m;else a=m}return a};KG=[lim(-1),lim(1)];KGK=k;return KG}
 const toolCol=u=>{const c=toolCls(u);if(c==='ok'){const g=toolKg();if(u<g[0]-1e-6||u>g[1]+1e-6)return 'var(--warn)'}return okBarva(u)};
 function toolOk(sh){sh=-(sh||0);const N=Math.max(1,Math.min(5000,Math.round(+G.tool.nPieces||135))),F=fz(),o={m:0,ok:0,v:0,bez:0,N};for(let i=0;i<N;i++){const u=toolU(N<2?0:-1+2*i/(N-1))-(sh||0)/1000;o[toolCls(u)]++;if(F&&fzL(u)<.005)o.bez++}o.pct=Math.round(o.ok/N*100);return o}
-function okHTML(){const o=toolOk(),P=op()==='P';return `<span style="white-space:nowrap;color:var(--small)">${P?'moc':'malé'} <b>${o.m}</b></span> · <span style="white-space:nowrap;color:var(--good)">OK <b>${o.ok}</b> (${o.pct} %)</span> · <span style="white-space:nowrap;color:var(--big)">${P?'málo':'velké'} <b>${o.v}</b></span>${o.bez?` · <span style="white-space:nowrap;color:var(--bad)">bez fazetek <b>${o.bez}</b></span>`:''}`}
+function okHTML(){const o=toolOk(),P=op()==='P'||fz();return `<span style="white-space:nowrap;color:var(--small)">${P?'moc':'malé'} <b>${o.m}</b></span> · <span style="white-space:nowrap;color:var(--good)">OK <b>${o.ok}</b> (${o.pct} %)</span> · <span style="white-space:nowrap;color:var(--big)">${P?'málo':'velké'} <b>${o.v}</b></span>${o.bez?` · <span style="white-space:nowrap;color:var(--bad)">bez fazetek <b>${o.bez}</b></span>`:''}`}
 // reference BA, při které je nejvíc OK (ze stejně dobrých prostřední)
 function bestVys(){const c=+G.tool.ref||0;let m=-1,a=[];for(let v=-100;v<=100;v++){const q=toolOk(v-c).ok;if(q>m){m=q;a=[v]}else if(q===m)a.push(v)}return a[Math.floor(a.length/2)]}
 function vysTxt(){const n=+G.tool.ref||0,q=Math.abs(n);return n?`BA ${n>0?'blíž':'dál'} o ${G.tool.runit==='mm'?fmt(q/1000,3)+' mm':fmt(q,0)+' µm'}`:'BA v nule'}
@@ -914,7 +930,7 @@ const side=()=>G.tool.side==='B'?'B':'A';
 const okRef=()=>(G.okRef||{})[side()]??null;
 const rAbs=()=>okRef()==null?null:r3(okRef()+(+G.tool.ref||0)/1000);
 function setTRef(v){G.tool.ref=Math.max(-100,Math.min(100,Math.round(v)))||0;const a=document.querySelector('[data-tin="ref"]'),b=document.querySelector('[data-tsl="ref"]');if(a)a.value=kVal('ref');if(b)b.value=G.tool.ref;ptFull()}
-function rovSync(){if(op()==='P')return;const v=vzD()[side()].ref;if(v==null||okRef()==null)return;const u=Math.round((v-okRef())*1000);G.tool.ref=Math.abs(u)<=100?u||0:0}
+function rovSync(){if(op()==='P'||(G.mxSet||{})[op()])return;const v=vzD()[side()].ref;if(v==null||okRef()==null)return;const u=Math.round((v-okRef())*1000);G.tool.ref=Math.abs(u)<=100?u||0:0}
 // prázdné pole nebo 0 = vynulovat
 const jeNula=i=>/^(0+([.,]0*)?)?$/.test(i.value.trim());
 function zrusOk(){G.okRef={...G.okRef,[side()]:null};G.okDen={...G.okDen,[side()]:null};setTRef(0)}
@@ -926,7 +942,7 @@ function rovSpolecna(){const t=G.tool,j=(t.sd||{})[side()==='A'?'B':'A'],pr=a=>(
   if(j&&!pr(t.prof)&&pr(j.prof)){t.prof=j.prof.slice();t.prOn=j.prOn!==false}if(j&&t.vlna==null&&j.vlna!=null)t.vlna=j.vlna;
   for(const k in t.sd||{})t.sd[k]={nak:+t.sd[k].nak||0,ref:+t.sd[k].ref||0}}
 // jedna věta pro člověka, který appku nezná
-function rovVeta(){const t=rovVetaK();return op()!=='P'?t:t.replace(/Všechny kameny jsou malé/,'Na všech kamenech je moc ubráno').replace(/Všechny kameny jsou velké/,'Na všech kamenech je málo ubráno').replace(/>Malé<\/b> jsou/,'>Moc ubráno</b> je').replace(/>Velké<\/b> jsou/,'>Málo ubráno</b> je').replace(/>velké<\/b>/,'>málo ubráno</b>')}
+function rovVeta(){const t=rovVetaK();return op()!=='P'&&!fz()?t:t.replace(/Všechny kameny jsou malé/,'Na všech kamenech je moc ubráno').replace(/Všechny kameny jsou velké/,'Na všech kamenech je málo ubráno').replace(/>Malé<\/b> jsou/,'>Moc ubráno</b> je').replace(/>Velké<\/b> jsou/,'>Málo ubráno</b> je').replace(/>velké<\/b>/,'>málo ubráno</b>')}
 function rovVetaK(){const o=toolOk(),c=+G.tool.ref||0,N=o.N,R=v=>{const b=okRef();return b==null?(v?umT(v):tLen(0)):refT(r3(b+v/1000))};
   if(o.ok===N){let a=0,b=0;while(a<60&&toolOk(-a-1).ok===N)a++;while(b<60&&toolOk(b+1).ok===N)b++;return `<b style="color:var(--good)">Všechny kameny jsou OK.</b> Rezerva: ${tLen(a)} dál, ${tLen(b)} blíž.`}
   const kde=k=>{const c=[];for(let i=0;i<N;i++)c.push(toolCls(toolU(N<2?0:-1+2*i/(N-1)))===k);
@@ -941,7 +957,7 @@ function rovHlava(){const T=document.getElementById('rovBigT');
   const c=+G.tool.ref||0,a=rAbs(),i=document.getElementById('rbAbs');if(i!==document.activeElement)i.value=a==null?(c>0?'+':c<0?'−':'')+fmt(Math.abs(c)/1000,3):refT(a);i.disabled=a==null;kpPrep(T);const k=document.getElementById('rbOk');if(k!==document.activeElement)k.value=a==null?'':refT(okRef());k.classList.toggle('chybi',a==null);document.getElementById('rbDen').textContent=a==null?'':(G.okDen||{})[side()]?'od '+G.okDen[side()]:'';
   document.getElementById('rbDif').textContent=c?`${umT(c)} · ${c>0?'blíž':'dál'}`:a==null?'zatím jen posun':'jsi na OK bodu';document.getElementById('rbCnt').innerHTML=okHTML();
   T.querySelectorAll('[data-rsd]').forEach(b=>{const k=b.dataset.rsd,q=(G.okRef||{})[k];b.classList.toggle('on',k===side());b.lastChild.textContent=k===side()?(a==null?'bez OK bodu':refT(a)):q==null?'bez OK bodu':refT(r3(q+(((G.tool.sd||{})[k]||{}).ref||0)/1000))});
-  const v=op()==='P'?null:vzD()[side()].ref;const nev=(k,x)=>document.querySelector(`[data-rba="${k}"]`).hidden=!!x;nev('z',!c);nev('ok',!c||a==null);const q=document.querySelector('[data-rba="vz"]');q.hidden=a!=null||v==null;q.textContent=v==null?'':`Vzít ${refT(v)} ze Vzorku`;nev('w',op()==='P'||a==null||v===a);
+  const v=op()==='P'||fz()?null:vzD()[side()].ref;const nev=(k,x)=>document.querySelector(`[data-rba="${k}"]`).hidden=!!x;nev('z',!c);nev('ok',!c||a==null);const q=document.querySelector('[data-rba="vz"]');q.hidden=a!=null||v==null;q.textContent=v==null?'':`Vzít ${refT(v)} ze Vzorku`;nev('w',op()==='P'||fz()||a==null||v===a);
   document.getElementById('rbV').innerHTML=(a==null?'<b style="color:var(--accent)">Nejdřív urči svůj OK bod:</b> referenci, při které jsou kameny podle tebe dobré. ':rovVeta());const s=document.getElementById('rbN');if(!s.options.length){s.innerHTML=NSH.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');s.onchange=()=>setNShow(s.value)}s.value=String(G.tool.nShow)}
 document.addEventListener('change',e=>{if(e.target.id!=='rbOk')return;const x=refIn(e.target);if(x===null)zrusOk();else if(x&&x!==okRef())setOk(x);save();setTimeout(rovHlava,0)});
 document.addEventListener('change',e=>{if(e.target.id!=='rbAbs')return;const v=refIn(e.target);if(v===null)setTRef(0);else if(v){if(okRef()==null)return;if(Math.abs(v-okRef())>.1)alert('To je víc než '+tLen(100)+' od OK bodu '+refT(okRef())+'. Jestli jedeš jiný sortiment nebo BA, změň nejdřív Můj OK bod.');else setTRef((v-okRef())*1000)}save();setTimeout(rovHlava,0)});
@@ -983,7 +999,7 @@ function drawRovBig(){const box=document.getElementById('rovBigS');if(!box||!doc
 document.getElementById('rovBigS').addEventListener('click',e=>{const q=e.target.closest('[data-sel]');if(q){G.tool.sel=+q.dataset.sel;save();render()}});
 new ResizeObserver(()=>drawRovBig()).observe(document.getElementById('rovBigS'));
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#rovHdr,#rovFull')&&!ptMoved&&!document.body.classList.contains('fs-rov')){rovSync();toggleFull('rov')}});
-function toolBadR(removed){if(op()==='P')return toolCls(removed)!=='ok';const m=toolMeas(removed),T=G.tol;
+function toolBadR(removed){if(op()==='P'||fz())return toolCls(removed)!=='ok';const m=toolMeas(removed),T=G.tol;
   return Math.abs(m.dMax-NOM.dMax)>T.D+1e-9||Math.abs(m.H-NOM.H)>T.h+1e-9||Math.abs((m.d4||0)-NOM.d4)>T.tabD+1e-9;}
 function computeTool(){toolStone=toolDevR(toolRemoved(toolSel()));}
 // --- lehký 3D kámen pro řadu (nezávislý na hlavním enginu) ---
@@ -1042,9 +1058,10 @@ function drawRow(){
   ctx.fillText('L (vnitřní = 0) → P (vnější) · rovina '+t.rov+' '+(t.runit==='um'?'µm':'mm')+' · malé fazety mizí se svalením',W/2,H-8);
 }
 // uzavřené vzorce výbrusu 8/8 (metodika); musí sedět s 3D modelem, v metodice se to ukazuje vedle sebe
-function vzorce(){const S=G.S,a=S.tp*D2R,b=S.tc*D2R,c=Math.cos(22.5*D2R),Q=Math.tan(a)*c+Math.tan(b),V=S.D/2*Q;
-  return {c,Q,V,kP:1/Math.cos(a),kD:2/(Math.cos(b)*Q),kT:2/Math.sin(b),H:V-Math.tan(b)*S.tabD/2,h1:S.ball-S.cut1}}
+function vzorce(){const S=G.S,a=S.tp*D2R,b=S.tc*D2R,c=Math.cos(pulF(S)*D2R),Q=Math.tan(a)*c+Math.tan(b),V=S.D*roF(S)*Q,W=Math.tan(a)+Math.tan(b)*c;
+  return {c,Q,V,W,kP:1/Math.cos(a),kD:(S.mx?1/Q+1/W:2/Q)/Math.cos(b),kT:(S.mx?1+1/c:2)/Math.sin(b),H:V-Math.tan(b)*tabA(S),h1:S.ball-S.cut1}}
 function methodDefaultBody(){const T=G.tol,S=G.S,q=vzorce(),t=G.tool,f=(x,n)=>fmt(x,n),us=n=>f(n*1000,1)+' µm',kM=(toolMeas(-.005).dMax-toolMeas(.005).dMax)/.01,tM=(toolMeas(-.005).d4-toolMeas(.005).d4)/.01,L=+t.baBarLen||450;
+  const hh=S.mx?'20':'22,5';
   const F=s=>`<div style="font-family:var(--f-mono);font-weight:700;font-size:.86rem;background:var(--accent-soft);color:var(--ink);padding:6px 10px;border-radius:6px;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55">${s}</div>`,h=x=>`<h3 style="margin:1.1rem 0 .2rem">${x}</h3>`,P=x=>`<p style="margin:.25rem 0">${x}</p>`,
     tr=(a,b,c)=>`<tr><td style="padding:2px 8px 2px 0">${a}</td><td style="text-align:right;padding:2px 8px;font-family:var(--f-mono)">${b}</td><td style="text-align:right;font-family:var(--f-mono)">${c}</td></tr>`;
   return `${P('Simulátor počítá <b>geometrii</b>: z roviny nástroje, náklonu a posunu BA spočítá, o kolik se u každého kamene posunou broušené plochy a jaké rozměry z toho vyjdou. Neříká, co má obsluha udělat.')}
@@ -1073,14 +1090,14 @@ ${h('7. 1. strana: změna úběru od vrcholu')}
 ${P('Brus ubírá kolmo na fazetu, úběr se měří svisle v ose kamene. Mezi oběma směry je úhel α, svislá změna je přepona:')}
 ${F(`ΔC = u / cos α = u / cos ${f(S.tp,2)}° = ${f(q.kP,3)}·u\nC_i = C + ΔC\nvýška po 1. straně = K − C = ${f(S.ball,3)} − ${f(S.cut1,3)} = ${f(q.h1,3)} mm`)}
 ${h('8. 2. strana: průměr')}
-${P('Průměr vzniká tam, kde se fazety obou stran potkají. V osovém řezu klesá 1. strana se strmostí tg α a 2. strana se strmostí tg β. Strany jsou proti sobě pootočené o 22,5° (půl fazety), proto je v rohu u 1. strany cos 22,5°.')}
+${P('Průměr vzniká tam, kde se fazety obou stran potkají. V osovém řezu klesá 1. strana se strmostí tg α a 2. strana se strmostí tg β. Strany jsou proti sobě pootočené o '+hh+'° (půl fazety), proto je v rohu u 1. strany cos '+hh+'°.'+(S.mx?' Fazet je 9, tedy lichý počet: naproti rohu 1. strany (poloměr r₁) leží roh 2. strany (poloměr r₂) a průměr je jejich součet.':''))}
 ${P('V = svislá vzdálenost špičky 1. strany a myšlené špičky, do které by se sbíhaly fazety 2. strany bez tabulky:')}
-${F(`V = (D/2)·(tg α·cos 22,5° + tg β)\n  = ${f(S.D/2,3)}·(${f(Math.tan(S.tp*D2R),4)}·${f(q.c,4)} + ${f(Math.tan(S.tc*D2R),4)}) = ${f(q.V,4)} mm`)}
+${S.mx?F(`D = r₁ + r₂\nV = r₁·(tg α·cos 20° + tg β) = r₂·(tg α + tg β·cos 20°)\n  = ${f(S.D*roF(S),4)}·${f(q.Q,4)} = ${f(q.V,4)} mm`):F(`V = (D/2)·(tg α·cos 22,5° + tg β)\n  = ${f(S.D/2,3)}·(${f(Math.tan(S.tp*D2R),4)}·${f(q.c,4)} + ${f(Math.tan(S.tc*D2R),4)}) = ${f(q.V,4)} mm`)}
 ${P('Když 2. strana ubere kolmo o u, zmenší se V o u / cos β. Z toho změna průměru:')}
-${F(`ΔD = − 2·u / [cos β·(tg α·cos 22,5° + tg β)]\nΔD = − ${f(q.kD,3)}·u`)}
+${S.mx?F(`ΔD = − (u / cos β)·[1/(tg α·cos 20° + tg β) + 1/(tg α + tg β·cos 20°)]\nΔD = − ${f(q.kD,3)}·u`):F(`ΔD = − 2·u / [cos β·(tg α·cos 22,5° + tg β)]\nΔD = − ${f(q.kD,3)}·u`)}
 ${P(`Příklad: BA o 5 µm blíž → průměr se změní o −${f(5*q.kD,1)} µm.`)}
 ${h('9. 2. strana: výška a tabulka')}
-${F(`H = V − tg β·T/2 = ${f(q.V,4)} − ${f(Math.tan(S.tc*D2R),4)}·${f(S.tabD/2,3)} = ${f(q.H,3)} mm\nΔT = − 2·u / sin β = − ${f(q.kT,3)}·u`)}
+${S.mx?F(`t = T / (1 + 1/cos 20°) = ${f(tabA(S),4)} mm      (střed – hrana tabulky)\nH = V − tg β·t = ${f(q.H,3)} mm\nΔT = − (1 + 1/cos 20°)·u / sin β = − ${f(q.kT,3)}·u`):F(`H = V − tg β·T/2 = ${f(q.V,4)} − ${f(Math.tan(S.tc*D2R),4)}·${f(S.tabD/2,3)} = ${f(q.H,3)} mm\nΔT = − 2·u / sin β = − ${f(q.kT,3)}·u`)}
 ${P('Rovina tabulky se při broušení fazet 2. strany nemění, proto výška zůstává a tabulka se zmenšuje.')}
 ${h('10. Kontrola vzorců proti 3D modelu')}
 ${P('Appka nepočítá rozměry z těchto vzorců, ale skládá kámen z rovin ve 3D a „měří" ho. Vzorce jsou nezávislá kontrola, obojí musí vyjít stejně:')}
@@ -1112,7 +1129,7 @@ ${h('16. Předpoklady a meze')}
 <li>náklon BA se bere kolem jeho středu,</li>
 <li>odchylka 1. strany se do 2. nepřenáší: po přetmelení se neví, kde který kámen předtím seděl,</li>
 <li>leštění se do rozměrů nepočítá.</li></ul>
-${P('Skutečný úběr se proto může od výpočtu lišit. Tuhle část dodává provoz: OK bod a korekce podle vzorku.')}${S.mx?h('17. Maxima: 4 fazetky na 1. straně')+P('Fazetka leží přes hranu mezi dvěma hlavními fazetami, má stejný úhel α a je proti nim pootočená o 22,5°. Hrana je plošší než fazeta, proto fazetka ubírá nejvíc u obvodu a ke špičce mizí. Úběr u_F se měří kolmo na fazetku od původního rohu na obvodu, L je délka po hraně od obvodu (1 = až do špičky):')+F(`u_F = L·(D/2)·sin α·(1 − cos 22,5°)\n    = ${f(S.mL,2)}·${f(S.D/2,3)}·${f(Math.sin(S.tp*D2R),4)}·${f(1-q.c,4)} = ${f(S.mL*mxK(S),4)} mm\nΔL = Δu_F / ${f(mxK(S),4)} mm   →  1 µm = ${f(.1/mxK(S),1)} %`)+P(`Průměr přes fazetky vyjde ${Lm(mxD(NOM))}, přes ostatní rohy zůstává ${Lm(NOM.dMax)}. Délka na 3D modelu: ${f(mxLen(NOM)[0]*100,1)} %.`)+P('V Rovině se u Maximy volí, co se brousí. Při volbě 4 fazetky se úběr každého kamene u_i z bodu 6 přičte k úběru fazetky a hlavní fazety se berou jako správné. Když vyjde nula nebo míň, kámen fazetku nemá:')+F(`L_i = L + u_i / ${f(mxK(S),4)} mm\nbez fazetky:  u_i ≤ − u_F = − ${us(S.mL*mxK(S))}`)+P('Fazetky mají vlastní referenci i OK bod, protože se brousí méně hluboko než hlavní fazety. Kdyby obě broušení měla stejný začátek měření, dobrá reference fazetek by byla dál o:')+F(`(1 − L)·(D/2)·sin α·(1 − cos 22,5°) = ${f(1-S.mL,2)}·${f(mxK(S),4)} = ${f((1-S.mL)*mxK(S),4)} mm`):''}`;
+${P('Skutečný úběr se proto může od výpočtu lišit. Tuhle část dodává provoz: OK bod a korekce podle vzorku.')}${S.mx?h('17. Maxima: malé fazetky')+P('Maxima má na každé straně 9 fazet (po 40°) a navíc 6 malých: na dvou hranách za sebou, třetí je bez. Fazetka leží přes hranu mezi dvěma velkými, má stejný úhel jako ony a je proti nim pootočená o 20°. Hrana je plošší než fazeta, proto fazetka ubírá nejvíc u obvodu a ke špičce mizí. Na 2. straně běží od obvodu k rohu tabulky. Úběr u_F se měří kolmo na fazetku od původního rohu na obvodu, L je délka po hraně od obvodu (1 = až do špičky nebo k tabulce):')+F(`u_F = L·r₁·sin α·(1 − cos 20°)\n    = ${f(S.mL,2)}·${f(S.D*roF(S),4)}·${f(Math.sin(S.tp*D2R),4)}·${f(1-q.c,4)} = ${f(S.mL*mxK(S),4)} mm\n2. strana:  u_F = L·(r₂ − r_T)·sin β·(1 − cos 20°)\n    = ${f(S.mL2,2)}·(${f(mxR2(S),4)} − ${f(mxRT(S),4)})·${f(Math.sin(S.tc*D2R),4)}·${f(1-q.c,4)} = ${f(S.mL2*mxK(S,'K'),4)} mm\n1. strana:  ΔL = Δu_F / ${f(mxK(S),4)} mm   →  1 µm = ${f(.1/mxK(S),1)} %\n2. strana:  ΔL = Δu_F / ${f(mxK(S,'K'),4)} mm   →  1 µm = ${f(.1/mxK(S,'K'),1)} %`)+P(`Průměr přes malé fazetky vyjde ${Lm(mxD(NOM))}, přes ostatní rohy zůstává ${Lm(NOM.dMax)}. Délka na 3D modelu: 1. strana ${f(mxLen(NOM)[0]*100,1)} %, 2. strana ${f(mxLen(NOM,'K')[0]*100,1)} %.`)+P('V Rovině se u Maximy volí, co se brousí. Při volbě 6 malých se úběr každého kamene u_i z bodu 6 přičte k úběru fazetky a velké fazety se berou jako správné. Když vyjde nula nebo míň, kámen fazetku nemá:')+F(`bez fazetky:  u_i ≤ − u_F\n1. strana:  L_i = L + u_i / ${f(mxK(S),4)} mm,   mez − ${us(S.mL*mxK(S))}\n2. strana:  L_i = L + u_i / ${f(mxK(S,'K'),4)} mm,   mez − ${us(S.mL2*mxK(S,'K'))}`)+P('Fazetky mají vlastní referenci i OK bod, protože se brousí méně hluboko než velké. Kdyby obě broušení měla stejný začátek měření, dobrá reference fazetek by byla dál o:')+F(`1. strana:  (1 − L)·r₁·sin α·(1 − cos 20°) = ${f(1-S.mL,2)}·${f(mxK(S),4)} = ${f((1-S.mL)*mxK(S),4)} mm\n2. strana:  (r₂ − L·(r₂ − r_T))·sin β·(1 − cos 20°) = ${f((mxR2(S)-S.mL2*(mxR2(S)-mxRT(S)))*Math.sin(S.tc*D2R)*(1-q.c),4)} mm`):''}`;
 }
 function methodHTML(){
   const custom=G.tool.metodHTML&&G.tool.metodHTML.trim(),body=custom?G.tool.metodHTML:methodDefaultBody(),ed=ui.metodEdit;
@@ -1130,7 +1147,7 @@ function rovParts(){const X=x=>160+150*x,sc=ptD?ptD.ss:(RS.small=16/(toolAmp()+8
   return {t:`<div style="font-size:.95rem">${okHTML()}</div><div class="muted" style="font-size:.8rem;font-weight:600">${[rovTxt(),nk?nakTxt():'',vy?vysTxt():''].filter(Boolean).join(' · ')}</div>`,
     a:sv(`<line x1="10" y1="24" x2="310" y2="24" stroke="var(--line)"/>${toolSegs(X,Y,3)}${ptDots(X,Y,2.4,8)}`),h:sv(ptHits(X,Y,12))}}
 function rovLabel(){const p=rovParts();return `<div class="rT">${p.t}</div><div class="rL"><div class="rA">${p.a}</div><div class="rH">${p.h}</div></div>`}
-function mtblHTML(){const T=G.tol,ub=ubr(toolRemoved(toolSel())),mr=fz()?(u=>[['Fazetky',pct(fzL(u)),pct(G.S.mL)+' ± '+pct(mxTol()),toolCls(u)==='ok'],['Úběr',Lm(Math.max(0,G.S.mL*mxK(G.S)+u)),Ln(G.S.mL*mxK(G.S))+'±'+Ln(G.tol.mf),toolCls(u)==='ok']])(toolRemoved(toolSel())):op()==='P'?[['Úběr',Lm(ub),Ln(G.S.cut1)+'±'+Ln(T.h),Math.abs(ub-G.S.cut1)<=T.h+1e-9]]:[['Průměr',Lm(M.dMax),Ln(NOM.dMax)+'±'+Ln(T.D),Math.abs(M.dMax-NOM.dMax)<=T.D+1e-9],['Výška',Lm(M.H),Ln(NOM.H)+'±'+Ln(T.h),Math.abs(M.H-NOM.H)<=T.h+1e-9],['Tabulka',Lm(M.d4),Ln(NOM.d4)+'±'+Ln(T.tabD),Math.abs(M.d4-NOM.d4)<=T.tabD+1e-9]];
+function mtblHTML(){const T=G.tol,ub=ubr(toolRemoved(toolSel())),mr=fz()?((u,k,q)=>[['Malé fazetky',pct(fzL(u)),pct(mxL0(k))+' ± '+pct(mxTol(k)),toolCls(u)==='ok'],['Úběr',Lm(Math.max(0,q+u)),Ln(q)+'±'+Ln(G.tol.mf),toolCls(u)==='ok']])(toolRemoved(toolSel()),op(),mxL0(op())*mxK(G.S,op())):op()==='P'?[['Úběr',Lm(ub),Ln(G.S.cut1)+'±'+Ln(T.h),Math.abs(ub-G.S.cut1)<=T.h+1e-9]]:[['Průměr',Lm(M.dMax),Ln(NOM.dMax)+'±'+Ln(T.D),Math.abs(M.dMax-NOM.dMax)<=T.D+1e-9],['Výška',Lm(M.H),Ln(NOM.H)+'±'+Ln(T.h),Math.abs(M.H-NOM.H)<=T.h+1e-9],['Tabulka',Lm(M.d4),Ln(NOM.d4)+'±'+Ln(T.tabD),Math.abs(M.d4-NOM.d4)<=T.tabD+1e-9]];
   return `<table style="border-collapse:collapse;width:100%;font-size:.76rem"><tr style="color:var(--muted);font-size:.64rem"><td>měříš</td><td style="text-align:right">naměřeno</td><td style="text-align:right">má být</td></tr>${mr.map(r=>`<tr><td style="font-weight:700;padding:1px 0">${r[0]}</td><td style="text-align:right;font-family:var(--f-mono);font-weight:700;color:${r[3]?'var(--good)':'var(--big)'}">${r[1]}${r[3]?'✓':'✗'}</td><td style="text-align:right;font-family:var(--f-mono);color:var(--muted)">${r[2]}</td></tr>`).join('')}</table>`;}
 // číslo na tlačítku kamene: 2. strana = ubráno míň/víc, 1. strana = změna úběru
 const chV=u=>{const v=Math.round((fz()?u:op()==='P'?u/cosP():-u)*1000)||0;return (v>0?'+':v<0?'−':'')+Math.abs(v)};
@@ -1174,7 +1191,7 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
     <rect x="${cx-barHalf-8}" y="${cyB-bw/2}" width="${2*barHalf+16}" height="${bw}" fill="rgba(138,150,166,.18)" stroke="var(--line)" stroke-width="1.5"/>
     ${marks}</svg>`;
   const mtbl=mtblHTML();
-  return `${document.body.classList.contains('fs-rov')?'':`<div class="row" style="margin:0 0 8px;align-items:center;gap:10px"><div class="seg opseg" role="group" aria-label="Která strana se brousí"><button data-op="P">1. strana</button><button data-op="K">2. strana</button></div><span class="muted" style="font-size:.82rem">${fz()?`4 fazetky · délka má být ${pct(G.S.mL)} ± ${pct(mxTol())}`:op()==='P'?`z kuličky · nástroj 1 · úběr má být ${Ln(G.S.cut1)} ± ${Lm(G.tol.h)}`:'po přetmelení · nástroj 2 · vzorek'}</span></div>`}${op()==='P'&&G.S.mx?`<div class="row" style="margin:0 0 8px;align-items:center;gap:10px"><span class="muted" style="font-size:.82rem">Brousí se</span><div class="seg"><button data-mxf="0" class="${fz()?'':'on'}">Hlavní fazety</button><button data-mxf="1" class="${fz()?'on':''}">4 fazetky</button></div></div>`:''}<div class="box"><h3>Vybraný kámen · ${kName(sel)}</h3>
+  return `${document.body.classList.contains('fs-rov')?'':`<div class="row" style="margin:0 0 8px;align-items:center;gap:10px"><div class="seg opseg" role="group" aria-label="Která strana se brousí"><button data-op="P">1. strana</button><button data-op="K">2. strana</button></div><span class="muted" style="font-size:.82rem">${fz()?`malé fazetky · délka má být ${pct(mxL0(op()))} ± ${pct(mxTol(op()))}`:op()==='P'?`z kuličky · nástroj 1 · úběr má být ${Ln(G.S.cut1)} ± ${Lm(G.tol.h)}`:'po přetmelení · nástroj 2 · vzorek'}</span></div>`}${G.S.mx?`<div class="row" style="margin:0 0 8px;align-items:center;gap:10px"><span class="muted" style="font-size:.82rem">Brousí se</span><div class="seg"><button data-mxf="0" class="${fz()?'':'on'}">9 velkých</button><button data-mxf="1" class="${fz()?'on':''}">6 malých</button></div></div>`:''}<div class="box"><h3>Vybraný kámen · ${kName(sel)}</h3>
     <div class="row chipsR" style="flex-wrap:nowrap;gap:4px">${chips}</div>
     ${document.body.classList.contains('fs-rov')?'':'<button id="rovFull" class="pri" style="width:100%;margin-top:6px;min-height:42px;font-size:1.08rem;font-weight:800">⛶ Rovina přes celé okno</button>'}
     <div id="rovHdr" title="Klepni – přes celé okno" style="text-align:center;font-size:.9rem;margin:6px 0 2px;padding:4px 6px;background:var(--accent-soft);border-radius:7px">${rovLabel()}</div>
@@ -1190,12 +1207,12 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
     ${vlnaRow()}
     <div class="row" style="gap:8px;align-items:center;margin-top:6px;justify-content:flex-end"><button class="rfn" data-nn="1" style="margin-right:auto">🔧 Nový nástroj</button><span class="muted" style="font-size:.8rem">Zobrazit kamenů</span>${seg('nShow',NSH,t.nShow)}</div></div>
   ${kamBox()}
-  <div class="box"><h3>Reference BA · sekce ${side()}${op()==='P'&&G.S.mx?fz()?' · 4 fazetky':' · hlavní fazety':''}</h3>
+  <div class="box"><h3>Reference BA · sekce ${side()}${G.S.mx?fz()?' · malé fazetky':' · velké fazety':''}</h3>
     <div class="row" style="gap:6px;align-items:center"><button class="pm" data-tstep="ref|-1" title="dál o 1 µm" aria-label="dál">−</button><input class="num" data-tin="ref" value="${kVal('ref')}" inputmode="decimal" aria-label="Reference BA" style="flex:0 0 4.4em"><button class="pm" data-tstep="ref|1" title="blíž o 1 µm" aria-label="blíž">+</button><span class="muted">${t.runit==='mm'?'mm':'µm'}</span><button class="z0" data-tzero="ref" title="Zpět na nulu" aria-label="Zpět na nulu">⟲</button><b id="vysRead" style="font-size:.88rem">${vysTxt()}</b></div>
     <div class="row" style="gap:8px;align-items:center;margin-top:6px;flex-wrap:nowrap"><span class="muted" style="font-size:.78rem">dál</span><input type="range" data-tsl="ref" min="-100" max="100" step="1" value="${+t.ref||0}" style="flex:1;min-width:0" aria-label="Reference BA"><span class="muted" style="font-size:.78rem">blíž</span></div>
     <div class="okRead2" style="font-size:1.02rem">${okHTML()}</div>
     <div class="row"><button id="vysBest" class="pri">Najít nejlepší referenci</button></div>
-    <div class="muted" style="font-size:.78rem">${op()==='P'?'Blíž (+) = ubere víc, úběr je větší. Dál (−) = ubere míň, úběr je menší.':'Blíž (+) = ubere víc, kameny jsou menší. Dál (−) = ubere míň, kameny jsou větší.'}</div></div>
+    <div class="muted" style="font-size:.78rem">${op()==='P'||fz()?'Blíž (+) = ubere víc, úběr je větší. Dál (−) = ubere míň, úběr je menší.':'Blíž (+) = ubere víc, kameny jsou menší. Dál (−) = ubere míň, kameny jsou větší.'}</div></div>
   <div class="box"><h3>Náklon BA · sekce ${side()}</h3>
     <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><button class="pm" data-tstep="nak|-1" title="levá níž" aria-label="levá níž">−</button><input class="num" id="nakIn" data-tin="nak" value="${kVal('nak')}" inputmode="decimal" aria-label="Náklon BA" style="flex:0 0 4.4em"><button class="pm" data-tstep="nak|1" title="pravá níž" aria-label="pravá níž">+</button><span class="muted">${t.runit==='mm'?'mm':'µm'}</span><button class="z0" data-tzero="nak" title="Srovnat BA" aria-label="Srovnat BA">⟲</button><span class="muted" id="nakRead" style="font-size:.84rem">${nakRead()}</span></div>
     <div class="row" style="gap:8px;align-items:center;margin-top:6px;flex-wrap:nowrap"><span class="muted" style="font-size:.78rem">levá níž</span><input type="range" data-tsl="nak" min="-200" max="200" step="1" value="${+t.nak||0}" style="flex:1;min-width:0"><span class="muted" style="font-size:.78rem">pravá níž</span></div>
@@ -1258,11 +1275,11 @@ function catPick(){const secs=G.catalog,sec=ui.catSec?secs.find(s=>s.id===ui.cat
       ${sec?`<label>Vada <select id="catDef"><option value="">— vyber —</option>${sec.items.map(it=>`<option value="${it.id}"${it.id===ui.catDef?' selected':''}>${esc(it.name||'(bez názvu)')}</option>`).join('')}</select></label>`:''}
     </div>
     ${def?`<div class="hint" style="margin-top:8px"><b>Jak odstranit – ${esc(def.name||'vada')}:</b><br>${esc(def.fix||'(návod zatím nevyplněn – doplň v Nastavení)')}</div>
-      <div class="row" style="margin-top:6px">${simOf(def)?`<button class="pri" id="catSim">▶ Nasimulovat${fsim?(ui.sel&&/^[PK][1-8]$/.test(ui.sel)?' na fazetu '+tag(ui.sel):' (označ fazetu)'):''}</button><span class="muted" style="font-size:.8rem">${esc(simLabel(simOf(def)))}</span>`:`<span class="muted" style="font-size:.85rem">Vizuální/procesní vada – simulace není, řiď se návodem. (Simulaci lze přiřadit v Nastavení.)</span>`}</div>`
+      <div class="row" style="margin-top:6px">${simOf(def)?`<button class="pri" id="catSim">▶ Nasimulovat${fsim?(ui.sel&&/^[PK][1-9]0?$/.test(ui.sel)&&ui.sel!=='K9'?' na fazetu '+tag(ui.sel):' (označ fazetu)'):''}</button><span class="muted" style="font-size:.8rem">${esc(simLabel(simOf(def)))}</span>`:`<span class="muted" style="font-size:.85rem">Vizuální/procesní vada – simulace není, řiď se návodem. (Simulaci lze přiřadit v Nastavení.)</span>`}</div>`
      :sec&&!sec.items.length?'<div class="muted" style="margin-top:6px;font-size:.85rem">V této sekci zatím nejsou vady – doplň je v Nastavení.</div>':''}
   </details>`;}
 function applyDemoDefect(sim){const s=G.S.D/1.8/1000,mF=12*s,mT=20*s,mD=22*s,mH=24*s;
-  let fs=(ui.sel&&/^[PK][1-8]$/.test(ui.sel))?ui.sel:'K1';
+  let fs=(ui.sel&&/^[PK][1-9]0?$/.test(ui.sel)&&ui.sel!=='K9')?ui.sel:'K1';
   const clr=id=>{demo.e[id]=0;delete demo.pol[id];if(demo.tilt)delete demo.tilt[id];};
   if(sim.startsWith('pol:')){clr(fs);demo.pol[fs]=sim.slice(4);ui.sel=fs;}
   else if(sim==='fac+'){clr(fs);demo.e[fs]=mF;ui.sel=fs;}
@@ -1297,7 +1314,7 @@ function evaluate(){const res=tr.truth.map(t=>{const x=expect(t);return {t,hit:x
   for(const g of tr.marks.g)if(!ex.some(x=>x.g===g))falses.push(GMARKS.find(a=>a[0]===g)[1]);
   for(const [id,m] of Object.entries(tr.marks.f))if(!ex.some(x=>x.f===id&&x.m===m))falses.push(`${tag(id)} – ${FMARKS.find(a=>a[0]===m)[1].toLowerCase()}`);
   tr.res={res,falses};tr.evald=true;const f=res.filter(r=>r.hit).length;G.stats.pieces++;G.stats.found+=f;G.stats.total+=res.length;G.stats.falses+=falses.length;save()}
-function effOf(p,id){const f=D.F.find(x=>x.id===id);return (p.e[id]||0)+(f.table?0:(f.side==='P'?p.sideP:p.sideK))+(jeM(id)?p.sideM||0:0)}
+function effOf(p,id){const f=D.F.find(x=>x.id===id);return (p.e[id]||0)+(f.table?0:(f.side==='P'?p.sideP:p.sideK))+(jeM(id)?(je1(id)?p.sideM:p.sideN)||0:0)}
 function remaining(){const p=tr.pc,t=G.tol.fac;const bad=D.F.filter(f=>inPart(f.id)&&Math.abs(p.e[f.id]||0)>t+1e-9).map(f=>f.id);const pol=Object.keys(p.pol).filter(inPart);
   const rows=measRows().filter(r=>!r.ok).map(r=>r.t);return {bad,pol,rows,n:new Set([...bad,...pol]).size}}
 function act(kind,id,dir){const p=tr.pc,s=G.step,Ls=v=>v<0.001?fmt(v*1000,(v*1000)%1?1:0)+' µm':L(v);let t='';
@@ -1308,7 +1325,7 @@ function act(kind,id,dir){const p=tr.pc,s=G.step,Ls=v=>v<0.001?fmt(v*1000,(v*100
   tr.moves++;tr.log.unshift(t);recompute();const r=remaining();
   if(!r.n&&!r.rows.length&&!tr.done){tr.done=true;G.stats.pieces++;G.stats.found+=tr.moves;save()}}
 function trnTab(){const o=G.trOpt;
-  const selF=ui.sel&&/^[PK][1-8]$/.test(ui.sel);
+  const selF=ui.sel&&/^[PK][1-9]0?$/.test(ui.sel)&&ui.sel!=='K9';
   const setup=`<div class="box"><h3>Zadej vady na kámen</h3>
     <div class="muted" style="margin-bottom:6px">Klepni na fazetu na kameni a vyber, jaká je to vada – nasadí se přímo na ni. Vady celého kamene přidáš tlačítky dole.</div>
     ${selF?`<div class="hint" style="margin-bottom:4px"><b>Vybraná fazeta ${tag(ui.sel)} → udělej z ní:</b></div>
@@ -1348,7 +1365,7 @@ function facStateTr(id){const v=(tr.pc.e[id]||0),t=facTol(id);return v>t?'mala':
 // ---------- vlastní malý číselník na tabletu a mobilu (klávesnice systému se neotevře) ----------
 const KP=matchMedia('(any-pointer:coarse)').matches&&!/Windows|Macintosh/.test(navigator.userAgent);
 // velikost jednoho kroku podle toho, co pole měří
-function numStep(i){const d=i.dataset;if(d.prof!=null||d.tin||d.tnum==='rov'||d.prk||i.id==='vlnaIn'||i.id==='vlnaMax')return G.tool.runit==='mm'?.001:1;if(d.mx)return d.mx==='l'||um()?1:.001;if(d.val||d.len)return um()?1:.001;if(d.num)return .05;if(d.vrch)return .1;if(i.id==='selD')return .01;if(d.vzr||d.vzr0||i.id==='rbAbs'||i.id==='rbOk')return .001;return 1}
+function numStep(i){const d=i.dataset;if(d.prof!=null||d.tin||d.tnum==='rov'||d.prk||i.id==='vlnaIn'||i.id==='vlnaMax')return G.tool.runit==='mm'?.001:1;if(d.mx)return d.mx[0]==='l'||um()?1:.001;if(d.val||d.len)return um()?1:.001;if(d.num)return .05;if(d.vrch)return .1;if(i.id==='selD')return .01;if(d.vzr||d.vzr0||i.id==='rbAbs'||i.id==='rbOk')return .001;return 1}
 function numMove(i,dir){const st=numStep(i),d=i.dataset,sg=d.prof!=null||d.prk||d.tin||d.tnum==='rov'||d.val,v=parseFloat(i.value.replace('−','-').replace(',','.'))||0;
   let z=Math.round((v+dir*st)/st)*st;if(!sg)z=Math.max(d.len||d.num||d.vrch||i.id==='selD'||d.tnum==='nPieces'||d.ba?st:0,z);i.value=String(+z.toFixed(4)).replace('.',i.type==='number'?'.':',');i._sg=true;i._ch=false}
 document.addEventListener('keydown',e=>{const i=e.target;if((e.key==='ArrowUp'||e.key==='ArrowDown')&&i.matches&&i.matches('input.num:not(.lbl)')&&i.type==='text'){e.preventDefault();numMove(i,e.key==='ArrowUp'?1:-1)}});
@@ -1388,13 +1405,13 @@ function korZapis(k,um){const a=G.kor=G.kor||[],n=Date.now();for(let i=a.length-
 const cas=q=>`${q.getDate()}. ${q.getMonth()+1}. ${q.getHours()}:${String(q.getMinutes()).padStart(2,'0')}`;
 // ---- výměna nástroje: jen na pokyn člověka; vynuluje sekci a zapíše to do historie ----
 function nnRef(k,v){const a=(G.vz||[]).filter(s=>s[k]&&!s.st).pop();if(a&&a[k].nn)a[k].nref=v}
-function novyNastroj(){if(op()==='P')fzSada(0);const P=op()==='P',d=vzD(),t=G.tool,AB=['A','B'],ok=k=>(G.okRef||{})[k]??null,z={prof:[],rov:0,vlna:null,ref:0};
+function novyNastroj(){fzSada(0);const P=op()==='P',d=vzD(),t=G.tool,AB=['A','B'],ok=k=>(G.okRef||{})[k]??null,z={prof:[],rov:0,vlna:null,ref:0};
   const ref=k=>P?(ok(k)==null?null:r3(ok(k)+(+(k===side()?t.ref:((t.sd||{})[k]||{}).ref)||0)/1000)):d[k].ref;
   if(!P&&AB.some(k=>d[k].w.some(x=>x))){alert('Máš rozepsaný vzorek. Nejdřív ho ulož, nebo vymaž.');return}
-  if(!confirm(`Nový nástroj pro ${P?'1':'2'}. stranu?\n\nVynuluje se v obou sekcích:\n`+AB.map(k=>`Sekce ${k}: reference ${ref(k)==null?'–':refT(ref(k))}, OK bod ${ok(k)==null?'–':refT(ok(k))}`).join('\n')+`\na naměřená rovina nástroje.${P&&G.mxR?' Vynuluje se i reference a OK bod fazetek Maximy.':''} ${P?'2':'1'}. strana zůstane beze změny. Výměna se zapíše do historie.`)){render();return}
+  if(!confirm(`Nový nástroj pro ${P?'1':'2'}. stranu?\n\nVynuluje se v obou sekcích:\n`+AB.map(k=>`Sekce ${k}: reference ${ref(k)==null?'–':refT(ref(k))}, OK bod ${ok(k)==null?'–':refT(ok(k))}`).join('\n')+`\na naměřená rovina nástroje.${(G.mxR||{})[op()]?' Vynuluje se i reference a OK bod fazetek Maximy.':''} ${P?'2':'1'}. strana zůstane beze změny. Výměna se zapíše do historie.`)){render();return}
   const q=new Date(),s={ts:+q,t:cas(q),n:''};if(P)s.st='P';for(const k of AB)s[k]={nn:true,ok:null,ref:ref(k),okb:ok(k)};
   t.sd={...t.sd};for(const k of AB){t.sd[k]={nak:k===side()?+t.nak||0:+(t.sd[k]||{}).nak||0,ref:0};if(!P){const o=d[k];o.ref=o.ref0=o.rs=o.rw=null;o.log=[]}}
-  G.vz=[...(G.vz||[]),s].slice(-300);if(!P)d.last=+q;G.okRef={A:null,B:null};G.okDen={A:null,B:null};Object.assign(t,z);ui.pt=null;if(P)G.mxR=null;
+  G.vz=[...(G.vz||[]),s].slice(-300);if(!P)d.last=+q;G.okRef={A:null,B:null};G.okDen={A:null,B:null};Object.assign(t,z);ui.pt=null;if(G.mxR)G.mxR[op()]=null;
   save();render()}
 const refUm=o=>o.ref==null||o.ref0==null?0:Math.round((o.ref-o.ref0)*1000);
 const refHead=()=>{const d=vzD();return ['A','B'].filter(k=>d[k].ref!=null).map(k=>`${k} ${refT(d[k].ref0)}${refUm(d[k])?` → ${refT(d[k].ref)}`:''}`).join(' · ')||'nezadaná'};
@@ -1408,7 +1425,7 @@ function vzRada(w){const v=w.map(x=>+x||0),all=v[0]+v[1]+v[2]+v[3],t=v[0]+v[1]+v
   const p=[0,1,2].map(i=>v[i]/t*100),d=p[0]-p[2];return {pct:v.map(x=>x/all*100),p,ok:p[1],typ:Math.abs(d)<10?'rov':d>0?'v':'m'}}
 // o kolik se změní průměr na 1 µm přiblížení BA; závisí jen na úhlech stran, ne na velikosti → měří se na vzorovém kameni
 let prC={k:'',f:1.61};
-function prF(){const k=G.S.tp+'|'+G.S.tc;if(prC.k===k)return prC.f;const b=G.S;let f=0;
+function prF(){const k=G.S.tp+'|'+G.S.tc+'|'+!!G.S.mx;if(prC.k===k)return prC.f;const b=G.S;let f=0;
   try{G.S={...b,D:1.8,ball:2,cut1:.1,tabD:.81};rebuild();f=(toolMeas(-.01).dMax-toolMeas(.01).dMax)/.02}finally{G.S=b;rebuild()}
   prC={k,f:f>.5&&f<4?f:1.61};return prC.f}
 const pf=(n,d=0)=>{const a=fmt(Math.abs(n),d);return (parseFloat(a.replace(',','.'))?(n>0?'+':'−'):'')+a};
@@ -1601,9 +1618,9 @@ function setTab(){const S=G.S,T=G.tol,u=um()?'µm':'mm',st=um()?1:0.001;
   <div class="row"><label>Vrcholový úhel 1. strany <input class="num" data-vrch="tp" type="number" step="0.1" value="${+(180-2*S.tp).toFixed(3)}"> ° <span class="muted">(fazety ${String(+S.tp.toFixed(3)).replace('.',',')}°)</span></label><label>Úhel fazet 2. strany <input class="num" data-num="S|tc" type="number" step="0.05" value="${S.tc}"> °</label></div>
   <div class="muted">Výška kamene z toho vychází ${Lm(NOM.H)}.</div></div>
   <div class="box"><h2>Tolerance</h2><div class="row">${len(T.D,'Průměr ±','T','D')}${len(T.h,'Výška a úběr 1. strany ±','T','h')}${len(T.tabD,'Tabulka ±','T','tabD')}${len(T.fac,'Fazeta OK do ±','T','fac')}</div></div>
-  <div class="box"><h2>Maxima</h2><div class="muted" style="margin-bottom:6px">4 fazetky přes každou 2. hranu 1. strany, stejný úhel jako hlavní fazety. Zadej délku, nebo úběr, druhé se dopočítá.</div>
-  <div class="row"><label>Délka po hraně <input class="num" data-mx="l" type="number" step="1" value="${+(S.mL*100).toFixed(1)}"> %</label><label>Úběr <input class="num" data-mx="u" type="number" step="${st}" value="${toIn(S.mL*mxK(S))}"> ${u}</label>${len(T.mf,'Tolerance úběru ±','T','mf')}</div>
-  <div class="muted">V toleranci je délka ${pct(Math.max(0,S.mL-mxTol()))} až ${pct(Math.min(1,S.mL+mxTol()))}. Každý 1 µm úběru změní délku o ${fmt(.1/mxK(S),1)} %.</div></div>
+  <div class="box"><h2>Maxima</h2><div class="muted" style="margin-bottom:6px">9 velkých fazet a 6 malých: na dvou hranách za sebou, třetí je bez. Na obou stranách, stejný úhel jako velké. Zadej délku, nebo úběr, druhé se dopočítá.</div>
+  ${['P','K'].map(k=>`<div class="row"><b style="width:5.5em">${k==='P'?'1. strana':'2. strana'}</b><label>Délka <input class="num" data-mx="l|${k}" type="number" step="1" value="${+(mxL0(k)*100).toFixed(1)}"> %</label><label>Úběr <input class="num" data-mx="u|${k}" type="number" step="${st}" value="${toIn(mxL0(k)*mxK(S,k))}"> ${u}</label></div><div class="muted" style="margin-bottom:6px">V toleranci ${pct(Math.max(0,mxL0(k)-mxTol(k)))} až ${pct(Math.min(1,mxL0(k)+mxTol(k)))} · 1 µm = ${fmt(.1/mxK(S,k),1)} % délky</div>`).join('')}
+  <div class="row">${len(T.mf,'Tolerance úběru ±','T','mf')}</div></div>
   <div class="box"><h2>Kontrola nástroje</h2><div class="row"><label>Obvodová vlna nejvýš <input class="num" id="vlnaMax" value="${kVal('vlnaMax')}" inputmode="decimal"> ${umm()?'mm':'µm'}</label></div><div class="muted">Větší vlnu appka v Rovině ukáže červeně.</div></div>
   <div class="box"><h2>Čísla fazet</h2>${['P','K'].map(s=>`<div class="row"><b style="width:5.5em">${s==='P'?'1. strana':'2. strana'}</b>${[1,2,3,4,5,6,7,8].map(i=>`<input class="num lbl" data-lbl="${s}${i}" value="${esc(lbl(s+i))}" aria-label="fazeta ${i}">`).join('')}</div>`).join('')}</div>
   <div class="box"><h2>Rozměry nástroje a BA</h2>
@@ -1702,7 +1719,7 @@ function bind(){kpPrep(document);const _sc=document.getElementById('stageCtrl'),
   // vrcholový úhel = 180 − 2 × úhel fazet
   $$('[data-vrch]').forEach(i=>i.onchange=()=>{const v=parseFloat(String(i.value).replace(',','.'));if(v>=40&&v<=160){G.S[i.dataset.vrch]=+((180-v)/2).toFixed(4);reb()}else render()});
   $$('[data-num]').forEach(i=>i.onchange=()=>{const [o,k]=i.dataset.num.split('|'),v=parseFloat(String(i.value).replace(',','.'));if(!(v>0))return;(o==='S'?G.S:G.tol)[k]=v;reb()});
-  $$('[data-mx]').forEach(i=>i.onchange=()=>{const l=i.dataset.mx==='l',v=l?parseFloat(String(i.value).replace(',','.'))/100:fromIn(i.value)/mxK(G.S);if(v>0)G.S.mL=Math.min(1,Math.max(.01,v));reb()});
+  $$('[data-mx]').forEach(i=>i.onchange=()=>{const [q,k]=i.dataset.mx.split('|'),v=q==='l'?parseFloat(String(i.value).replace(',','.'))/100:fromIn(i.value)/mxK(G.S,k);if(v>0)G.S[k==='K'?'mL2':'mL']=Math.min(1,Math.max(.01,v));reb()});
   $$('[data-lbl]').forEach(i=>i.onchange=()=>{G.labels[i.dataset.lbl]=i.value.trim()||i.dataset.lbl.slice(1);save();render()});
   const findSec=id=>G.catalog.find(s=>s.id===id);
   $$('[data-dfix]').forEach(t=>t.onchange=()=>{const [s,i]=t.dataset.dfix.split('|'),sec=findSec(s);if(!sec)return;const it=sec.items.find(x=>x.id===i);if(!it)return;it.fix=t.value;if(it.key)G.polish[it.key]=t.value;save()});
@@ -1737,6 +1754,8 @@ document.getElementById('measUndo').onclick=()=>{if(ui.mkA)ui.mkA=null;else ui.m
 document.getElementById('measClear').onclick=()=>{ui.mk=[];ui.mkA=null;updateMeasBar();draw()};
 // dřívější výchozí 41,8° odpovídalo vrcholu 96,4°; správně je 96,5° (jen jednou, ručně zadané se nemění)
 delete G.kam;
+// Maxima: první odhad délky 60 % nahradilo 30 % podle nákresu (jen jednou, ručně zadané se nemění)
+if(!G.mx96){if(G.S.mL===.6)G.S.mL=.3;G.mx96=true}
 if(!G.vrch965){if(G.S.tp===41.8)G.S.tp=41.75;G.vrch965=true}
 rovSpolecna();rebuild();if(G.view&&typeof G.view.yaw==='number'){ui.yaw=G.view.yaw;ui.pitch=G.view.pitch;ui.view=G.view.view||'free';ui.zoom=Math.max(.5,Math.min(8,G.view.zoom||1));document.getElementById('zLbl').textContent=fmt(ui.zoom,1)+'×';markView()}else setView(partView(part()));
 new ResizeObserver(resize).observe(cv);
