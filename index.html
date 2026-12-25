@@ -150,7 +150,7 @@ details summary{cursor:pointer;list-style-position:outside}
 .dims .dr{display:flex;gap:5px;align-items:baseline}
 .dims .dr span{color:var(--muted)} .dims .dr b{font-family:var(--f-mono);color:var(--accent)}
 .tools button{padding:3px 7px;min-height:26px;font-size:.78rem;font-weight:700}
-.tools #tSpin,.tools #tDeg,.tools #tNums,.tools [aria-label="Pohled"] button,.tools [aria-label="Otočit o fazetu"] button{font-size:1.05rem;min-width:30px;padding:3px 6px}
+.tools #tSpin,.tools #tNums,.tools [aria-label="Pohled"] button,.tools [aria-label="Otočit o fazetu"] button{font-size:1.05rem;min-width:30px;padding:3px 6px}
 [data-mini]{display:none}
 body.fs-stage [data-mini]{display:inline-flex;align-items:center;justify-content:center;float:right;min-width:38px;min-height:28px;padding:0;font-size:1.2rem;line-height:1;letter-spacing:0;color:var(--ink);cursor:pointer}
 body.fs-stage .toolgrip,#stageCtrl .grip{line-height:28px}
@@ -240,7 +240,7 @@ body.sb-p:not(.fs-stage):not(.fs-rov) .sbP{display:flex;align-items:center;justi
     <div class="tools">
       <div class="toolgrip" title="Posuň blok"><button data-mini="tools" title="Zmenšit do proužku" aria-label="Zmenšit do proužku">–</button><span class="gripT">⠿ posuň</span><span class="stripT">Nástroje</span></div>
       <div class="seg" role="group" aria-label="Strana"><button data-part="P" title="Po 1. straně, dole ještě kulička">1</button><button data-part="K" title="Po 2. straně = hotový kámen">2</button></div>
-      <button id="tSpin" title="Točit" aria-label="Točit">⟳</button><div class="seg" role="group" aria-label="Otočit o fazetu"><button id="facPrev" data-hold="facPrev" title="o fazetu zpět" aria-label="o fazetu zpět">‹</button><button id="facNext" data-hold="facNext" title="o fazetu dál" aria-label="o fazetu dál">›</button></div><button id="tDeg" class="on" title="Stupně – kroužek úhlů" aria-label="Stupně">°</button>
+      <button id="tSpin" title="Točit" aria-label="Točit">⟳</button><div class="seg" role="group" aria-label="Otočit o fazetu"><button id="facPrev" data-hold="facPrev" title="o fazetu zpět" aria-label="o fazetu zpět">‹</button><button id="facNext" data-hold="facNext" title="o fazetu dál" aria-label="o fazetu dál">›</button></div>
       <div class="seg" role="group" aria-label="Pohled"><button data-view="free" title="Šikmo" aria-label="Šikmo">⬈</button><button data-view="top" title="Shora" aria-label="Shora">↓</button><button data-view="bottom" title="Zdola" aria-label="Zdola">↑</button><button data-view="side" title="Z boku" aria-label="Z boku">→</button></div>
       <div class="seg" role="group" aria-label="Přiblížení"><button id="zOut" data-hold="zOut" aria-label="oddálit">−</button><button id="zLbl" title="zpět na 1×">1,0×</button><button id="zIn" data-hold="zIn" aria-label="přiblížit">+</button></div>
       <button id="tNums" class="on" title="Čísla fazet" aria-label="Čísla fazet">#</button>
@@ -392,7 +392,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.id[0]==='P').map(f=>pPlane(D,p
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='16.3';
+const VERSION='16.4';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -449,7 +449,7 @@ function save(){if(PV)return;try{localStorage.setItem(LS,JSON.stringify({...G,de
 const blank=()=>({e:{},sideP:0,sideK:0,sideM:0,sideN:0,pol:{},tilt:{}});
 let demo=G.demo||blank();
 let tr={pc:blank(),truth:[],marks:{f:{},g:[]},evald:false,no:0,res:null,fixed:false};
-let ui={sel:null,nums:true,deg:true,koty:true,spin:false,colors:true,yaw:-25,pitch:28,zoom:1,view:'free',meas:false,mk:[],mkA:null,mkDrag:null,catSec:null,catDef:null,pickSet:new Set(),manOpen:false,panX:0,panY:0};
+let ui={sel:null,nums:true,koty:true,spin:false,colors:true,yaw:-25,pitch:28,zoom:1,view:'free',meas:false,mk:[],mkA:null,mkDrag:null,catSec:null,catDef:null,pickSet:new Set(),manOpen:false,panX:0,panY:0};
 let toolStone=blank();
 const pc=()=>G.mode==='demo'?demo:G.mode==='tool'?toolStone:tr.pc;
 const jeM=id=>id[0]==='M'||id[0]==='N',je1=id=>id[0]==='P'||id[0]==='M',facTol=id=>jeM(id)?G.tol.mf:G.tol.fac;
@@ -505,8 +505,8 @@ const zc=()=>MD?MD.zmid:0;
 // z boku a šikmo: kámen vyplní volné místo na šířku i na výšku, po stranách zbyde místo na kóty
 function KzBok(){const a=Math.abs(ui.pitch)*D2R,f=MD.fit,sir=W-(ui.koty?(part()==='P'?2*98:2*96):24),v=(MD.zmax-MD.zmin)*Math.cos(a)+(part()==='P'?2:1.1)*f*Math.sin(a);
   return Math.max(12,Math.min(sir/(2*f),H*.8/v))*ui.zoom}
-function Kz(){if(MD&&Math.abs(ui.pitch)<42)return KzBok();if(MD&&ui.koty&&part()==='K'&&Math.abs(ui.pitch)===90)return Math.max(12,Math.min(W-(document.body.classList.contains('fs-stage')?96:24),H-(H>=260?128:92))/(2*MD.fit))*ui.zoom;const ortho=(ui.pitch===90||ui.pitch===-90||Math.abs(ui.pitch)<42);const deg=ui.deg&&(part()==='P'||!ui.koty)&&(ui.pitch===90||ui.pitch===-90);
-  const fit=ui.koty&&ortho?0.64:deg?0.74:ui.koty&&H<260?0.54:0.86;return Math.min(W,H)*fit/(2*(MD?MD.fit:G.S.D/2))*ui.zoom}
+function Kz(){if(MD&&Math.abs(ui.pitch)<42)return KzBok();if(MD&&ui.koty&&part()==='K'&&Math.abs(ui.pitch)===90)return Math.max(12,Math.min(W-(document.body.classList.contains('fs-stage')?96:24),H-(H>=260?128:92))/(2*MD.fit))*ui.zoom;const ortho=(ui.pitch===90||ui.pitch===-90||Math.abs(ui.pitch)<42);
+  const fit=ui.koty&&ortho?(part()==='P'?0.72:0.64):ui.koty&&H<260?0.54:0.86;return Math.min(W,H)*fit/(2*(MD?MD.fit:G.S.D/2))*ui.zoom}
 function scr(p){const r=rot([p[0],p[1],p[2]-zc()]),k=Kz(),mx=flipP()?-1:1;return [W/2+ui.panX+mx*k*r[0],H/2+ui.panY-k*r[2],r[1]]}
 function unproj(sx,sy){const k=Kz(),mx=flipP()?-1:1;const X=(sx-W/2-ui.panX)/(mx*k),Z=(H/2+ui.panY-sy)/k;
   const y=ui.yaw*D2R,pt=ui.pitch*D2R,cy=Math.cos(y),sy_=Math.sin(y),cp=Math.cos(pt),sp=Math.sin(pt);
@@ -566,25 +566,21 @@ function draw(){
     for(const q of front){if(q.f.kind!=='fac')continue;let a=0;for(let i=0;i<q.P.length;i++){const s=q.P[i],r=q.P[(i+1)%q.P.length];a+=s[0]*r[1]-r[0]*s[1]}a=Math.abs(a)/2;if(a<110)continue;
       const c=scr(q.f.c),fs=Math.max(11,Math.min(20,Math.sqrt(a)/3.2));ctx.font=`600 ${fs}px "JetBrains Mono",monospace`;ctx.fillStyle=ui.sel===q.f.id?acc:hexA(ink,.85);
       ctx.fillText((q.f.id[0]==='P'?'':'')+lbl(q.f.id),c[0],c[1])}}
-  // odměřování – stupně po fazetách jako na výkrese (pohled shora/zdola)
-  if(ui.deg&&(part()==='P'||!ui.koty)&&(ui.pitch===90||ui.pitch===-90)){
-    const R=(MD?MD.fit:G.S.D/2)*1.02;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 12px "JetBrains Mono",monospace';
-    for(const f of D.F){if(f.table||f.id[0]!==part())continue;const deg=f.rot;
-      const a=f.rot*D2R,dir=[Math.cos(a),Math.sin(a),0];const p=scr(mul(dir,R*1.17));
-      ctx.fillStyle=hexA(ink,.5);ctx.fillText(fmt(deg, deg%1?1:0)+'°',p[0],p[1])}}
   ctx.font='600 12px "Barlow Condensed",sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';
   if(MD.mag>1){ctx.fillStyle=warn;ctx.fillText(`VADY ZVĚTŠENÉ ×${MD.mag}`,12,H-10)}
-  if(ui.koty&&!ui.spin){drawKoty();if(G.S.mx)drawFaz()}
+  if(ui.koty&&!ui.spin){obs=[];drawKoty();if(G.S.mx)drawFaz()}
   if((ui.mk.length||ui.mkA)&&!ui.spin)drawMeas();
 }
-function koText(x,y,t,ax){ctx.save();ctx.font='600 12px "JetBrains Mono",monospace';ctx.fillStyle=css('--accent');
+// místa zabraná kótami, aby se jim kóta malé fazety vyhnula
+let obs=[];
+function koText(x,y,t,ax){const w=t.length*7.3+6;obs.push(ax==='v'?[x+2,y-9,x+5+w,y+9]:ax==='vl'?[x-5-w,y-9,x-2,y+9]:[x-w/2,y+2,x+w/2,y+20]);ctx.save();ctx.font='600 12px "JetBrains Mono",monospace';ctx.fillStyle=css('--accent');
   if(ax==='v'){ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(t,x+5,y)}else if(ax==='vl'){ctx.textAlign='right';ctx.textBaseline='middle';ctx.fillText(t,x-5,y)}else{ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(t,x,y+5)}ctx.restore()}
 function arrowV(x,y,dir){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+dir*7);ctx.lineTo(x+3,y+dir*7);ctx.closePath();ctx.fill()}
 function arrowH(x,y,dir){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dir*7,y-3);ctx.lineTo(x+dir*7,y+3);ctx.closePath();ctx.fill()}
-function dimV(x,y1,y2,label,xw,side){const c=css('--accent');const lo=Math.min(y1,y2),hi=Math.max(y1,y2);
+function dimV(x,y1,y2,label,xw,side){const c=css('--accent');const lo=Math.min(y1,y2),hi=Math.max(y1,y2);obs.push([x-4,lo,x+4,hi]);
   if(xw!=null){ctx.strokeStyle=hexA(c,.3);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xw,y1);ctx.lineTo(x+5,y1);ctx.moveTo(xw,y2);ctx.lineTo(x+5,y2);ctx.stroke()}
   ctx.strokeStyle=hexA(c,.8);ctx.fillStyle=hexA(c,.8);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,lo);ctx.lineTo(x,hi);ctx.stroke();arrowV(x,lo,1);arrowV(x,hi,-1);koText(x,(y1+y2)/2,label,side==='left'?'vl':'v')}
-function dimH(x1,x2,y,label,yw){const c=css('--accent');const lo=Math.min(x1,x2),hi=Math.max(x1,x2);
+function dimH(x1,x2,y,label,yw){const c=css('--accent');const lo=Math.min(x1,x2),hi=Math.max(x1,x2);obs.push([lo,y-4,hi,y+4]);
   if(yw!=null){ctx.strokeStyle=hexA(c,.3);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x1,yw);ctx.lineTo(x1,y+5);ctx.moveTo(x2,yw);ctx.lineTo(x2,y+5);ctx.stroke()}
   ctx.strokeStyle=hexA(c,.8);ctx.fillStyle=hexA(c,.8);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(lo,y);ctx.lineTo(hi,y);ctx.stroke();arrowH(lo,y,1);arrowH(hi,y,-1);koText((x1+x2)/2,y,label,'h')}
 function drawKoty(){const bok=Math.abs(ui.pitch)<42,top=Math.abs(ui.pitch)>66;const k=Kz();
@@ -603,15 +599,28 @@ function drawKoty(){const bok=Math.abs(ui.pitch)<42,top=Math.abs(ui.pitch)>66;co
 // Maxima: kóta délky fazetky přímo na kameni (skutečná délka na hotovém kameni + % hrany); vybraná fazetka, jinak ta nejlíp vidět
 function drawFaz(){const ms=proj.filter(q=>q.f.kind==='fac'&&jeM(q.f.id));
   const bez=['M','N'].filter(k=>(k==='M'||part()==='K')&&!M.poly.some(f=>f.id[0]===k));
-  if(bez.length){ctx.font='700 15px "Barlow Condensed",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle=css('--bad');ctx.fillText('BEZ MALÝCH FAZETEK'+(part()==='K'&&bez.length<2?bez[0]==='M'?' · 1. STRANA':' · 2. STRANA':''),W/2,document.body.classList.contains('fs-stage')?46:4)}
-  const fk=G.mode==='tool'&&fz()?op()==='P'?'M':'N':'',fa=ms.filter(q=>q.front),fr=fa.some(q=>q.f.id[0]===fk)?fa.filter(q=>q.f.id[0]===fk):fa,q=fr.find(q=>q.f.id===ui.sel)||fr.sort((a,b)=>Math.round((a.nr[1]-b.nr[1])*50)||a.f.id.localeCompare(b.f.id))[0];if(!q)return;
-  const z=mzdy(q.f),R=mzdy(M.poly.find(f=>f.id===q.f.id)||q.f),a=scr(z[0]),b=scr(z[1]),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<3)return;
-  const dx=(b[0]-a[0])/l,dy=(b[1]-a[1])/l,nx=-dy,ny=dx,o=Math.max(...q.P.map(p=>(p[0]-a[0])*nx+(p[1]-a[1])*ny))+9,c=css('--accent'),A=[a[0]+nx*o,a[1]+ny*o],B=[b[0]+nx*o,b[1]+ny*o];
-  ctx.save();ctx.strokeStyle=hexA(c,.35);ctx.lineWidth=1;ctx.beginPath();for(const [p,P] of [[a,A],[b,B]]){ctx.moveTo(p[0],p[1]);ctx.lineTo(P[0]+nx*4,P[1]+ny*4)}ctx.stroke();
-  ctx.strokeStyle=ctx.fillStyle=c;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke();
-  if(l>18)for(const [P,s] of [[A,1],[B,-1]]){ctx.beginPath();ctx.moveTo(...P);ctx.lineTo(P[0]+s*dx*7-dy*3,P[1]+s*dy*7+dx*3);ctx.lineTo(P[0]+s*dx*7+dy*3,P[1]+s*dy*7-dx*3);ctx.closePath();ctx.fill()}
-  const t=Ln(vlen(sub(R[1],R[0])))+' · '+pct(mxLen(M,je1(q.f.id)?'P':'K')[+q.f.id[1]-1]);ctx.font='600 12px "JetBrains Mono",monospace';const w=ctx.measureText(t).width+8,x=Math.max(w/2+2,Math.min(W-w/2-2,B[0]+dx*(Math.abs(dx)*w/2+14)+Math.sign(dx)*w*.3)),y=Math.max(10,Math.min(H-10,B[1]+dy*(Math.abs(dx)*w/2+14)));
-  ctx.fillStyle=hexA(css('--paper'),.86);ctx.fillRect(x-w/2,y-9,w,18);ctx.fillStyle=c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y);ctx.restore()}
+  if(bez.length){ctx.font='700 15px "Barlow Condensed",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle=css('--bad');ctx.fillText('BEZ MALÝCH FAZETEK'+(part()==='K'&&bez.length<2?bez[0]==='M'?' · 1. STRANA':' · 2. STRANA':''),W/2,document.body.classList.contains('fs-stage')?46:4);obs.push([W/2-140,0,W/2+140,24])}
+  const fk=G.mode==='tool'&&fz()?op()==='P'?'M':'N':'',fa=ms.filter(q=>q.front),fr=fa.some(q=>q.f.id[0]===fk)?fa.filter(q=>q.f.id[0]===fk):fa;if(!fr.length)return;
+  const c=css('--accent'),obrys=obal(proj.flatMap(q=>q.P)),vyb=fr.filter(q=>q.f.id===ui.sel);let best=null;
+  if(MD.mag>1)obs.push([0,H-26,130,H]);if(document.body.classList.contains('fs-stage'))obs.push([W-60,0,W,54]);
+  ctx.save();ctx.font='600 12px "JetBrains Mono",monospace';
+  // zkusí všechny viditelné malé fazety na obě strany a vezme místo, kde je kóta celá mimo kámen, nekříží jiné kóty a je co nejblíž
+  for(const q of vyb.length?vyb:fr){const z=mzdy(q.f),a=scr(z[0]),b=scr(z[1]),l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<3)continue;
+    const R=mzdy(M.poly.find(f=>f.id===q.f.id)||q.f),t=Ln(vlen(sub(R[1],R[0])))+' · '+pct(mxLen(M,je1(q.f.id)?'P':'K')[+q.f.id[1]-1]),w=ctx.measureText(t).width+8,dx=(b[0]-a[0])/l,dy=(b[1]-a[1])/l;
+    for(const g of [1,-1]){const nx=-dy*g,ny=dx*g;let o=10;const ven=()=>[0,.25,.5,.75,1].every(k=>mimo(obrys,a[0]+(b[0]-a[0])*k+nx*o,a[1]+(b[1]-a[1])*k+ny*o)>10);while(o<2000&&!ven())o+=3;
+      const A=[a[0]+nx*o,a[1]+ny*o],B=[b[0]+nx*o,b[1]+ny*o],e=Math.abs(nx)*w/2+Math.abs(ny)*9+5,x=(A[0]+B[0])/2+nx*e,y=(A[1]+B[1])/2+ny*e;
+      const box=[[x-w/2,y-9,x+w/2,y+9],[Math.min(A[0],B[0])-4,Math.min(A[1],B[1])-4,Math.max(A[0],B[0])+4,Math.max(A[1],B[1])+4]];let v=o-l*.2+(Math.abs(ui.pitch)>66?300*Math.abs(dx*dy):0);
+      for(const u of box){for(const p of obs)if(u[0]<p[2]&&p[0]<u[2]&&u[1]<p[3]&&p[1]<u[3])v+=500;v+=20*(Math.max(0,2-u[0])+Math.max(0,2-u[1])+Math.max(0,u[2]-W+2)+Math.max(0,u[3]-H+2))}
+      if(!best||v<best.v-1e-6)best={v,a,b,A,B,nx,ny,dx,dy,l,t,w,x,y}}}
+  if(best){const {a,b,A,B,nx,ny,dx,dy,l,t}=best;
+    ctx.strokeStyle=hexA(c,.45);ctx.lineWidth=1;ctx.beginPath();for(const [p,P] of [[a,A],[b,B]]){ctx.moveTo(p[0],p[1]);ctx.lineTo(P[0]+nx*4,P[1]+ny*4)}ctx.stroke();
+    ctx.strokeStyle=ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(...A);ctx.lineTo(...B);ctx.stroke();
+    if(l>18)for(const [P,s] of [[A,1],[B,-1]]){ctx.beginPath();ctx.moveTo(...P);ctx.lineTo(P[0]+s*dx*7-dy*3,P[1]+s*dy*7+dx*3);ctx.lineTo(P[0]+s*dx*7+dy*3,P[1]+s*dy*7-dx*3);ctx.closePath();ctx.fill()}
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,Math.max(best.w/2,Math.min(W-best.w/2,best.x)),Math.max(9,Math.min(H-9,best.y)))}
+  ctx.restore()}
+// obrys kamene na obrazovce (konvexní obal) a vzdálenost bodu od něj (kladná = venku)
+function obal(P){P=P.map(p=>[p[0],p[1]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const x=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),pul=Q=>{const h=[];for(const p of Q){while(h.length>1&&x(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)}h.pop();return h};return [...pul(P),...pul(P.reverse())]}
+function mimo(O,x,y){let m=-1e9;for(let i=0;i<O.length;i++){const a=O[i],b=O[(i+1)%O.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>1e-6)m=Math.max(m,((b[1]-a[1])*(x-a[0])-(b[0]-a[0])*(y-a[1]))/l)}return m}
 // začátek (hrot u špičky) a konec (u obvodu) fazetky na její ose
 function mzdy(f){const a=mxR(f.id)*D2R,u=q=>q[0]*Math.cos(a)+q[1]*Math.sin(a),h=f.pts.reduce((p,q)=>u(q)<u(p)?q:p),P=f.pts;let e=h;
   for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],sd=v=>-v[0]*Math.sin(a)+v[1]*Math.cos(a),s=sd(p),t=sd(q),c=Math.abs(s)<1e-9?p:s*t<0?addv(p,mul(sub(q,p),s/(s-t))):null;if(c&&u(c)>u(e))e=c}return [h,e]}
@@ -646,7 +655,6 @@ function facetStep(d){setSpin(false);ui.yaw+=d*360/nF(G.S);markView();draw();sav
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 document.getElementById('facPrev').onclick=()=>facetStep(-1);
 document.getElementById('facNext').onclick=()=>facetStep(1);
-document.getElementById('tDeg').onclick=e=>{ui.deg=!ui.deg;e.currentTarget.classList.toggle('on',ui.deg);draw()};
 document.getElementById('tSpin').onclick=()=>setSpin(!ui.spin);
 function closeFull(){document.body.classList.remove('fs','fs-app','fs-stage','fs-rov');clrPos(document.querySelector('.tools'));clrPos(document.getElementById('stageCtrl'));render();setTimeout(resize,60)}
 function toggleFull(mode){const cls='fs-'+mode;if(document.body.classList.contains(cls)){closeFull();return}document.body.classList.remove('fs-app','fs-stage','fs-rov');document.body.classList.add('fs',cls);render();if(mode==='stage'&&innerWidth<=700){setMini('tools',true);setMini('ctrl',true)}setTimeout(resize,60)}
@@ -1568,7 +1576,7 @@ function helpTab(){const cur=ui.help||(ui.zTab==='vz'?'vz':G.mode==='tool'?'rov'
   ${sec('vz','Vzorek a reference',ol(['<b>Reference:</b> Výchozí = s čím začal den, Teď = po korekcích. Měníš ji jen ty, appka nikdy. Smažeš ji nulou nebo prázdným polem.','<b>Přepočet korekce:</b> napiš, o kolik posuneš referenci, a uvidíš, o kolik se změní průměr. Funguje i obráceně. Počítá se podle nastaveného úhlu 2. strany.','Váhy napiš zvlášť pro <b>sekci A</b> a <b>sekci B</b>, každá má i svoji referenci. OK v číselníku skočí na další. Appka ukáže, jestli převažují velké, nebo malé.','Rozhodni se a ulož, jestli jsi zasáhl, nebo nechal být. Dole vidíš vývoj.','<b>🔧 Nový nástroj:</b> je společný pro obě sekce. Vynuluje reference a OK body A i B a naměřenou rovinu a výměnu zapíše do vývoje. Pak zadej nová čísla.','<b>Mazání:</b> ve vývoji zaškrtni záznamy, zadej kód správce a vyber, jestli chceš před vymazáním zálohu.'])+'<p>+ = BA blíž k nástroji = menší kámen. − = dál = větší kámen.</p><p>Nadpisem každou sekci schováš.</p>')}
   ${sec('barvy','Co znamenají barvy',`<p><b>Ukázka</b> – barva jedné fazety:</p>${ul([c('small','modrá')+' = fazeta malá, málo ubráno',c('big','růžová')+' = fazeta velká, moc ubráno',c('warn','oranžová')+' = fazeta křivá nebo spálená','šrafy = špatné leštění'])}<p><b>Rovina</b> – barva celého kamene:</p>${ul([c('good','zelená')+' = průměr OK',c('bad','červená')+' = průměr mimo toleranci',c('warn','oranžová')+' = průměr sedí, ale výška nebo tabulka ne'])}<p>Jestli jsou kameny malé, nebo velké, ukazují počty nahoře: ${c('small','modrá')} = malé, moc ubráno, ${c('big','růžová')} = velké, málo ubráno.</p><p>Pozor, je to obráceně: když ubereš moc, fazeta je velká, ale kámen malý.</p><p><b>Vady zvětšené ×${G.mag}</b> znamená, že vady na obrázku jsou schválně přehnané, aby byly vidět. Čísla jsou skutečná.</p>`)}
   ${sec('slova','Slovníček',ul(['<b>Nástroj</b> = brus nebo leštička.','<b>BA</b> = brousící aparát, přípravek s kameny. Na jednom nástroji jsou dva.','<b>Sekce A a B</b> = ty dva BA. Rovinu nástroje mají společnou, referenci, OK bod, korekci a náklon má každý svůj.','<b>Rovina</b> = o kolik je nástroj v různých místech výš nebo níž než ve středu.','<b>Svalení</b> = o kolik je kraj nástroje jinak než střed. <b>A</b> = kraj níž, <b>V</b> = kraj výš.','<b>Obvodová vlna</b> = rozdíl nejnižšího a nejvyššího místa za jednu otáčku.','<b>–</b> = sbalí ovládání nebo nástroje do proužku a kámen se zvětší. Klepnutím na proužek je vrátíš.','<b>mm / µm</b> = přepínač nahoře, platí pro odchylky, rovinu a korekce. Rozměry kamene jsou vždy v mm. Reference a OK bod zůstávají vždy v mm (12,345), protože je to poloha serva.','<b>Tabulka</b> = vodorovná ploška nahoře na kameni.','<b>Tolerance</b> = o kolik se rozměr smí lišit.','<b>µm</b> = tisícina milimetru. 5 µm = 0,005 mm.']))}
-  ${sec('ovl','Ovládání a tlačítka',ul(['<b>Otáčení:</b> táhni po kameni prstem nebo levým tlačítkem myši.','<b>Záporné číslo na tabletu a mobilu:</b> klepni do pole, otevře se malý číselník s <b>+/−</b>.','<b>− a +:</b> klepnutí = jeden krok, podržení načítá samo. Jsou i v malém číselníku, takže fungují u každého čísla.','<b>Přiblížení:</b> dva prsty nebo kolečko myši.','<b>Posun:</b> dva prsty nebo pravé tlačítko myši.','<b>⬈ ↓ ↑ →</b> pohled šikmo, shora, zdola, z boku','<b>⟳</b> kámen se točí sám, <b>‹ ›</b> otočí o jednu fazetu','<b>°</b> stupně, <b>#</b> čísla fazet, <b>Kóty</b> rozměry','<b>✎ Kóta</b> změříš si cokoli: klepni na dva body','<b>⛶</b> appka přes celé okno','<b>💎</b> obří kámen. Bloky po stranách zmenšíš tlačítkem <b>–</b> a klepnutím na proužek vrátíš.','<b>▸ ▾</b> klepnutím na nadpis sekci otevřeš nebo zavřeš','<b>✕</b> zavře velké zobrazení']))}
+  ${sec('ovl','Ovládání a tlačítka',ul(['<b>Otáčení:</b> táhni po kameni prstem nebo levým tlačítkem myši.','<b>Záporné číslo na tabletu a mobilu:</b> klepni do pole, otevře se malý číselník s <b>+/−</b>.','<b>− a +:</b> klepnutí = jeden krok, podržení načítá samo. Jsou i v malém číselníku, takže fungují u každého čísla.','<b>Přiblížení:</b> dva prsty nebo kolečko myši.','<b>Posun:</b> dva prsty nebo pravé tlačítko myši.','<b>⬈ ↓ ↑ →</b> pohled šikmo, shora, zdola, z boku','<b>⟳</b> kámen se točí sám, <b>‹ ›</b> otočí o jednu fazetu','<b>#</b> čísla fazet, <b>Kóty</b> rozměry','<b>✎ Kóta</b> změříš si cokoli: klepni na dva body','<b>⛶</b> appka přes celé okno','<b>💎</b> obří kámen. Bloky po stranách zmenšíš tlačítkem <b>–</b> a klepnutím na proužek vrátíš.','<b>▸ ▾</b> klepnutím na nadpis sekci otevřeš nebo zavřeš','<b>✕</b> zavře velké zobrazení']))}
   ${sec('potiz','Když něco nejde',ul(['<b>Kámen zmizel nebo je moc velký:</b> klepni na číslo mezi − a + (třeba 1,0×), vrátí se doprostřed.',SEED?'<b>Nová verze:</b> dostaneš ji jako nový soubor. Číslo verze je nahoře vedle názvu.':'<b>Stará verze:</b> klepni na kulatou šipku vedle čísla verze nahoře.',...(RO?['<b>Nejde nic upravit:</b> máš verzi jen k prohlížení. Rovinu si ale zkoušet můžeš.']:['<b>Appka je zamčená:</b> klepni nahoře na 🔒 a zadej kód.','<b>Zmizelo nastavení nebo katalog:</b> Nastavení → Obnovit ze zálohy. Proto po větší úpravě vždycky klepni na 💾 Zálohovat.'])]))}`}
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(g){document.querySelector(`[data-mode="${g.dataset.go}"]`).click();document.querySelector('.stage').scrollIntoView({block:'start'});return}
   const h=e.target.closest&&e.target.closest('.hlp>summary');if(h){const d=h.parentElement,op=d.open;document.querySelectorAll('.hlp').forEach(x=>{if(x!==d)x.open=false});ui.help=op?'-':d.dataset.help}});
