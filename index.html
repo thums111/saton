@@ -392,7 +392,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.id[0]==='P').map(f=>pPlane(D,p
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='16.1';
+const VERSION='16.2';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -426,7 +426,7 @@ const fmt=(x,n=1)=>Number(x).toLocaleString('cs-CZ',{minimumFractionDigits:n,max
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const LS='saton.v3';
-const DEFAULTS={S:{ball:2.0,cut1:0.10,D:1.80,tp:41.75,tc:33.7,tabD:0.81,mx:false,mL:0.3,mL2:0.5},tol:{D:0.015,h:0.02,tabD:0.03,fac:0.004,mf:0.004},
+const DEFAULTS={S:{ball:2.0,cut1:0.10,D:1.80,tp:41.75,tc:33.7,tabD:0.81,mx:false,mL:0.35,mL2:0.75},tol:{D:0.015,h:0.02,tabD:0.03,fac:0.004,mf:0.004},
   unit:'mm',polish:{...DEF_POLTXT},labels:{},mode:'demo',mag:5,step:0.005,part:'P',trOpt:{n:2,T:true,D:true,pol:true},
   tool:{rov:50,runit:'um',nShow:9,sel:4,nak:0,ref:0,vlna:null,vlnaMax:10,prOn:true,prof:[-5,-7,-3,1,5],nPieces:135,baBrusOut:500,baBrusIn:200,baLestOut:500,baLestIn:200,baBarLen:450,metodHTML:''},
   catalog:seedCatalog(),
@@ -1754,8 +1754,8 @@ document.getElementById('measUndo').onclick=()=>{if(ui.mkA)ui.mkA=null;else ui.m
 document.getElementById('measClear').onclick=()=>{ui.mk=[];ui.mkA=null;updateMeasBar();draw()};
 // dřívější výchozí 41,8° odpovídalo vrcholu 96,4°; správně je 96,5° (jen jednou, ručně zadané se nemění)
 delete G.kam;
-// Maxima: první odhad délky 60 % nahradilo 30 % podle nákresu (jen jednou, ručně zadané se nemění)
-if(!G.mx96){if(G.S.mL===.6)G.S.mL=.3;G.mx96=true}
+// Maxima: dřívější odhady délky (60 a 30 %, 2. strana 50 %) nahradilo měření z nákresu (jen jednou, ručně zadané se nemění)
+if(!G.mx162){if(G.S.mL===.6||G.S.mL===.3)G.S.mL=.35;if(G.S.mL2===.5)G.S.mL2=.75;G.mx162=true}
 if(!G.vrch965){if(G.S.tp===41.8)G.S.tp=41.75;G.vrch965=true}
 rovSpolecna();rebuild();if(G.view&&typeof G.view.yaw==='number'){ui.yaw=G.view.yaw;ui.pitch=G.view.pitch;ui.view=G.view.view||'free';ui.zoom=Math.max(.5,Math.min(8,G.view.zoom||1));document.getElementById('zLbl').textContent=fmt(ui.zoom,1)+'×';markView()}else setView(partView(part()));
 new ResizeObserver(resize).observe(cv);
