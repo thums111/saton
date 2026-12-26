@@ -191,9 +191,12 @@ body.fs-rov .chipsR,body.fs-rov .baSvg{display:none!important}
 .rfc input.num{min-width:0}.vzdel{position:sticky;bottom:0;background:var(--paper);padding-bottom:6px;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}.vzdel input{width:11em;-webkit-text-security:disc}.rfn{justify-self:end;font-size:.85rem;min-height:34px;padding:2px 10px}
 @media (max-width:480px){.rfb button{flex:1}.vzc{padding:8px}.vzc input.num{width:4.5em}.tabs button{padding:8px 6px;font-size:.95rem}}
 body.pruvodce .app{inset:0 0 var(--pvh,112px) 0!important;height:auto!important;pointer-events:none}body.pruvodce #fullExit,body.pruvodce .rbA{visibility:hidden!important}
+body.pv-kam,body.pv-pan{overflow:hidden}body.pv-kam .app,body.pv-pan .app{position:fixed;z-index:9999;min-height:0;background:var(--bg);padding:8px;gap:8px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+body.pv-kam .app>*,body.pv-pan .app>*{min-height:0!important}body.pv-kam .app .stage,body.pv-pan .app .stage{flex:none}body.pv-kam .app .canvasWrap,body.pv-pan .app .canvasWrap{height:auto!important;min-height:0!important;flex:1 1 auto!important}body.pv-kam .app .body,body.pv-pan .app .body{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}body.pv-kam #legend,body.pv-kam .toprow,body.pv-pan .toprow,body.pv-kam #dims,body.pv-pan #dims{display:none!important}
+.pvM button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;margin-top:6px;text-align:left}.pvM button b{color:var(--accent);min-width:1em}.pvM button span{flex:1}.pvM button i{font-style:normal;color:var(--accent)}
 #pvR{display:none;position:fixed;box-sizing:border-box;border:4px solid #ff9d1c;border-radius:14px;z-index:10010;pointer-events:none}#pvF{display:none;position:fixed;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(255,157,28,.45);border:3px solid #ff9d1c;z-index:10010;pointer-events:none}
 #pvB{position:fixed;left:0;right:0;bottom:0;height:112px;z-index:10011;background:#18212c;color:#fff;display:flex;align-items:center;gap:20px;padding:0 20px;font-size:1.2rem;line-height:1.35;font-weight:500}#pvB>i{position:absolute;left:0;top:0;height:4px;background:#5b8cff}#pvB>b{color:#8fb4ff;font-size:.95rem;white-space:nowrap}#pvB>span{flex:1}#pvB>div{display:flex;gap:8px;flex:none}#pvB button{min-height:48px;background:transparent;color:#fff;border-color:#5a6a80}#pvB button.pri{background:#5b8cff;border-color:#5b8cff;color:#0b1220;font-weight:700;padding:0 20px}
-@media (max-width:760px){body.pruvodce .app{--pvh:176px}body.pruvodce .app{grid-template-rows:minmax(0,1fr)!important}body.pruvodce .app>:not(#rovBig){display:none!important}#pvB{height:176px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;font-size:1.02rem;padding:8px 14px}#pvB>span{flex:none;min-height:4em}#pvB>div button{flex:1}#pvB>b{position:absolute;right:14px;top:8px}#pvB>span{padding-right:52px}}
+@media (max-width:760px){body.pruvodce .app{--pvh:176px}body.pruvodce .app{grid-template-rows:minmax(0,1fr)!important}body.pruvodce.fs-rov .app>:not(#rovBig){display:none!important}body.pv-kam .app{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,46%) minmax(0,1fr)!important}body.pv-pan .app{grid-template-columns:minmax(0,1fr)!important}body.pv-pan .app .stage{display:none!important}#pvB{height:176px;flex-direction:column;align-items:stretch;justify-content:center;gap:8px;font-size:1.02rem;padding:8px 14px}#pvB>span{flex:none;min-height:4em}#pvB>div button{flex:1}#pvB>b{position:absolute;right:14px;top:8px}#pvB>span{padding-right:52px}}
 .profG{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px}.profG>div{display:flex;flex-direction:column;gap:3px;min-width:0}.profG span{font-size:.74rem;color:var(--muted)}.profG input.num{width:100%;text-align:center;padding:5px 2px}.profG button{min-height:30px;padding:2px 0;font-size:.82rem}
 #rovBig{display:none}
 body.fs-rov .app{position:fixed;inset:0;z-index:9999;height:100dvh;background:var(--bg);padding:8px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:minmax(0,58%) minmax(0,1fr);gap:8px;overflow:hidden}
@@ -393,7 +396,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.id[0]==='P').map(f=>pPlane(D,p
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='16.8';
+const VERSION='16.9';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -1505,40 +1508,99 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
       G.vz=[...(G.vz||[]),o].slice(-300)}}
   save();render()});
 // ---------- průvodce „Ukaž mi to“: běží na vymyšlených číslech, tvoje data odloží a na konci vrátí ----------
-// krok: t = text, z = co zvýraznit, a(p) = předvedení (p jde od 0 do 1), d = délka v s, pre = příprava
+// PŘI KAŽDÉ ZMĚNĚ APPKY ZKONTROLOVAT I TEXTY A KROKY TADY, ať průvodce neukazuje něco, co už neplatí.
+// část: id, n = název, l = rozložení (rov = Rovina přes celé okno, kam = kámen + panel, pan = na mobilu jen panel), st = výchozí stav
+// krok: t = text, z = co zvýraznit, a(p) = předvedení (p jde od 0 do 1), d = délka v s, pre = příprava, f = kde je prst, l = jiné rozložení
+const pvE=(o,sel)=>{Object.assign(demo,blank(),o);ui.sel=sel||null;render()};
+const pvTocit=p=>{ui.yaw=-25+p*150;draw()};
+const pvVz=n=>{const t0=new Date(2026,0,5,6).getTime(),r=[[52,61],[58,66],[71,70],[69,77],[82,79]].slice(0,n);return r.map((x,i)=>{const o={ts:t0+i*72e5,t:`5. 1. ${6+i*2}:00`,n:'',A:{w:[1,1,1,0],ok:x[0],um:i===1?3:0,z:i===1,ref:12.345},B:{w:[1,1,1,0],ok:x[1],um:0,z:false,ref:12.41}};return o})};
+const pvGrid=()=>[...document.querySelectorAll('#pbody [data-kam="sim"]')].map(b=>b.closest('.box').querySelector('[style*="repeat(4"]'))[0];
 const PRUV=[
+{id:'kam',n:'Kámen a vady',l:'kam',st:()=>{G.mode='demo';G.part='K'},k:[
+ {t:'Hotový kámen po 2. straně. Nahoře je tabulka, kolem ní 8 fazet. Otáčíš ho prstem nebo myší.',z:'.canvasWrap',d:4,a:pvTocit},
+ {t:'Přepínač strany: 1 = kámen po 1. straně, dole ještě kulička. 2 = hotový kámen.',z:'.tools .seg:has([data-part])',d:4,a:p=>{const k=p>0&&p<.6?'P':'K';if(G.part!==k){G.part=k;render()}},f:()=>`[data-part="${G.part}"]`},
+ {t:'Klepneš na fazetu a v panelu vidíš, jak na tom je. Tahle je v pořádku.',z:'.selbox2',pre:()=>pvE({},'K1')},
+ {t:'Ubralo se málo: fazeta je malá a zmodrá.',z:'.canvasWrap',pre:()=>pvE({},'K1'),d:3,a:p=>pvE({e:{K1:Math.round(p*12)/1000}},'K1')},
+ {t:'Ubralo se moc: fazeta je velká a zrůžoví.',z:'.canvasWrap',pre:()=>pvE({},'K1'),d:3,a:p=>pvE({e:{K1:-Math.round(p*12)/1000}},'K1')},
+ {t:'Výsledek čteš hned nahoře: OK, nebo ŠPATNĚ, a co je mimo toleranci.',z:'#pbody>.hint',pre:()=>pvE({e:{K1:-.012}},'K1')},
+ {t:'Vady na obrázku jsou schválně zvětšené, aby byly vidět. Čísla v panelu jsou skutečná.',z:'.canvasWrap',pre:()=>pvE({e:{K1:-.012}},'K1')},
+ {t:'Šrafy znamenají špatné leštění, třeba nedoleštěnou fazetu.',z:'.canvasWrap',pre:()=>pvE({pol:{K1:'nedolesteno'}},'K1')},
+ {t:'Vada z katalogu: vybereš, kde vzniká a která to je. Uvidíš popis a návod, většinu vad i přímo na kameni.',z:'#pbody details:has(#catSec)',pre:()=>{const s=G.catalog.find(x=>x.items.length);if(s){ui.catSec=s.id;ui.catDef=s.items[0].id}pvE({pol:{K1:'nedolesteno'}},'K1')}},
+ {t:RO?'To je všechno. Klepej na fazety a prohlížej si kámen, nic nepokazíš.':'To je všechno. Zkoušej, nic nepokazíš. „Vše vynulovat“ dole v panelu vrátí dobrý kámen.',z:null}]},
+{id:'rov',n:'Rovina a BA',l:'rov',st:()=>{G.mode='tool'},k:[
  {t:'Nahoře je BA (přípravek) s kameny, pod ní brusný nástroj. Uprostřed je střed 0, doleva i doprava je to stejné.',z:'#rovBigS'},
+ {t:'Na jednom nástroji jsou dva BA: sekce A a B. Rovinu mají společnou, referenci, OK bod a náklon má každá svoje.',z:'#rbSide'},
  {t:'Nástroj nikdy není úplně rovný. Bílé body jsou naměřené hodnoty od středu ke kraji.',z:'NASTROJ'},
  {t:'BA je zelený tam, kde jsou kameny OK, a červený tam, kde jsou mimo rozměr. U každého úseku je počet kusů.',z:'#rovBigS'},
  {t:'OK bod je reference, při které jsou kameny dobré. Určuje ho člověk, ne appka.',z:'.rbO'},
  {t:'Dáme BA blíž k nástroji, po 1 mikronu. Nástroj ubere víc a kameny se zmenšují.',z:'.rbR',d:3.5,a:p=>pvRef(Math.round(p*9)),f:'[data-rfs="1"]'},
  {t:'Malé jsou nejdřív kameny na krajích, protože tam je nástroj nejvýš. Tahle věta to vždycky řekne.',z:'#rbV',pre:()=>pvRef(9)},
  {t:'A opačně: BA dál od nástroje. Ubere se míň a přibývají velké kameny.',z:'.rbR',pre:()=>pvRef(9),d:4.5,a:p=>pvRef(Math.round(9-p*18)),f:'[data-rfs="-1"]'},
- {t:'Klepnutím na číslo kamene uvidíš jeho průměr. Střed je 1, ke krajům 2, 3, 4…',z:'#rovBigS',d:4,a:p=>{const i=4+Math.min(4,Math.floor(p*5));if(G.tool.sel!==i){G.tool.sel=i;render()}},f:()=>`#rbA g[data-sel="${G.tool.sel}"] circle`},
+ {t:'Klepnutím na číslo kamene uvidíš jeho průměr. Střed je 1, ke krajům 2, 3, 4…',z:'#rovBigS',pre:()=>pvRef(1),d:4,a:p=>{const i=4+Math.min(4,Math.floor(p*5));if(G.tool.sel!==i){G.tool.sel=i;render()}},f:()=>`#rbA g[data-sel="${G.tool.sel}"] circle`},
  {t:'Rovina nástroje se časem mění. Chyť bod a posuň ho na nově naměřenou hodnotu, všechno se hned přepočítá.',z:'NASTROJ',pre:()=>{G.tool.sel=4;pvRef(1)},d:3.5,a:p=>{ui.pt=4;ptSet(4,Math.round(5+p*11));ptFull()},f:()=>[...document.querySelectorAll('#rbA circle[fill="var(--accent)"]')].pop()},
+ {t:'„Svalení na 0“ ukáže, jak by to vypadalo s úplně rovným nástrojem. Dalším klepnutím svalení vrátíš.',z:'#rbNul',pre:()=>{ptSet(4,16);ptFull()},d:3,a:p=>{const v=p>.45?0:16;if(G.tool.prof[4]!==v){G.tool.prof=v?[-5,-7,-3,1,16]:[0,0,0,0,0];render()}},f:'#rbNul button'},
  {t:'BA může dosednout i nakřivo. Tady je níž pravá strana: vpravo ubere víc, vlevo míň. Nastavíš to v sekci Náklon BA.',z:'#rovBigS',d:3.5,a:p=>{const v=Math.round(p*16);if(G.tool.nak!==v){G.tool.nak=v;ptFull()}}},
- {t:'To je všechno. Appka jen ukáže, co se stane. Kdy zasáhnout a kdy nechat být, rozhoduje člověk.',z:null}];
+ {t:'To je všechno. Appka jen ukáže, co se stane. Kdy zasáhnout a kdy nechat být, rozhoduje člověk.',z:null}]},
+{id:'str',n:'1. strana a kamera',l:'pan',st:()=>{G.mode='tool';G.op='P';G.part='P';G.tol={...DEFAULTS.tol};G.okRef={A:45.2}},k:[
+ {l:'rov',t:'1. strana se brousí z kuličky na nástroji 1. Má svoji rovinu, dva BA, reference i OK body.',z:'#rovBigV .opseg'},
+ {l:'rov',t:'Posuzuje se podle úběru, vzorek se z ní nebere. Proto tu místo malé a velké čteš moc a málo.',z:'#rbCnt',d:4,a:p=>pvRef(Math.round(p*18))},
+ {t:'Kameny z kamery: sem vložíš z Excelu sloupec s výškou nebo úběrem, zleva doprava podle BA.',z:'#kamI'},
+ {t:'Každá tečka je jeden kámen. Modrá čára je svalení nástroje, oranžová náklon BA. Tohle jsou vymyšlená data.',z:()=>document.querySelector('#pbody svg[aria-label="Kameny z kamery"]'),pre:()=>pvKam()},
+ {t:'Appka je od sebe oddělí a řekne, kolik dělá svalení a kolik náklon.',z:()=>document.querySelector('#pbody svg[aria-label="Kameny z kamery"]').closest('.box').querySelector('table'),pre:()=>pvKam()},
+ {t:'Kolik kamenů je OK teď a kolik by jich bylo bez náklonu, bez svalení a bez obojího.',z:pvGrid,pre:()=>pvKam()},
+ {t:'„Zadat do simulace“ přenese svalení a náklon do Roviny. Reference a OK bod zůstanou, jak jsou.',z:'[data-kam="sim"]',pre:()=>pvKam()},
+ {t:'To je všechno. Výsledky jsou výpočet, vždycky je porovnej se skutečně změřenými kameny.',z:null}]},
+{id:'vz',n:'Vzorek a nový nástroj',l:'pan',st:()=>{G.mode='tool';ui.tab='vz';const q=new Date(),w=()=>[null,null,null,null];G.vzD={A:{w:w(),ref:12.345,ref0:12.345,rs:12.345,log:[]},B:{w:w(),ref:12.41,ref0:12.41,rs:12.41,log:[]},note:'',day:`${q.getFullYear()}-${q.getMonth()+1}-${q.getDate()}`,last:+q};G.vz=pvVz(5);G.okRef={A:12.345,B:12.41};G.kor=[];G.prK=5},k:[
+ {t:'Vzorek patří ke 2. straně. Nahoře jsou reference sekcí A a B, vždy v mm.',z:'#pbody .box:has([data-vzr])'},
+ {t:'Výchozí = s čím začal den. Teď = po korekcích. Měníš ji jen ty, appka nikdy.',z:'.rfc',d:3,a:p=>{const v=r3(12.345+Math.round(p*3)/1000);if(G.vzD.A.ref!==v){setRef('A',v);refUI()}},f:'[data-vzst="A|1"]'},
+ {t:'Přepočet: napíšeš posun reference a vidíš změnu průměru. BA blíž (+) = menší kámen. Funguje i obráceně.',z:'.prg'},
+ {t:'Váhy vzorku napíšeš zvlášť pro sekci A a B: velké, OK, malé a odpad.',z:'.vzc',d:3,a:p=>pvVahy(Math.floor(p*4.01))},
+ {t:'Hned vidíš, jestli převažují velké, nebo malé. Jestli zasáhneš, rozhoduješ ty.',z:'[data-vzo="A"]',pre:()=>pvVahy(4)},
+ {t:'Pak vzorek uložíš: buď jsi zasáhl, nebo jsi nechal být.',z:'#pbody .row:has([data-vzs="1"])',pre:()=>pvVahy(4)},
+ {t:'Tady je vývoj: kolik procent bylo OK v čase. Plná tečka je zásah.',z:'#pbody .box:has(.vzh) svg'},
+ {t:'Po výměně nástroje klepneš na Nový nástroj. Vynuluje reference a OK body A i B a rovinu, a výměnu zapíše do vývoje.',z:'.rfn'},
+ {t:'To je všechno. Vždycky nejdřív váhy, pak rozhodnutí, nakonec uložit.',z:null}]},
+{id:'mx',n:'Maxima',l:'kam',st:()=>{G.S.mx=true;G.mxF=true;G.mode='demo';G.part='K';G.okRef={A:97.2}},k:[
+ {t:'Maxima má na každé straně 9 velkých fazet a 6 malých.',z:'.canvasWrap',d:4,a:pvTocit},
+ {t:'Malá fazeta se brousí pod stejným úhlem jako velká. Na kameni má číslo s písmenem.',z:'.selbox2',pre:()=>pvE({},'N1')},
+ {l:'pan',st:1,t:'V Rovině si vybereš, jestli řešíš velké, nebo malé fazety. Každé broušení má svoji referenci i OK bod.',z:'#pbody .seg:has([data-mxf])'},
+ {l:'rov',st:1,t:'BA dál od nástroje: ubere se málo a malé fazetky se zkracují, až zmizí.',z:'#rovBigS',d:4,a:p=>pvRef(-Math.round(p*16))},
+ {l:'rov',st:1,t:'Když BA dosedne nakřivo, můžou fazetky zmizet jen na jednom kraji.',z:'#rovBigS',d:4,a:p=>{const v=Math.round(p*36);if(G.tool.nak!==v){G.tool.nak=v;ptFull()}}},
+ {t:'To je všechno. Délka malých fazet je zatím odhad z nákresu.'+(RO?'':' Změníš ji v Nastavení, v části Maxima.'),z:null}]}];
 let PV=null;
 const PV0={prOn:true,prof:[-5,-7,-3,1,5],nak:0,ref:0,runit:'um',nShow:9,sel:4,nPieces:135,vlna:null,side:'A',sd:{}};
 function pvRef(v){if(+G.tool.ref!==v)setTRef(v)}
-function pvStart(){if(PV)return;save();const zal=JSON.stringify(G),q={ui:{tab:ui.tab,pt:ui.pt,help:ui.help}};PV={i:-1,zal,q,raf:0};
+function pvKam(){kamT=kamUkazka();kamC=null;kamVloz();if(G.kamP&&G.kamP.A)G.kamP.A.uk=true;render()}
+function pvVahy(n){const v=[420,480,60,40],w=v.map((x,i)=>i<n?x:null);if(JSON.stringify(G.vzD.A.w)===JSON.stringify(w))return;G.vzD.A.w=w;render();pvRam()}
+const pvUI=['tab','pt','help','sel','yaw','pitch','zoom','view','panX','panY','catSec','catDef','nums','koty','spin','meas'];
+function pvStart(id){if(PV)return;const c=PRUV.find(x=>x.id===id)||PRUV[0];save();const q={ui:Object.fromEntries(pvUI.map(k=>[k,ui[k]])),demo:JSON.stringify(demo),kam:[kamT,kamC,kamE],y:scrollY};PV={c,i:-1,zal:JSON.stringify(G),q,raf:0};
   // po dobu průvodce se nic neukládá
-  G=JSON.parse(zal);Object.assign(G.tool,JSON.parse(JSON.stringify(PV0)));G.unit='mm';G.op='K';if(part()==='P')G.part='K';G.okRef={A:96.5};G.okDen={};G.vzD=null;G.S={...DEFAULTS.S};G.tol={...DEFAULTS.tol,tabD:.3,h:.3};G.mode='tool';ui.tab='main';ui.pt=null;ui.hEd=null;rebuild();
+  setSpin(false);
   const b=document.createElement('div');b.id='pv';b.innerHTML='<div id="pvR"></div><div id="pvF"></div><div id="pvB" role="dialog" aria-label="Průvodce"><i></i><b></b><span aria-live="polite"></span><div><button data-pv="z">◂ Zpět</button><button data-pv="x">Ukončit</button><button data-pv="d" class="pri">Další ▸</button></div></div>';document.body.appendChild(b);
-  document.body.classList.add('pruvodce');if(!document.body.classList.contains('fs-rov'))toggleFull('rov');render();pvKrok(0)}
-function pvStop(){if(!PV)return;const p=PV;cancelAnimationFrame(p.raf);PV=null;document.getElementById('pv').remove();document.body.classList.remove('pruvodce');
-  G=JSON.parse(p.zal);Object.assign(ui,p.q.ui);ui.tab='help';rebuild();if(document.body.classList.contains('fs-rov'))toggleFull('rov');save();render()}
-function pvRam(){if(!PV)return;const g=document.getElementById('pvR'),z=PRUV[PV.i].z;if(!z){g.style.display='none';return}
-  const q=document.querySelector(z==='NASTROJ'?'#rovBigS':z).getBoundingClientRect(),n=z==='NASTROJ';g.style.cssText=`display:block;left:${q.left-7}px;top:${(n?q.top+q.height*.58:q.top)-6}px;width:${q.width+14}px;height:${(n?q.height*.34:q.height)+12}px`}
+  document.body.classList.add('pruvodce');pvKrok(0)}
+function pvStop(){if(!PV)return;const p=PV;cancelAnimationFrame(p.raf);PV=null;document.getElementById('pv').remove();document.body.classList.remove('pruvodce','pv-kam','pv-pan');
+  G=JSON.parse(p.zal);demo=JSON.parse(p.q.demo);[kamT,kamC,kamE]=p.q.kam;Object.assign(ui,p.q.ui,{tab:'help',spin:false,pt:null});document.getElementById('zLbl').textContent=fmt(ui.zoom,1)+'×';markView();rebuild();if(document.body.classList.contains('fs'))closeFull();save();render();setTimeout(resize,60);scrollTo(0,p.q.y)}
+// každý krok začíná ze stejného čistého stavu, takže funguje i Zpět
+function pvStav(k){const c=PV.c;G=JSON.parse(PV.zal);Object.assign(G.tool,JSON.parse(JSON.stringify(PV0)));Object.assign(G,{unit:'um',op:'K',part:'K',okRef:{A:96.5},okDen:{},vzD:null,vz:[],kamP:{},col:{'tool:Kameny z kamery':false},sb:{},mag:5,bezZalohy:true,labels:{},S:{...DEFAULTS.S,mx:false},tol:{...DEFAULTS.tol,tabD:.3,h:.3}});
+  demo=blank();kamT='';kamC=null;kamE='';Object.assign(ui,{tab:'main',pt:null,hEd:null,sel:null,catSec:null,catDef:null,yaw:-25,pitch:28,zoom:1,view:'free',panX:0,panY:0,nums:true,koty:false,meas:false,metod:false});
+  c.st();if(k.st)G.mode='tool';document.getElementById('zLbl').textContent='1,0×';markView();rebuild()}
+function pvLay(l){const B=document.body.classList;B.toggle('pv-kam',l==='kam');B.toggle('pv-pan',l==='pan');if(l==='rov'){if(!B.contains('fs-rov'))toggleFull('rov')}else if(B.contains('fs'))closeFull();resize()}
+const pvCil=z=>typeof z==='function'?z():document.querySelector(z==='NASTROJ'?'#rovBigS':z);
+function pvRam(posun){if(!PV)return;const g=document.getElementById('pvR'),z=PV.c.k[PV.i].z,e=z&&pvCil(z);if(!e){g.style.display='none';return}
+  const pb=document.getElementById('pbody');if(posun&&pb.contains(e)){const a=e.getBoundingClientRect(),b=pb.getBoundingClientRect();pb.scrollTop+=a.top-b.top-Math.max(10,(b.height-a.height)/2)}
+  const q=e.getBoundingClientRect(),n=z==='NASTROJ',H=document.getElementById('pvB').getBoundingClientRect().top-4,x=Math.max(2,q.left-7),y=Math.max(2,(n?q.top+q.height*.58:q.top)-6),x2=Math.min(innerWidth-2,q.right+7),y2=Math.min(H,(n?q.top+q.height*.92:q.bottom)+6);
+  g.style.cssText=`display:block;left:${x}px;top:${y}px;width:${x2-x}px;height:${y2-y}px`}
 function pvPrst(f){const e=document.getElementById('pvF'),x=typeof f==='function'?f():f,t=typeof x==='string'?document.querySelector(x):x;if(!t){e.style.display='none';return}const q=t.getBoundingClientRect();e.style.cssText=`display:block;left:${q.left+q.width/2}px;top:${q.top+q.height/2}px`}
-function pvKrok(i){if(i<0)return;if(i>=PRUV.length){pvStop();return}cancelAnimationFrame(PV.raf);PV.i=i;const k=PRUV[i];
-  Object.assign(G.tool,JSON.parse(JSON.stringify(PV0)));ui.pt=null;if(i===7)G.tool.ref=1;render();if(k.pre)k.pre();
-  const B=document.getElementById('pvB');B.querySelector('b').textContent=`${i+1} / ${PRUV.length}`;B.querySelector('span').textContent=k.t;B.querySelector('i').style.width=(i+1)/PRUV.length*100+'%';
-  B.querySelector('[data-pv="z"]').style.visibility=i?'':'hidden';B.querySelector('[data-pv="d"]').textContent=i===PRUV.length-1?'Hotovo':'Další ▸';pvPrst(null);pvRam();
-  if(k.a){const od=performance.now()+900;const krok=t=>{if(!PV||PV.i!==i)return;const p=Math.max(0,Math.min(1,(t-od)/1000/k.d));if(t>=od){k.a(p);if(k.f)pvPrst(k.f)}if(p<1)PV.raf=requestAnimationFrame(krok);else setTimeout(()=>{if(PV&&PV.i===i)pvPrst(null)},700)};PV.raf=requestAnimationFrame(krok)}}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pv]');if(!b)return;const k=b.dataset.pv;if(k==='go')pvStart();else if(k==='x')pvStop();else pvKrok(PV.i+(k==='d'?1:-1))});
+function pvKrok(i){if(i<0)return;const K=PV.c.k;if(i>=K.length){const n=PRUV[PRUV.indexOf(PV.c)+1];if(!n){pvStop();return}PV.c=n;i=0}
+  cancelAnimationFrame(PV.raf);PV.i=i;const c=PV.c,k=c.k[i],dal=PRUV[PRUV.indexOf(c)+1],kon=i===c.k.length-1;
+  pvStav(k);pvLay(k.l||c.l);render();document.getElementById('pbody').scrollTop=0;if(k.pre)k.pre();
+  const B=document.getElementById('pvB');B.querySelector('b').textContent=`${c.n} · ${i+1} / ${c.k.length}`;B.querySelector('span').textContent=k.t;B.querySelector('i').style.width=(i+1)/c.k.length*100+'%';
+  B.querySelector('[data-pv="z"]').style.visibility=i?'':'hidden';B.querySelector('[data-pv="x"]').textContent=kon?'Hotovo':'Ukončit';B.querySelector('[data-pv="d"]').textContent=!kon?'Další ▸':dal?'Další část ▸':'Zavřít';pvPrst(null);pvRam(true);setTimeout(()=>{if(PV&&PV.c===c&&PV.i===i)pvRam(true)},140);
+  if(k.a){const od=performance.now()+900;const krok=t=>{if(!PV||PV.c!==c||PV.i!==i)return;const p=Math.max(0,Math.min(1,(t-od)/1000/k.d));if(t>=od){k.a(p);pvRam();if(k.f)pvPrst(k.f)}if(p<1)PV.raf=requestAnimationFrame(krok);else setTimeout(()=>{if(PV&&PV.c===c&&PV.i===i)pvPrst(null)},700)};PV.raf=requestAnimationFrame(krok)}}
+const pvMenu=()=>`<div class="box pvM"><h2>▶ Ukaž mi to</h2><div class="muted">Vyber, co chceš vidět. Každá část trvá asi minutu a tvoje čísla nezmění.</div>${PRUV.map((c,i)=>`<button data-pv="go" data-c="${c.id}"><b>${i+1}</b><span>${c.n}</span><i>▸</i></button>`).join('')}</div>`;
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pv]');if(!b)return;const k=b.dataset.pv;if(k==='go')pvStart(b.dataset.c);else if(k==='x')pvStop();else pvKrok(PV.i+(k==='d'?1:-1))});
 document.addEventListener('keydown',e=>{if(!PV)return;if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();pvStop()}else if(e.key==='ArrowRight'){e.preventDefault();pvKrok(PV.i+1)}else if(e.key==='ArrowLeft'){e.preventDefault();pvKrok(PV.i-1)}},true);
-addEventListener('resize',()=>setTimeout(pvRam,120));
+addEventListener('resize',()=>setTimeout(()=>pvRam(true),120));
 // ---------- nápověda ----------
 // z upraveného textu nechá jen obyčejné formátování
 function cleanH(h){const d=new DOMParser().parseFromString(String(h||''),'text/html'),ok={B:1,STRONG:1,I:1,EM:1,U:1,P:1,UL:1,OL:1,LI:1,BR:1,DIV:1,SPAN:1};
@@ -1566,7 +1628,7 @@ function helpTab(){const cur=ui.help||(ui.zTab==='vz'?'vz':G.mode==='tool'?'rov'
   const ol=a=>`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`,ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
   const c=(k,t)=>`<b style="color:var(--${k})">${t}</b>`;
   return `<div class="hint">${ed('uvod')?edit('uvod','',uv):(uo?cleanH(uo.h):uv)+foot('uvod')}</div>
-  <button class="pri" data-pv="go" style="width:100%;min-height:52px;font-size:1.1rem;margin:2px 0 8px">▶ Ukaž mi to · krok za krokem</button>
+  ${pvMenu()}
   <div class="row"><button data-go="demo">Ukázka = jeden kámen</button><button data-go="tool">Rovina = celý BA</button></div>
   ${sec('uk','Ukázka: vady na jednom kameni',ol(['Nahoře vyber stranu: <b>1</b> = kámen po 1. straně, dole ještě kulička. <b>2</b> = po 2. straně, hotový kámen. Vady z 1. strany jsou na něm vidět taky.','Klepni na fazetu na kameni.',
     RO?'Vpravo (na mobilu dole) uvidíš, jestli je fazeta malá, velká nebo OK.':'Tlačítky <b>+</b> a <b>−</b> ji změň. + = málo ubráno, − = moc ubráno.',
