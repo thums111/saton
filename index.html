@@ -393,7 +393,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.id[0]==='P').map(f=>pPlane(D,p
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='16.7';
+const VERSION='16.8';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -436,7 +436,7 @@ const DEFAULTS={S:{ball:2.0,cut1:0.10,D:1.80,tp:41.75,tc:33.7,tabD:0.81,mx:false
 const SEEDK=['S','tol','labels','polish','catalog','help','unit'];
 if(SEED){for(const k of SEEDK)if(SEED[k]!==undefined)DEFAULTS[k]=JSON.parse(JSON.stringify(SEED[k]));DEFAULTS.tool.metodHTML=SEED.metodHTML||''}
 let G=JSON.parse(JSON.stringify(DEFAULTS));
-try{const x=JSON.parse(localStorage.getItem(LS)||'null');
+try{const x=JSON.parse(localStorage.getItem(LS)||'null');self.synMelData=!!x;
   // nový soubor od správce: jeho texty a nastavení platí, čísla uživatele (reference, vzorky) zůstanou
   if(SEED&&x&&x.seed!==SEED.id){for(const k of SEEDK)if(SEED[k]!==undefined)x[k]=JSON.parse(JSON.stringify(SEED[k]));x.tool={...x.tool,metodHTML:SEED.metodHTML||''}}
   if(SEED){G.seed=SEED.id;if(x)x.seed=SEED.id}
@@ -446,7 +446,7 @@ try{const x=JSON.parse(localStorage.getItem(LS)||'null');
   if(x.tol&&x.tol.tabD==null&&x.tol.tab!=null)G.tol.tabD=+(x.tol.tab/100*G.S.D).toFixed(4);}}catch(_){}
 delete G.sort;delete G.sizeIx;
 if(!['demo','tool'].includes(G.mode))G.mode='demo';
-function save(){if(PV)return;try{localStorage.setItem(LS,JSON.stringify({...G,demo:undefined}))}catch(_){}}
+function save(){if(PV)return;try{localStorage.setItem(LS,JSON.stringify({...G,demo:undefined}))}catch(_){}if(self.synPlan)synPlan()}
 const blank=()=>({e:{},sideP:0,sideK:0,sideM:0,sideN:0,pol:{},tilt:{}});
 let demo=G.demo||blank();
 let tr={pc:blank(),truth:[],marks:{f:{},g:[]},evald:false,no:0,res:null,fixed:false};
@@ -732,7 +732,7 @@ function render(){sbSync();opSync();fzSync();jednSync();if(G.mode==='tool')compu
   document.querySelectorAll('[data-op]').forEach(b=>b.classList.toggle('on',b.dataset.op===op()));
   bind();vzDelUI();body.scrollTop=_sc}
 // sekce jdou zavřít klepnutím na nadpis; zavřená ukazuje hodnotu, stav se pamatuje
-const COLOPEN={vz:['Reference','Přepočet korekce','Vývoj'],tool:['Vybraný kámen','Rovina nástroje'],set:['Záloha','Soubor pro ostatní','Maxima']};
+const COLOPEN={vz:['Reference','Přepočet korekce','Vývoj'],tool:['Vybraný kámen','Rovina nástroje'],set:['Záloha','Propojit zařízení','Soubor pro ostatní','Maxima']};
 const colVal=n=>{const t=G.tool;return n==='Přepočet korekce'?prP()+' průměru':n==='Reference'?refHead():n==='Maxima'?pct(G.S.mL)+' / '+pct(G.S.mL2):n==='Reference BA'?vysTxt():n==='Náklon BA'?nakTxt():n==='Rovina nástroje'?rovTxt().replace(/^[^:]*: /,''):''};
 function colBoxes(root,g){if(!root)return;for(const b of root.querySelectorAll(':scope > .box')){const h=b.firstElementChild;if(!h||!/^H[23]$/.test(h.tagName))continue;
   const n=h.textContent.split(/ [·–] /)[0].trim(),k=g+':'+n,c=G.col&&k in G.col?G.col[k]:!COLOPEN[g].includes(n);
@@ -1578,7 +1578,7 @@ function helpTab(){const cur=ui.help||(ui.zTab==='vz'?'vz':G.mode==='tool'?'rov'
   ${sec('barvy','Co znamenají barvy',`<p><b>Ukázka</b> – barva jedné fazety:</p>${ul([c('small','modrá')+' = fazeta malá, málo ubráno',c('big','růžová')+' = fazeta velká, moc ubráno',c('warn','oranžová')+' = fazeta křivá nebo spálená','šrafy = špatné leštění'])}<p><b>Rovina</b> – barva celého kamene:</p>${ul([c('good','zelená')+' = průměr OK',c('bad','červená')+' = průměr mimo toleranci',c('warn','oranžová')+' = průměr sedí, ale výška nebo tabulka ne'])}<p>Jestli jsou kameny malé, nebo velké, ukazují počty nahoře: ${c('small','modrá')} = malé, moc ubráno, ${c('big','růžová')} = velké, málo ubráno.</p><p>Pozor, je to obráceně: když ubereš moc, fazeta je velká, ale kámen malý.</p><p><b>Vady zvětšené ×${G.mag}</b> znamená, že vady na obrázku jsou schválně přehnané, aby byly vidět. Čísla jsou skutečná.</p>`)}
   ${sec('slova','Slovníček',ul(['<b>Nástroj</b> = brus nebo leštička.','<b>BA</b> = brousící aparát, přípravek s kameny. Na jednom nástroji jsou dva.','<b>Sekce A a B</b> = ty dva BA. Rovinu nástroje mají společnou, referenci, OK bod, korekci a náklon má každý svůj.','<b>Rovina</b> = o kolik je nástroj v různých místech výš nebo níž než ve středu.','<b>Svalení</b> = o kolik je kraj nástroje jinak než střed. <b>A</b> = kraj níž, <b>V</b> = kraj výš.','<b>Obvodová vlna</b> = rozdíl nejnižšího a nejvyššího místa za jednu otáčku.','<b>–</b> = sbalí ovládání nebo nástroje do proužku a kámen se zvětší. Klepnutím na proužek je vrátíš.','<b>mm / µm</b> = přepínač nahoře, platí pro odchylky, rovinu a korekce. Rozměry kamene jsou vždy v mm. Reference a OK bod zůstávají vždy v mm (12,345), protože je to poloha serva.','<b>Tabulka</b> = vodorovná ploška nahoře na kameni.','<b>Tolerance</b> = o kolik se rozměr smí lišit.','<b>µm</b> = tisícina milimetru. 5 µm = 0,005 mm.']))}
   ${sec('ovl','Ovládání a tlačítka',ul(['<b>Otáčení:</b> táhni po kameni prstem nebo levým tlačítkem myši.','<b>Záporné číslo na tabletu a mobilu:</b> klepni do pole, otevře se malý číselník s <b>+/−</b>.','<b>− a +:</b> klepnutí = jeden krok, podržení načítá samo. Jsou i v malém číselníku, takže fungují u každého čísla.','<b>Přiblížení:</b> dva prsty nebo kolečko myši.','<b>Posun:</b> dva prsty nebo pravé tlačítko myši.','<b>⬈ ↓ ↑ →</b> pohled šikmo, shora, zdola, z boku','<b>⟳</b> kámen se točí sám, <b>‹ ›</b> otočí o jednu fazetu','<b>#</b> čísla fazet, <b>Kóty</b> rozměry','<b>✎ Kóta</b> změříš si cokoli: klepni na dva body','<b>⛶</b> appka přes celé okno','<b>💎</b> obří kámen. Bloky po stranách zmenšíš tlačítkem <b>–</b> a klepnutím na proužek vrátíš.','<b>▸ ▾</b> klepnutím na nadpis sekci otevřeš nebo zavřeš','<b>✕</b> zavře velké zobrazení']))}
-  ${sec('potiz','Když něco nejde',ul(['<b>Kámen zmizel nebo je moc velký:</b> klepni na číslo mezi − a + (třeba 1,0×), vrátí se doprostřed.',SEED?'<b>Nová verze:</b> dostaneš ji jako nový soubor. Číslo verze je nahoře vedle názvu.':'<b>Stará verze:</b> klepni na kulatou šipku vedle čísla verze nahoře.',...(RO?['<b>Nejde nic upravit:</b> máš verzi jen k prohlížení. Rovinu si ale zkoušet můžeš.']:['<b>Appka je zamčená:</b> klepni nahoře na 🔒 a zadej kód.','<b>Zmizelo nastavení nebo katalog:</b> Nastavení → Obnovit ze zálohy. Proto po větší úpravě vždycky klepni na 💾 Zálohovat.'])]))}`}
+  ${sec('potiz','Když něco nejde',ul(['<b>Kámen zmizel nebo je moc velký:</b> klepni na číslo mezi − a + (třeba 1,0×), vrátí se doprostřed.',SEED?'<b>Nová verze:</b> dostaneš ji jako nový soubor. Číslo verze je nahoře vedle názvu.':'<b>Stará verze:</b> klepni na kulatou šipku vedle čísla verze nahoře.',...(RO?['<b>Nejde nic upravit:</b> máš verzi jen k prohlížení. Rovinu si ale zkoušet můžeš.']:['<b>Appka je zamčená:</b> klepni nahoře na 🔒 a zadej kód.',...(self.synBox?['<b>Vady a texty nejsou na všech zařízeních stejné:</b> Nastavení → Propojit zařízení, na každém jednou. Pak se srovnají samy. Čísla se neposílají.']:[]),'<b>Zmizelo nastavení nebo katalog:</b> Nastavení → Obnovit ze zálohy. Proto po větší úpravě vždycky klepni na 💾 Zálohovat.'])]))}`}
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-go]');if(g){document.querySelector(`[data-mode="${g.dataset.go}"]`).click();document.querySelector('.stage').scrollIntoView({block:'start'});return}
   const h=e.target.closest&&e.target.closest('.hlp>summary');if(h){const d=h.parentElement,op=d.open;document.querySelectorAll('.hlp').forEach(x=>{if(x!==d)x.open=false});ui.help=op?'-':d.dataset.help}});
 // ---------- soubor pro předání ----------
@@ -1620,6 +1620,7 @@ function setTab(){const S=G.S,T=G.tol,u=um()?'µm':'mm',st=um()?1:0.001;
   const len=(a,t,o,k)=>`<label>${t} <input class="num" data-len="${o}|${k}" type="number" step="${st}" value="${toIn(a)}"> ${u}</label>`;
   return `<div class="box"><h2>Záloha</h2><div class="muted">Uloží nastavení, katalog vad, metodiku i tvoji nápovědu do souboru. Mazání historie ho nesmaže. Poslední záloha: <b>${G.zaloha?esc(G.zaloha.split('-').reverse().map(Number).join('. ')):'zatím žádná'}</b></div>
   <div class="row"><button class="pri" data-bak="save">💾 Zálohovat</button><button data-bak="load">Obnovit ze zálohy</button></div></div>
+  ${self.synBox?synBox():''}
   ${SEED?'':`<div class="box"><h2>Soubor pro ostatní</h2><div class="muted">Jeden soubor na flash nebo do mailu. Otevře se dvojklikem, je zamčený a má v sobě tvoje poslední úpravy. Reference, OK bod, rovina ani vzorky v něm nejsou.</div>
   <div class="row"><label>Pro koho <input id="souborP" type="search" name="saton-prijemce" maxlength="40" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="třeba Novák" style="width:11em"></label><label>Tvůj kód <input id="souborK" type="search" name="saton-potvrzeni" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore style="width:11em;-webkit-text-security:disc"></label></div>
   <div id="souborE" class="badval" role="alert"></div><div class="row"><button class="pri" id="souborB">📦 Vytvořit soubor</button></div></div>
@@ -1750,7 +1751,7 @@ function bind(){kpPrep(document);const _sc=document.getElementById('stageCtrl'),
   $$('[data-ddel]').forEach(b=>b.onclick=()=>{const [s,i]=b.dataset.ddel.split('|'),sec=findSec(s);if(sec){sec.items=sec.items.filter(x=>x.id!==i);save();render()}});
   $$('[data-secadd]').forEach(b=>b.onclick=()=>{G.catalog.push({id:uid(),name:'Nová sekce',items:[]});save();render()});
   $$('[data-secdel]').forEach(b=>b.onclick=()=>{const sec=findSec(b.dataset.secdel);if(!sec)return;if(sec.items.length&&!confirm('Smazat celou sekci „'+sec.name+'" i s vadami?'))return;G.catalog=G.catalog.filter(x=>x.id!==b.dataset.secdel);save();render()});
-  $('#resetAll')&&($('#resetAll').onclick=e=>{if(e.target.dataset.c!=='1'){e.target.dataset.c='1';e.target.textContent='Opravdu? Klikni znovu';return}
+  $('#resetAll')&&($('#resetAll').onclick=e=>{if(e.target.dataset.c!=='1'){e.target.dataset.c='1';e.target.textContent=self.synZap&&synZap()?'Opravdu? Smaže vady a texty na všech propojených zařízeních. Klikni znovu':'Opravdu? Klikni znovu';return}
     {const x=ui.tab;ui.tab='vz';opSync();ui.tab=x}
     const keep={mxR:G.mxR,mxSet:G.mxSet,opS:G.opS,stats:G.stats,vz:G.vz||[],vzD:G.vzD,okRef:G.okRef,okDen:G.okDen,kor:G.kor||[],korOd:G.korOd,help:G.help||{}};G={...JSON.parse(JSON.stringify(DEFAULTS)),...keep};demo=blank();reb()});
 }
@@ -1778,6 +1779,101 @@ render();
 
 </script>
 
+<!--W1--><script>
+/* Propojení zařízení: texty (katalog vad, názvy fazet, metodika, nápověda) jsou stejné všude.
+   Čísla (rozměry, tolerance, reference, OK body, rovina, vzorky) se NIKDY neposílají.
+   Používá propojení z appky Kondice (stejný web, soukromé úložiště); vše se šifruje už v zařízení.
+   Každá položka má čas změny u; platí novější. v:null = smazáno. */
+(function(){
+  const ZK='saton-propojeni',SKEY='tenis-kondice-sync',F='saton.txt',MIN=60000;
+  let Z=null,bezi=false,znovu=false,tm=0,msg='';
+  try{Z=JSON.parse(localStorage.getItem(ZK)||'null')}catch(_){}
+  const uloz=()=>{try{Z?localStorage.setItem(ZK,JSON.stringify(Z)):localStorage.removeItem(ZK)}catch(_){}};
+  const kon=()=>{try{const y=JSON.parse(localStorage.getItem(SKEY)||'null');return y&&y.repo&&y.token&&y.key&&y.salt?y:null}catch(_){return null}};
+  const kan=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(q=>[q,v[q]])):v);
+  const lzeTed=()=>{if(PV||ui.metodEdit||ui.hEd)return false;const a=document.activeElement;return!(a&&(a.isContentEditable||a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/^(checkbox|radio|range|button)$/.test(a.type))))};
+  // ---- texty appky <-> seznam položek ----
+  function polozky(g){const m={};
+    for(const k in g.labels||{})m['l|'+k]=g.labels[k];
+    for(const k in g.help||{})m['h|'+k]=g.help[k];
+    if(g.tool.metodHTML)m.m=g.tool.metodHTML;
+    for(const s of g.catalog||[]){const{items,...r}=s;m['s|'+s.id]=r;for(const i of items)m['d|'+s.id+'|'+i.id]=i}
+    return m}
+  function pouzij(e){const zive=Object.entries(e).filter(x=>x[1].v!==null).sort((a,b)=>a[1].c-b[1].c||(a[0]<b[0]?-1:1));
+    const l={},h={},cat=[],sec={};let m='';
+    for(const[k,x]of zive){const v=JSON.parse(JSON.stringify(x.v));if(k[1]==='|'&&k[0]==='l')l[k.slice(2)]=v;else if(k.startsWith('h|'))h[k.slice(2)]=v;else if(k==='m')m=v;else if(k.startsWith('s|'))cat.push(sec[v.id]={...v,items:[]})}
+    for(const[k,x]of zive)if(k.startsWith('d|')){const s=sec[k.split('|')[1]];if(s)s.items.push(JSON.parse(JSON.stringify(x.v)))}
+    G.labels=l;G.help=h;G.tool.metodHTML=m;G.catalog=cat;
+    const p={...DEF_POLTXT};for(const s of cat)for(const i of s.items)if(i.key)p[i.key]=i.fix;G.polish=p}
+  // co se od minula změnilo na tomhle zařízení
+  function znac(){const n=Date.now(),m=polozky(G),e=Z.e;let i=0;
+    for(const k in m){const o=e[k];if(!o)e[k]={v:m[k],u:n,c:n+(i++)/1000};else if(kan(o.v)!==kan(m[k])){if(o.v===null)o.c=n+(i++)/1000;o.v=JSON.parse(JSON.stringify(m[k]));o.u=Math.max(n,o.u+1)}}
+    for(const k in e)if(!(k in m)&&e[k].v!==null){
+      // smazáno tady, nebo smazali sekci jinde a s ní i její vady
+      e[k].v=null;e[k].u=Math.max(n,e[k].u+1)}}
+  // první propojení: co už je v úložišti, platí; navíc se přidá, co je jen tady
+  function zacni(vz){const m=polozky(G),d=polozky(DEFAULTS),e={};let i=0;
+    if(!vz){for(const k in m)e[k]={v:JSON.parse(JSON.stringify(m[k])),u:1,c:i++};return e}
+    const nm=t=>String(t||'').trim().toLowerCase(),sekce={},n=Date.now();
+    for(const k in vz)if(k.startsWith('s|')&&vz[k].v)sekce[nm(vz[k].v.name)]=vz[k].v.id;
+    for(const k in m){if(kan(d[k])===kan(m[k])||vz[k])continue;let kk=k,v=JSON.parse(JSON.stringify(m[k]));
+      if(k.startsWith('s|')){if(sekce[nm(v.name)])continue}
+      if(k.startsWith('d|')){let[,s,id]=k.split('|');const S=m['s|'+s],t=S&&sekce[nm(S.name)];if(t)s=t;kk='d|'+s+'|'+id;
+        if(vz[kk]||Object.keys(vz).some(q=>q.startsWith('d|'+s+'|')&&vz[q].v&&nm(vz[q].v.name)===nm(v.name)))continue}
+      e[kk]={v,u:n,c:n+(i++)/1000}}
+    return e}
+  const prepise=vz=>{const m=polozky(G),d=polozky(DEFAULTS);return Object.keys(m).some(k=>vz[k]&&kan(m[k])!==kan(vz[k].v)&&kan(m[k])!==kan(d[k]))};
+  function slouc(vz){let zm=false;for(const k in vz){const a=Z.e[k],b=vz[k];if(!a||b.u>a.u||(b.u===a.u&&kan(b.v)>kan(a.v))){if(!a||kan(a)!==kan(b)){Z.e[k]=b;zm=true}}}return zm}
+  // ---- šifra a úložiště (stejný zápis jako Kondice) ----
+  const b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t)},ub=t=>Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0));
+  const aes=k=>crypto.subtle.importKey('raw',ub(k),'AES-GCM',false,['encrypt','decrypt']);
+  async function zam(o,y){const iv=crypto.getRandomValues(new Uint8Array(12));return JSON.stringify({v:1,s:y.salt,z:0,iv:b64(iv),d:b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(y.key),new TextEncoder().encode(kan(o)))))})}
+  async function odem(t,y){try{const e=JSON.parse(t);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(e.iv)},await aes(y.key),ub(e.d))))}catch(_){throw Error('heslo')}}
+  async function gh(y,p,o){let q;o=o||{};try{q=await fetch('https://api.github.com/repos/'+y.repo+p,{cache:'no-store',method:o.method,body:o.body,headers:{Authorization:'Bearer '+y.token,Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}})}catch(_){throw Error('sit')}
+    if(q.status===401)throw Error('klic');if(q.status===403||q.status===429)throw Error('prava');if(q.status>=500)throw Error('sit');return q}
+  const CHY={sit:'Bez internetu, srovná se to později.',klic:'Klíč z Kondice už neplatí. Propoj Kondici znovu.',prava:'Klíč z Kondice teď nemůže zapisovat. Zkusím to znovu.',heslo:'Data nejdou otevřít. Heslo v Kondici nesedí.',repo:'Úložiště nenalezeno.',verej:'Úložiště je veřejné. Na GitHubu ho přepni na Private.',kon:'V tomhle prohlížeči není propojená Kondice.'};
+  function rekni(t){msg=t;const e=document.getElementById('synS');if(e)e.textContent=t}
+  async function srovnej(){
+    if(RO||PV||!Z)return;if(bezi){znovu=true;return}if(!lzeTed()){plan(5000);return}bezi=true;let cekat=false;
+    try{const y=kon();if(!y)throw Error('kon');rekni('Srovnávám…');
+      if(!Z.ok){const q=await gh(y,'');if(q.status!==200)throw Error('repo');if(!(await q.json()).private)throw Error('verej')}
+      for(let n=0;;n++){if(n>4)throw Error('sit');
+        const l=await gh(y,'/contents/');if(l.status!==200&&l.status!==404)throw Error('sit');
+        const f=l.status===200?(await l.json()).find(x=>x.name===F):null;let vz=null;
+        if(f&&(f.sha!==Z.sha||!Z.e)){const q=await gh(y,'/contents/'+F,{raw:1});if(q.status!==200)throw Error('sit');vz=(await odem(await q.text(),y)).e}
+        if(!Z)return;                                   // mezitím odpojeno
+        if(!lzeTed()){cekat=true;rekni('Počkám, až dopíšeš.');return}
+        // odsud až po uložení už bez čekání, aby se nic nepřepsalo pod rukama
+        let zmena=false;
+        if(!Z.e){if(vz&&prepise(vz))backupSave();Z.e=zacni(vz);zmena=!!vz}else znac();
+        if(vz)zmena=slouc(vz)||zmena;
+        if(zmena){pouzij(Z.e);save();render()}
+        const h=kan(Z.e);if(f)Z.sha=f.sha;Z.ok=true;uloz();
+        if(f&&(vz?kan(vz)===h:Z.h===h)){Z.h=h;break}
+        const q=await gh(y,'/contents/'+F,{method:'PUT',body:JSON.stringify({message:'zápis',content:btoa(await zam({v:1,e:JSON.parse(h)},y)),...(f?{sha:f.sha}:{})})});
+        if(q.status===409||q.status===422){await new Promise(r=>setTimeout(r,300+Math.random()*700));continue}
+        if(q.status>=300)throw Error('prava');if(!Z)return;Z.sha=(await q.json()).content.sha;Z.h=h;break}
+      Z.t=Date.now();uloz();rekni(stav())
+    }catch(e){rekni(CHY[e.message]||'Nepovedlo se, zkusím to znovu.')}
+    finally{bezi=false;if(znovu||cekat){znovu=false;plan(cekat?5000:1500)}}}
+  function plan(ms){if(!Z||RO)return;clearTimeout(tm);tm=setTimeout(srovnej,ms||3000)}
+  const stav=()=>Z&&Z.t?'Naposledy srovnáno '+new Date(Z.t).toLocaleString('cs-CZ',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+'.':'';
+  self.synPlan=()=>{if(!bezi)plan()};
+  self.synZap=()=>!!Z;
+  self.synBox=()=>{const co='Katalog vad, názvy fazet, metodika a nápověda budou stejné na všech tvých zařízeních. Rozměry, tolerance, reference, OK body, rovina ani vzorky se nikam neposílají.';
+    return `<div class="box"><h2>Propojit zařízení</h2><div class="muted">${co}</div>${Z?`<div style="margin-top:6px"><b class="okval">✓ Propojeno.</b> <span id="synS" role="status">${esc(msg||stav())}</span></div><div class="row"><button data-syn="ted">Srovnat teď</button><button data-syn="off">Odpojit</button></div>`
+      :kon()?`<div class="muted" style="margin-top:6px">Začni tam, kde máš texty nejnovější. Na dalších zařízeních pak klepni na totéž.</div><div class="row"><button class="pri" data-syn="on">🔗 Propojit</button></div>`
+      :`<div style="margin-top:6px">Používá stejné propojení jako Kondice. V tomhle prohlížeči ještě není: otevři <a href="https://thums111.github.io/Klienti-fitko/tenis/">Kondici</a>, propoj ji a vrať se sem.</div>`}</div>`};
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-syn]');if(!b||RO)return;const k=b.dataset.syn;
+    if(k==='on'){Z={sha:'',t:0};uloz();msg='';render();srovnej()}
+    else if(k==='ted')srovnej();
+    else if(confirm('Odpojit toto zařízení? Texty tu zůstanou, jen se přestanou srovnávat.')){Z=null;msg='';uloz();render()}});
+  // smazaná data appky nejsou pokyn ke smazání všude: začne se znovu z úložiště
+  if(Z&&!self.synMelData){Z={sha:'',t:0};uloz()}
+  if(!RO){document.addEventListener('visibilitychange',()=>srovnej());addEventListener('online',()=>srovnej());
+    setInterval(()=>{if(!document.hidden)srovnej()},MIN);if(Z)setTimeout(srovnej,300)}
+})();
+</script><!--W2-->
 <!--W1--><script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script><!--W2-->
 <!--W1--><script>
 /* Aktualizace appky (jednotné ve všech appkách): kulatá šipka vedle čísla verze.
