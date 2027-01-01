@@ -243,7 +243,7 @@ body.sb-p:not(.fs-stage):not(.fs-rov) .sbP{display:flex;align-items:center;justi
   <button id="tKoty" class="on">Kóty</button>
 </header>
 <div class="app">
-  <section id="rovBig" aria-label="Rovina přes celé okno"><div id="rovBigT"></div><div id="rovBigV"><div class="seg opseg" role="group" aria-label="Která strana se brousí"><button data-op="P">1. strana</button><button data-op="K">2. strana</button></div><span id="rbV" aria-live="polite"></span><div class="rbA"><button data-rba="vz"></button><button data-rba="ok" title="Od téhle reference se bude počítat">Nový OK bod</button><button data-rba="z">⟲ Zpět</button><button data-rba="w" class="pri" title="Změní skutečnou referenci ve Vzorku">Do Vzorku</button></div><span id="rbNul"></span><label>Kamenů <select id="rbN" aria-label="Počet zobrazených kamenů"></select></label></div><div id="rovBigS"></div></section>
+  <section id="rovBig" aria-label="Rovina přes celé okno"><div id="rovBigT"></div><div id="rovBigV"><div class="seg opseg" role="group" aria-label="Která strana se brousí"><button data-op="P">1. strana</button><button data-op="K">2. strana</button></div><span id="rbV" aria-live="polite"></span><div class="rbA"><button data-rba="vz"></button><button data-rba="ok" title="Od téhle reference se bude počítat">Nový OK bod</button><button data-rba="z">⟲ Zpět</button><button data-rba="w" class="pri" title="Změní skutečnou referenci ve Vzorku">Do Vzorku</button></div><span id="rbNul"></span><label>Pozic na BA <select id="rbN" aria-label="Kolik pozic na BA zobrazit"></select></label></div><div id="rovBigS"></div></section>
   <section class="stage">
     <div class="tools">
       <div class="toolgrip" title="Posuň blok"><button data-mini="tools" title="Zmenšit do proužku" aria-label="Zmenšit do proužku">–</button><span class="gripT">⠿ posuň</span><span class="stripT">Nástroje</span></div>
@@ -400,7 +400,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.id[0]==='P').map(f=>pPlane(D,p
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='17.6';
+const VERSION='17.7';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -790,14 +790,18 @@ function demoTab(){const p=demo,u=um()?'µm':'mm';const sf=ui.sel,v=sf?(p.e[sf]|
 // ---------- rovina nástroje ----------
 function toolOuterMm(){const t=G.tool;return (t.runit==='um'?(+t.rov)/1000:(+t.rov));}
 const NSH=[['3','3'],['5','5'],['9','9'],['15','15'],['21','21'],['31','31'],['vse','všechny']];
-function toolN(){return G.tool.nShow==='vse'?Math.max(3,Math.min(301,Math.round(+G.tool.nPieces||135))):Math.max(3,Math.min(31,Math.round(+G.tool.nShow||9)));}
+const vylN=()=>Math.max(1,Math.min(5000,Math.round(+G.tool.nPieces||135))); // kolik kamenů je na BA doopravdy
+// kolik pozic se kreslí: každá pozice je skutečný kámen na BA, víc než jich je se kreslit nedá
+function toolN(){return Math.min(vylN(),G.tool.nShow==='vse'?301:Math.max(3,Math.min(31,Math.round(+G.tool.nShow||9))));}
 function setNShow(v){const x=toolX(toolSel());G.tool.nShow=v==='vse'?v:+v;G.tool.sel=Math.round((x+1)/2*(toolN()-1));save();render()} // vybraný kámen zůstane na stejném místě
-// číslo kamene: střed = 1, ke krajům 2, 3, 4… na obě strany stejně
-const kNum=i=>Math.floor(Math.abs(i-(toolN()-1)/2))+1;
+// skutečné pořadí kamene na BA od středu: 1 uprostřed, ke krajům roste, na obě strany stejně (150 výlisků = 75 na každé straně)
+const kNum=i=>Math.floor(Math.abs(toolX(i))*(vylN()-1)/2+1e-6)+1;
+const kKraj=()=>Math.ceil(vylN()/2);
 const kName=i=>{const x=toolX(i);return Math.abs(x)<1e-9?'1 střed':`${kNum(i)} ${x<0?'vlevo':'vpravo'}`};
 function toolSel(){return Math.min(Math.max(0,+G.tool.sel||0),toolN()-1);}
 // x = poloha na BA: −1 levý kraj, 0 střed, +1 pravý kraj
-function toolX(i){const n=toolN();return n<=1?0:-1+2*i/(n-1);}
+// vybrané pozice jsou rozložené rovnoměrně a každá se posune na nejbližší skutečný kámen
+function toolX(i){const n=toolN(),N=vylN();if(n<=1)return 0;const x=-1+2*i/(n-1),h=(N-1)/2,p=N%2?0:.5,o=Math.round(Math.abs(x)*h-p+1e-9)+p;return (x<-1e-9?-1:1)*Math.min(h,Math.max(p,o))/h}
 function toolNakMm(){return (+G.tool.nak||0)/1000;} // náklon BA: o kolik je pravý kraj níž než levý (− = níž je levý)
 // naměřená rovina: body v µm od středu (0) ke kraji, stejně daleko od sebe; prázdné pole se přeskočí, prázdné na konci se nepočítá
 // vynulování svalení: všechny body (nebo kraj) na 0, dokud se nic nezmění, jde vrátit
@@ -1004,9 +1008,9 @@ function drawRovBig(){const box=document.getElementById('rovBigS');if(!box||!doc
   const tx=(x,y,a,t)=>`<text x="${x}" y="${y}" font-size="${big?12:10.5}" fill="var(--muted)" text-anchor="${a}">${t}</text>`;
   let g=`<line x1="${X(-1)}" x2="${X(1)}" y1="${y0}" y2="${y0}" stroke="var(--line)"/><line x1="${cx}" x2="${cx}" y1="${yR}" y2="${h-26}" stroke="var(--line)" stroke-dasharray="3 5"/>`+(Nk||Vy?`<line x1="${X(-e)}" x2="${X(e)}" y1="${yR}" y2="${yR}" stroke="var(--muted)" stroke-dasharray="4 5" opacity=".6"/>`:'')+toolSegs(X,yT,big?5:4)
     +baUseky(X,x=>yB(x)-R-4,e,big?13.5:11.5);
-  for(let i=0;i<n;i++){const x=toolX(i),u=toolRemoved(i),c=okBarva(u),on=i===sel,px=X(x),py=yB(x);
+  for(let i=0;i<n;i++){const x=toolX(i),u=toolRemoved(i),c=okBarva(u),on=i===sel,px=X(x),py=yB(x),kn=kNum(i);
     g+=`<g data-sel="${i}" style="cursor:pointer"><rect x="${px-half/(n-1)}" y="0" width="${2*half/(n-1)}" height="${h}" fill="transparent"/>
-      <circle cx="${px}" cy="${py}" r="${R}" fill="${on?c:'var(--paper)'}" stroke="${c}" stroke-width="${R<7?1.4:2}"/>${R>=8?`<text x="${px}" y="${py}" dy=".35em" text-anchor="middle" font-size="${fs-1}" font-weight="600" fill="${on?'var(--paper)':'var(--ink)'}">${kNum(i)}</text>`:(kNum(i)-1)%nk===0?`<text x="${px}" y="${py+R+11}" text-anchor="middle" font-size="${fs-1.5}" font-weight="600" fill="var(--ink)" stroke="var(--paper)" stroke-width="4" paint-order="stroke">${kNum(i)}</text>`:''}</g>`}
+      <circle cx="${px}" cy="${py}" r="${R}" fill="${on?c:'var(--paper)'}" stroke="${c}" stroke-width="${R<7?1.4:2}"/>${R>=8?`<text x="${px}" y="${py}" dy=".35em" text-anchor="middle" font-size="${Math.min(fs-1,(2*R-4)/(String(kn).length*.58)).toFixed(1)}" font-weight="600" fill="${on?'var(--paper)':'var(--ink)'}">${kn}</text>`:Math.floor(Math.abs(i-(n-1)/2))%nk===0?`<text x="${px}" y="${py+R+11}" text-anchor="middle" font-size="${fs-1.5}" font-weight="600" fill="var(--ink)" stroke="var(--paper)" stroke-width="4" paint-order="stroke">${kn}</text>`:''}</g>`}
   // rozměr vybraného kamene
   {const x=toolX(sel),u=toolRemoved(sel),c=okBarva(u),P1=op()==='P',bw=(big?178:156)+(P1?26:0),bx=Math.max(4,Math.min(w-bw-4,X(x)-bw/2)),by=yB(x)+R+5;g+=`<g pointer-events="none"><rect x="${bx}" y="${by}" width="${bw}" height="22" rx="6" fill="var(--paper)" stroke="${c}"/><text x="${bx+bw/2}" y="${by+15.5}" text-anchor="middle" font-size="${big?13:12}" font-weight="700" fill="${c}">${kName(sel)} · ${fz()?fzT():P1?'úběr '+Lm(ubr(u)):'Ø '+Lm(toolMeas(u).dMax)}</text></g>`}
   g+=ptDots(X,yT,big?4.5:3.8,big?14:G.tool.runit==='mm'?9.5:12,true)+tx(6,h-4,'start','levá')+tx(cx,h-4,'middle','střed · svalení v '+(G.tool.runit==='mm'?'mm':'µm'))+tx(w-6,h-4,'end','pravá')+tx(6,12,'start','BA')+tx(6,yT(-1)-(big?12:9),'start','nástroj');
@@ -1227,7 +1231,7 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
   else for(let i=0;i<n;i++){const removed=toolRemoved(i),bad=toolBadR(removed),on=i===sel,cC=toolCol(removed);
     chips+=`<button id="tchip${i}" data-sel="${i}" style="flex:1 1 0;min-width:0;padding:3px 2px;border:2px solid ${cC};border-radius:7px;background:${on?cC:'var(--paper)'};color:${on?'#fff':'var(--ink)'};font-weight:700;min-height:auto;line-height:1.2;text-align:center;font-size:.8rem">${kNum(i)}<br><span id="tchv${i}" style="font-family:var(--f-mono);font-size:.68rem">${chV(removed)}${bad?'✗':'✓'}</span></button>`;}
   const cx=100,cyT=92,R=82,hole=Math.max(10,Math.min(0.5*R,R*((+t.baBrusIn||200)/(+t.baBrusOut||500)))),cyB=104,barHalf=72,bw=18;let marks='';
-  for(let i=0;i<n;i++){const x=cx+(n===1?0:(-1+2*i/(n-1)))*barHalf,on=i===sel,c=toolCol(toolRemoved(i));
+  for(let i=0;i<n;i++){const x=cx+toolX(i)*barHalf,on=i===sel,c=toolCol(toolRemoved(i));
     marks+=`<circle id="tmk${i}" cx="${x.toFixed(1)}" cy="${cyB}" r="${on?8:Math.max(1.5,Math.min(5,barHalf/(n-1)*.9))}" fill="${on?c:'var(--paper)'}" stroke="${c}" stroke-width="2"/>`;
     if(on)marks+=`<text x="${x.toFixed(1)}" y="${cyB-13}" font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">${kNum(i)}</text>`;}
   const svg=`<svg viewBox="0 0 200 128" style="width:100%;max-width:108px;height:auto;display:block;margin:0 auto">
@@ -1239,7 +1243,7 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
   return `${document.body.classList.contains('fs-rov')?'':`<div class="row" style="margin:0 0 8px;align-items:center;gap:10px"><div class="seg opseg" role="group" aria-label="Která strana se brousí"><button data-op="P">1. strana</button><button data-op="K">2. strana</button></div><span class="muted" style="font-size:.82rem">${fz()?`malé fazetky · délka má být ${pct(mxL0(op()))} ± ${pct(mxTol(op()))}`:op()==='P'?`z kuličky · nástroj 1 · úběr má být ${Ln(G.S.cut1)} ± ${Lm(G.tol.h)}`:'po přetmelení · nástroj 2 · vzorek'}</span></div>`}${G.S.mx?`<div class="row" style="margin:0 0 8px;align-items:center;gap:10px"><span class="muted" style="font-size:.82rem">Brousí se</span><div class="seg"><button data-mxf="0" class="${fz()?'':'on'}">9 velkých</button><button data-mxf="1" class="${fz()?'on':''}">6 malých</button></div></div>`:''}<div id="rovVzdy" style="margin-bottom:8px">
     ${document.body.classList.contains('fs-rov')?'':'<button id="rovFull" class="pri" style="width:100%;min-height:42px;font-size:1.08rem;font-weight:800">⛶ Rovina přes celé okno</button>'}
     <div id="rovHdr" title="Klepni – přes celé okno" style="text-align:center;font-size:.9rem;margin:6px 0 2px;padding:4px 6px;background:var(--accent-soft);border-radius:7px">${rovLabel()}</div></div>
-  <div class="box"><h3>Vybraný kámen · ${kName(sel)}</h3>
+  <div class="box"><h3>Vybraný kámen · ${kName(sel)}${kName(sel)==='1 střed'?'':' ze '+kKraj()}</h3>
     <div class="row chipsR" style="flex-wrap:nowrap;gap:4px">${chips}</div>
     <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px"><div class="baSvg" style="flex:0 0 auto;cursor:pointer" title="Klepni na kámen">${svg}</div><div id="toolMtbl" style="flex:1 1 230px;min-width:0">${mtbl}</div></div>
     ${t.prOn?'':'<div class="muted" style="text-align:center;font-size:.72rem;margin-top:3px">A = záporné svalení · V = kladné svalení</div>'}</div>
@@ -1252,7 +1256,7 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
     <div class="muted" style="font-size:.78rem">${setH} Kraj je o tolik výš (+), nebo níž (−) než střed.</div>`}
     ${vlnaRow()}
     <div class="row" style="gap:8px;align-items:center;margin-top:6px;justify-content:flex-end"><button class="rfn" data-nn="1" style="margin-right:auto">🔧 Nový nástroj</button><label style="display:flex;gap:8px;align-items:center;margin:0"><span class="muted" style="font-size:.8rem">Výlisků na BA</span><input class="num" data-tnum="nPieces" value="${t.nPieces}" inputmode="numeric" step="1" style="flex:0 0 4.5em;width:4.5em"></label></div>
-    <div class="row nshow" style="gap:8px;align-items:center;margin-top:6px;justify-content:flex-end"><span class="muted" style="font-size:.8rem">Zobrazit kamenů</span>${seg('nShow',NSH,t.nShow)}</div></div>
+    ${document.body.classList.contains('fs-rov')?'':`<div class="row nshow" style="gap:8px;align-items:center;margin-top:6px;justify-content:flex-end"><span class="muted" style="font-size:.8rem">Zobrazit pozic na BA</span>${seg('nShow',NSH,t.nShow)}</div>`}</div>
   ${kamBox()}
   <div class="box"><h3>Reference BA · sekce ${side()}${G.S.mx?fz()?' · malé fazetky':' · velké fazety':''}</h3>
     <div class="row" style="gap:6px;align-items:center"><button class="pm" data-tstep="ref|-1" title="dál o 1 µm" aria-label="dál">−</button><input class="num" data-tin="ref" value="${kVal('ref')}" inputmode="decimal" aria-label="Reference BA" style="flex:0 0 4.4em"><button class="pm" data-tstep="ref|1" title="blíž o 1 µm" aria-label="blíž">+</button><span class="muted">${t.runit==='mm'?'mm':'µm'}</span><button class="z0" data-tzero="ref" title="Zpět na nulu" aria-label="Zpět na nulu">⟲</button><b id="vysRead" style="font-size:.88rem">${vysTxt()}</b></div>
@@ -1583,7 +1587,7 @@ const PRUV=[
  {i:'rov-bliz',t:'Dáme BA blíž k nástroji, po 1 mikronu. Nástroj ubere víc.',z:'.rbR',d:4,a:p=>pvRef(Math.round(p*14)),f:'[data-rfs="1"]'},
  {i:'rov-veta',t:'Moc ubráno je nejdřív na krajích, protože tam je nástroj nejvýš. Tahle věta to vždycky řekne.',z:'#rbV',pre:()=>pvRef(14)},
  {i:'rov-dal',t:'A opačně: BA dál od nástroje. Ubere se míň a přibývá málo ubraných kamenů.',z:'.rbR',pre:()=>pvRef(14),d:4.5,a:p=>pvRef(Math.round(14-p*24)),f:'[data-rfs="-1"]'},
- {i:'rov-kam',t:'Klepnutím na číslo kamene uvidíš jeho úběr. Střed je 1, ke krajům 2, 3, 4…',z:'#rovBigS',pre:()=>pvRef(1),d:4,a:p=>{const i=4+Math.min(4,Math.floor(p*5));if(G.tool.sel!==i){G.tool.sel=i;render()}},f:()=>`#rbA g[data-sel="${G.tool.sel}"] circle`},
+ {i:'rov-kam',t:'Klepnutím na kámen uvidíš jeho úběr. Číslo je skutečné pořadí na BA: 1 je uprostřed, tady 68 na kraji.',z:'#rovBigS',pre:()=>pvRef(1),d:4,a:p=>{const i=4+Math.min(4,Math.floor(p*5));if(G.tool.sel!==i){G.tool.sel=i;render()}},f:()=>`#rbA g[data-sel="${G.tool.sel}"] circle`},
  {i:'rov-bod',t:'Rovina nástroje se časem mění. Chyť bod a posuň ho na nově naměřenou hodnotu, všechno se hned přepočítá.',z:'NASTROJ',pre:()=>{G.tool.sel=4;pvRef(1)},d:3.5,a:p=>{ui.pt=4;ptSet(4,Math.round(5+p*17));ptFull()},f:()=>[...document.querySelectorAll('#rbA circle[fill="var(--accent)"]')].pop()},
  {i:'rov-nul',t:'„Svalení na 0“ ukáže, jak by to vypadalo s úplně rovným nástrojem. Dalším klepnutím svalení vrátíš.',z:'#rbNul',pre:()=>{ptSet(4,22);ptFull()},d:3,a:p=>{const v=p>.45?0:22;if(G.tool.prof[4]!==v){G.tool.prof=v?[-5,-7,-3,1,22]:[0,0,0,0,0];render()}},f:'#rbNul button'},
  {i:'rov-nak',t:'BA může dosednout i nakřivo. Tady je níž pravá strana: vpravo ubere víc, vlevo míň. Nastavíš to v sekci Náklon BA.',z:'#rovBigS',d:3.5,a:p=>{const v=Math.round(p*36);if(G.tool.nak!==v){G.tool.nak=v;ptFull()}}},
