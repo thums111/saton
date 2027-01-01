@@ -213,13 +213,20 @@ body.fs-rov .tools>[aria-label="Strana"],body.fs-rov .tools>[aria-label="Pohled"
 body.fs-rov .tools button{min-height:34px;min-width:40px;font-size:.95rem}
 body.fs-rov #fullExit{left:auto;right:14px;top:14px;transform:none}
 #rbNul{flex:none}#rbNul button{min-height:32px;padding:2px 11px;font-size:.88rem;white-space:nowrap;border-color:var(--accent);color:var(--accent)}#rbNul button:disabled{opacity:.45}body.fs-rov .panel [data-nul]{display:none}.opseg{flex:none}.opseg button{white-space:nowrap}#rovBigV .opseg button{min-height:32px;padding:2px 10px}#rovBigV .rbA{flex:none;flex-wrap:nowrap}#rovBigV .rbA button{min-height:32px;padding:2px 12px;font-size:.9rem}#rovBigV{min-height:38px}#rbV{flex:1 1 auto;min-width:0}
-@media (min-width:861px){#rovBigT{padding:5px 62px 1px 10px;gap:2px 16px}#rovBigT button{min-height:36px}#rbSide button{padding:1px 11px;line-height:1.1}#rbSide small{font-size:.7rem}.rbR>button{width:52px;height:36px}.rbR input.num{font-size:1.12rem;padding:0;min-height:26px;height:26px}#rbDif{font-size:.72rem;line-height:1.1}.rbO{flex-direction:row;gap:7px}.rbO input.num{min-height:32px;height:32px}
-body.fs-rov .app{grid-template-rows:minmax(0,42%) minmax(0,1fr)}body.fs-rov #fullExit{top:10px;right:12px;width:40px;height:40px;min-height:0;padding:0}#rovBigV{padding:0 12px;min-height:36px}}
-@media (max-width:860px){#rovBigV{flex-wrap:wrap;gap:2px 6px}#rbV{flex:1 1 100%}#rovBigV .rbA{order:3;margin-left:auto;gap:4px}#rovBigV .rbA button{padding:2px 8px;font-size:.82rem}#rovBigV select{width:4.2em;padding-left:6px;padding-right:2px}#rbSide button{padding:3px 7px}#rbSide small{font-size:.68rem;letter-spacing:-.03em}#rovBigT{padding-right:54px}}
+@media (min-width:861px){#rovBigT{padding:5px 12px 1px 10px;gap:2px 16px}#rovBigT button{min-height:36px}#rbSide button{padding:1px 11px;line-height:1.1}#rbSide small{font-size:.7rem}.rbR>button{width:52px;height:36px}.rbR input.num{font-size:1.12rem;padding:0;min-height:26px;height:26px}#rbDif{font-size:.72rem;line-height:1.1}.rbO{flex-direction:row;gap:7px}.rbO input.num{min-height:32px;height:32px}
+body.fs-rov .app{grid-template-rows:minmax(0,47%) minmax(0,1fr)}body.fs-rov #fullExit{top:10px;right:12px;width:40px;height:40px;min-height:0;padding:0}#rovBigV{padding:0 12px;min-height:36px}}
+@media (max-width:860px){#rovBigV{flex-wrap:wrap;gap:2px 6px}#rbV{flex:1 1 100%}#rovBigV .rbA{order:3;margin-left:auto;gap:4px}#rovBigV .rbA button{padding:2px 8px;font-size:.82rem}#rovBigV select{width:4.2em;padding-left:6px;padding-right:2px}#rbSide button{padding:3px 7px}#rbSide small{font-size:.68rem;letter-spacing:-.03em}#rovBigT{padding-right:10px}.app .krB button{flex-direction:column;gap:3px;font-size:.84rem;text-align:center;padding:5px 3px}#krD small{display:block;margin:0!important}}
 body.fs-rov .app .canvasWrap{height:auto;min-height:0;flex:1 1 auto}body.fs-rov .app .stage{min-height:0}
 body.fs-rov .app .body{overflow:auto;flex:1 1 auto;min-height:0}
-@media (max-width:860px) and (orientation:portrait){body.fs-rov .app{display:flex;flex-direction:column;overflow:auto}body.fs-rov .app>*{flex:none!important;min-height:0}body.fs-rov .app .stage{height:240px}body.fs-rov #rovBigS{flex:none;height:clamp(200px,30vh,300px)}body.fs-rov .app .panel{min-height:auto}body.fs-rov .app .body{overflow:visible;flex:none}}
+@media (max-width:860px) and (orientation:portrait){body.fs-rov .app{display:flex;flex-direction:column;overflow:auto}body.fs-rov .app>*{flex:none!important;min-height:0}body.fs-rov .app .stage{height:240px;order:3}body.fs-rov #rovBigS{flex:none;height:clamp(200px,30vh,300px)}body.fs-rov .app .panel{min-height:auto}body.fs-rov .app .body{overflow:visible;flex:none}}
 #rovHdr{cursor:zoom-in}
+.krB{display:flex;gap:6px;margin:0 0 8px;scroll-margin-top:110px}.krB button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:4px 8px;font-size:1rem;font-weight:600;line-height:1.15;white-space:normal;text-align:left}.krB b{flex:none;width:26px;height:26px;line-height:26px;border-radius:50%;text-align:center;background:var(--accent-soft);color:var(--accent);font-size:.95rem}.krB .hot b{background:var(--good);color:#fff}.krB .on{background:var(--accent);border-color:var(--accent);color:#fff}.krB .on b{background:#fff;color:var(--accent)}
+.krH{font-size:1.15rem!important;text-transform:none!important;letter-spacing:0!important;font-family:inherit!important;margin:0 0 4px}.krP{font-size:1rem;line-height:1.45;margin:0 0 8px}.krN{display:flex;gap:8px;margin-top:14px}.krN button{min-height:46px;font-size:1.02rem;padding:6px 16px}.krN .pri{flex:1}
+.krR{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-start;margin-bottom:6px}.krR>.seg{align-self:center}.krR label,.krR>div:last-child{display:flex;flex-direction:column;gap:3px;margin:0;font-weight:600}.krR input.num{width:6.2em;min-height:42px;font-size:1.12rem;text-align:center}.krR input.chybi{border:2px solid var(--accent);background:var(--accent-soft)}.krS{display:flex;gap:6px}.krS button{width:48px;min-height:42px;font-size:1.2rem;padding:0}.krR small{color:var(--muted);font-weight:500}
+#krD{width:100%;text-align:left;min-height:44px;margin:2px 0 8px;font-weight:600;font-size:1rem}#krD small{margin-left:10px;color:var(--muted);font-weight:500;font-size:.82rem}
+#rovKr .krB{margin:0;padding:8px 60px 2px 10px}
+body.fs-rov[data-rk="1"] :is(.rbR,.rbO,.rbA,#rbNul),body.fs-rov[data-rk="2"] #rbNul,body.fs-rov[data-rk="3"] :is(.rbR,.rbO,.rbA){display:none!important}
+body.fs-rov[data-rk="1"] #rovBigV label{display:none}body.fs-rov[data-rk="2"] #rovBigV label{display:none}
 @media (max-width:860px){body.fs-stage .app .canvasWrap,body.fs-stage .app.toolm .canvasWrap{height:auto;min-height:0;flex:1 1 auto}.toprow .tabs{flex:1 0 100%}.app.toolm .canvasWrap{height:32vh;min-height:230px}}
 @media (max-width:400px){.toprow{gap:4px 6px!important}.toprow .seg button{padding-left:9px;padding-right:9px}.tabs button{padding:8px 7px;font-size:1rem}.rfc{min-width:0}#pbody table{font-size:.86rem}}
 /* sbalení ovládání a nástrojů do proužku na hlavní stránce */
@@ -243,7 +250,7 @@ body.sb-p:not(.fs-stage):not(.fs-rov) .sbP{display:flex;align-items:center;justi
   <button id="tKoty" class="on">Kóty</button>
 </header>
 <div class="app">
-  <section id="rovBig" aria-label="Rovina přes celé okno"><div id="rovBigT"></div><div id="rovBigV"><div class="seg opseg" role="group" aria-label="Která strana se brousí"><button data-op="P">1. strana</button><button data-op="K">2. strana</button></div><span id="rbV" aria-live="polite"></span><div class="rbA"><button data-rba="vz"></button><button data-rba="ok" title="Od téhle reference se bude počítat">Nový OK bod</button><button data-rba="z">⟲ Zpět</button><button data-rba="w" class="pri" title="Změní skutečnou referenci ve Vzorku">Do Vzorku</button></div><span id="rbNul"></span><label>Pozic na BA <select id="rbN" aria-label="Kolik pozic na BA zobrazit"></select></label></div><div id="rovBigS"></div></section>
+  <section id="rovBig" aria-label="Rovina přes celé okno"><div id="rovKr"></div><div id="rovBigT"></div><div id="rovBigV"><div class="seg opseg" role="group" aria-label="Která strana se brousí"><button data-op="P">1. strana</button><button data-op="K">2. strana</button></div><span id="rbV" aria-live="polite"></span><div class="rbA"><button data-rba="vz"></button><button data-rba="ok" title="Od téhle reference se bude počítat">Nový OK bod</button><button data-rba="z" title="Vrátí referenci na tvůj OK bod">⟲ Na OK bod</button><button data-rba="w" class="pri" title="Změní skutečnou referenci ve Vzorku">Do Vzorku</button></div><span id="rbNul"></span><label>Pozic na BA <select id="rbN" aria-label="Kolik pozic na BA zobrazit"></select></label></div><div id="rovBigS"></div></section>
   <section class="stage">
     <div class="tools">
       <div class="toolgrip" title="Posuň blok"><button data-mini="tools" title="Zmenšit do proužku" aria-label="Zmenšit do proužku">–</button><span class="gripT">⠿ posuň</span><span class="stripT">Nástroje</span></div>
@@ -400,7 +407,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.id[0]==='P').map(f=>pPlane(D,p
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='17.7';
+const VERSION='17.8';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -739,9 +746,9 @@ function render(){sbSync();opSync();fzSync();jednSync();if(G.mode==='tool')compu
   document.querySelectorAll('[data-op]').forEach(b=>b.classList.toggle('on',b.dataset.op===op()));
   bind();vzDelUI();body.scrollTop=_sc}
 // grafika roviny (#rovVzdy) v žádné sekci není, aby nešla schovat; sekce jdou zavřít klepnutím na nadpis; zavřená ukazuje hodnotu, stav se pamatuje
-const COLOPEN={vz:['Reference','Přepočet korekce','Vývoj'],tool:['Vybraný kámen','Rovina nástroje'],set:['Záloha','Propojit zařízení','Soubor pro ostatní','Maxima']};
-const colVal=n=>{const t=G.tool;return n==='Přepočet korekce'?prP()+' průměru':n==='Reference'?refHead():n==='Maxima'?pct(G.S.mL)+' / '+pct(G.S.mL2):n==='Reference BA'?vysTxt():n==='Náklon BA'?nakTxt():n==='Rovina nástroje'?rovTxt().replace(/^[^:]*: /,''):''};
-function colBoxes(root,g){if(!root)return;for(const b of root.querySelectorAll(':scope > .box')){const h=b.firstElementChild;if(!h||!/^H[23]$/.test(h.tagName))continue;
+const COLOPEN={vz:['Reference','Přepočet korekce','Vývoj'],tool:['Obvodová vlna'],set:['Záloha','Propojit zařízení','Soubor pro ostatní','Maxima']};
+const colVal=n=>{const t=G.tool;return n==='Přepočet korekce'?prP()+' průměru':n==='Reference'?refHead():n==='Maxima'?pct(G.S.mL)+' / '+pct(G.S.mL2):n==='Náklon BA'?nakTxt():''};
+function colBoxes(root,g){if(!root)return;for(const b of root.querySelectorAll(':scope > .box:not(.krok)')){const h=b.firstElementChild;if(!h||!/^H[23]$/.test(h.tagName))continue;
   const n=h.textContent.split(/ [·–] /)[0].trim(),k=g+':'+n,c=G.col&&k in G.col?G.col[k]:!COLOPEN[g].includes(n);
   b.classList.add('col');b.classList.toggle('shut',c);h.dataset.col=k;h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded',String(!c));
   const v=colVal(n);if(v){const s=document.createElement('span');s.className='colv';s.innerHTML=v;h.appendChild(s)}}}
@@ -979,9 +986,9 @@ function rovHlava(){const T=document.getElementById('rovBigT');
   document.getElementById('rbDif').textContent=c?`${umT(c)} · ${c>0?'blíž':'dál'}`:a==null?'zatím jen posun':'jsi na OK bodu';document.getElementById('rbCnt').innerHTML=okHTML();
   T.querySelectorAll('[data-rsd]').forEach(b=>{const k=b.dataset.rsd,q=(G.okRef||{})[k];b.classList.toggle('on',k===side());b.lastChild.textContent=k===side()?(a==null?'bez OK bodu':refT(a)):q==null?'bez OK bodu':refT(r3(q+(((G.tool.sd||{})[k]||{}).ref||0)/1000))});
   const v=op()==='P'||fz()?null:vzD()[side()].ref;const nev=(k,x)=>document.querySelector(`[data-rba="${k}"]`).hidden=!!x;nev('z',!c);nev('ok',!c||a==null);const q=document.querySelector('[data-rba="vz"]');q.hidden=a!=null||v==null;q.textContent=v==null?'':`Vzít ${refT(v)} ze Vzorku`;nev('w',op()==='P'||fz()||a==null||v===a);
-  document.getElementById('rbV').innerHTML=(a==null?'<b style="color:var(--accent)">Nejdřív urči svůj OK bod:</b> referenci, při které jsou kameny podle tebe dobré. ':rovVeta());const s=document.getElementById('rbN');if(!s.options.length){s.innerHTML=NSH.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');s.onchange=()=>setNShow(s.value)}s.value=String(G.tool.nShow)}
-document.addEventListener('change',e=>{if(e.target.id!=='rbOk')return;const x=refIn(e.target);if(x===null)zrusOk();else if(x&&x!==okRef())setOk(x);save();setTimeout(rovHlava,0)});
-document.addEventListener('change',e=>{if(e.target.id!=='rbAbs')return;const v=refIn(e.target);if(v===null)setTRef(0);else if(v){if(okRef()==null)return;if(Math.abs(v-okRef())>.1)alert('To je víc než '+tLen(100)+' od OK bodu '+refT(okRef())+'. Jestli jedeš jiný sortiment nebo BA, změň nejdřív Můj OK bod.');else setTRef((v-okRef())*1000)}save();setTimeout(rovHlava,0)});
+  document.getElementById('rbV').innerHTML=(a==null?''+(rk()===1?'Zapiš rovinu nástroje. Pak půjdeš na krok 2.':'<b style="color:var(--accent)">Nejdřív urči svůj OK bod:</b> referenci, při které jsou kameny podle tebe dobré. ')+'':rovVeta());const s=document.getElementById('rbN');if(!s.options.length){s.innerHTML=NSH.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');s.onchange=()=>setNShow(s.value)}s.value=String(G.tool.nShow)}
+document.addEventListener('change',e=>{if(!/^(rb|k)Ok$/.test(e.target.id))return;const x=refIn(e.target);if(x===null)zrusOk();else if(x&&x!==okRef())setOk(x);save();setTimeout(render,0)});
+document.addEventListener('change',e=>{if(!/^(rb|k)Abs$/.test(e.target.id))return;const v=refIn(e.target);if(v===null)setTRef(0);else if(v){if(okRef()==null)return;if(Math.abs(v-okRef())>.1)alert('To je víc než '+tLen(100)+' od OK bodu '+refT(okRef())+'. Jestli jedeš jiný sortiment nebo BA, změň nejdřív Můj OK bod.');else setTRef((v-okRef())*1000)}save();setTimeout(render,0)});
 document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('[data-mxf],.baSvg');if(!q)return;
   if(q.dataset.mxf!=null)G.mxF=q.dataset.mxf==='1';
   else{const c=q.firstElementChild.getBoundingClientRect(),x=((e.clientX-c.left)/c.width*200-100)/72,n=toolN();G.tool.sel=Math.max(0,Math.min(n-1,Math.round((x+1)/2*(n-1))))}
@@ -999,6 +1006,7 @@ function baUseky(X,y,e,fs){const N=Math.max(1,Math.min(5000,Math.round(+G.tool.n
     const s=w>tx.length*fs*.6?tx:w>String(n).length*fs*.62?String(n):'';if(s)t+=`<text x="${X(m).toFixed(1)}" y="${(y(m)-9).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${o.c}" stroke="var(--paper)" stroke-width="4" paint-order="stroke">${s}</text>`});
   return `<g id="baCara">${q}${t}</g>`}
 function drawRovBig(){const box=document.getElementById('rovBigS');if(!box||!document.body.classList.contains('fs-rov'))return;
+  document.getElementById('rovKr').innerHTML=krokBar();document.body.dataset.rk=rk();
   document.getElementById('rbNul').innerHTML=nulB();
   if(!box.firstChild)box.innerHTML='<div id="rbA"></div><div id="rbH"></div><div id="ptbar"></div>';
   rovHlava();const w=box.clientWidth,h=box.clientHeight;if(w<50||h<50)return;
@@ -1185,7 +1193,7 @@ function toolLive(){const q=s=>document.querySelector(s),n=toolN(),sel=toolSel()
     const mk=q('#tmk'+i);if(mk){mk.setAttribute('stroke',c);mk.setAttribute('fill',on?c:'var(--paper)');}
     const ch=q('#tchip'+i);if(ch){ch.style.borderColor=c;ch.style.background=on?c:'var(--paper)';ch.style.color=on?'#fff':'var(--ink)';}
     const cv=q('#tchv'+i);if(cv)cv.textContent=chV(rm)+(bad?'✗':'✓');}
-  const mt=q('#toolMtbl');if(mt)mt.innerHTML=mtblHTML();const ok=q('#okRead');if(ok)ok.innerHTML=okHTML();document.querySelectorAll('.okRead2').forEach(e=>e.innerHTML=okHTML());const vr=q('#vysRead');if(vr)vr.innerHTML=vysTxt();const nr=q('#nakRead');if(nr)nr.innerHTML=nakRead();drawRovBig();}
+  const mt=q('#toolMtbl');if(mt)mt.innerHTML=mtblHTML();const ok=q('#okRead');if(ok)ok.innerHTML=okHTML();document.querySelectorAll('.okRead2').forEach(e=>e.innerHTML=okHTML());const vr=q('#vysRead');if(vr)vr.innerHTML=vysTxt();const nr=q('#nakRead');if(nr)nr.innerHTML=nakRead();krokLive();drawRovBig();}
 const nakRead=()=>`<b style="color:var(--ink)">${nakTxt()}</b> ${nakDeg()}`;
 function holdRepeat(el,tick,stop){let to,iv,k=0;
   const go=()=>{tick();},begin=e=>{e.preventDefault();k=0;go();
@@ -1222,7 +1230,21 @@ const rovU=()=>{const t=G.tool;return Math.round((t.runit==='mm'?(+t.rov||0)*100
 const setH='<b>Píšeš v setinách: 5 = 0,05 mm.</b> <b id="mstE" class="badval" role="alert"></b>';
 // přečte pole v setinách: číslo v µm, null = prázdné, undefined = nejde zapsat
 const setIn=i=>{const er=document.querySelectorAll('#mstE'),tx=i.value.trim(),v=mstN(tx),moc=v!=null&&Math.abs(v)>200;er.forEach(x=>x.textContent=moc?'Nejvýš 20 setin (0,20 mm), číslo jsem nezapsal.':'');return !tx?null:v==null||moc?undefined:v};
-function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
+// ---- tři kroky Roviny: 1 zapiš rovinu, 2 reference a OK bod, 3 výsledek; G.rk = otevřený krok, G.rd = otevřené Další nastavení ----
+const KROKY=['Rovina nástroje','Reference a OK bod','Co to udělá'];
+const krHot=k=>k===1?(G.tool.prOn?(G.tool.prof||[]).some(v=>v!=null):!!+G.tool.rov):k===2?okRef()!=null:false;
+const rk=()=>[1,2,3].includes(G.rk)?G.rk:!krHot(1)?1:!krHot(2)?2:3; // dokud si člověk nevybere, otevře se první nehotový
+const krokBar=()=>`<div class="krB" role="group" aria-label="Kroky">${KROKY.map((n,i)=>{const k=i+1;return `<button data-rk="${k}" class="${rk()===k?'on':krHot(k)?'hot':''}"${rk()===k?' aria-current="step"':''}><b>${krHot(k)&&rk()!==k?'✓':k}</b><span>${n}</span></button>`}).join('')}</div>`;
+const krokVeta=()=>okRef()==null?'<b style="color:var(--accent)">Chybí tvůj OK bod.</b> Bez něj appka neví, při jaké referenci jsou kameny dobré. <button data-rk="2" style="margin-left:4px">Doplnit</button>':rovVeta();
+const krokDif=()=>{const c=+G.tool.ref||0;return c?`${umT(c)} · ${c>0?'blíž':'dál'}`:okRef()==null?'nejdřív zapiš OK bod':'jsi na OK bodu'};
+const krokAbs=()=>{const c=+G.tool.ref||0,a=rAbs();return a==null?(c>0?'+':c<0?'−':'')+fmt(Math.abs(c)/1000,3):refT(a)};
+const krokRef=()=>`<div class="krR"><div class="seg" role="group" aria-label="Sekce">${['A','B'].map(k=>`<button data-rsd="${k}" class="${k===side()?'on':''}">Sekce ${k}</button>`).join('')}</div>
+    <label><span>Můj OK bod</span><input class="num${okRef()==null?' chybi':''}" id="kOk" value="${okRef()==null?'':refT(okRef())}" inputmode="decimal" autocomplete="off" aria-label="Můj OK bod"></label>
+    <div><span>Reference teď</span><div class="krS"><button data-rfs="-1" aria-label="o mikron dál">−</button><input class="num" id="kAbs" value="${krokAbs()}" inputmode="decimal" autocomplete="off" aria-label="Reference"${okRef()==null?' disabled':''}><button data-rfs="1" aria-label="o mikron blíž">+</button></div><small id="kDif">${krokDif()}</small></div></div>`;
+function krokLive(){const a=document.getElementById('kAbs'),d=document.getElementById('kDif'),v=document.getElementById('krV');if(a&&a!==document.activeElement)a.value=krokAbs();if(d)d.textContent=krokDif();if(v)v.innerHTML=krokVeta()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rk],[data-rkd]');if(!b||PV)return;if(b.dataset.rkd)G.rd=!G.rd;else{G.rk=+b.dataset.rk;ui.pt=null}save();render();
+  if(b.dataset.rkd){const q=document.getElementById('krD');if(q&&G.rd)q.scrollIntoView({block:'start'})}else if(!document.body.classList.contains('fs-rov')){const q=document.querySelector('.krB');if(q)q.scrollIntoView({block:'nearest'})}});
+function toolTab(){const fsr=document.body.classList.contains('fs-rov'),t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
   const mm=toolOuterMm(),fm=(x,d)=>fmt(x,d).replace('.',','),stp=t.runit==='mm'?0.01:1;
   const sMax=t.runit==='mm'?0.2:200,sStep=t.runit==='mm'?0.005:1;
   const seg=(id,opts,cur)=>`<div class="seg" data-tseg="${id}">${opts.map(o=>`<button data-v="${o[0]}" class="${String(cur)===String(o[0])?'on':''}">${o[1]}</button>`).join('')}</div>`;
@@ -1243,33 +1265,38 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
   return `${document.body.classList.contains('fs-rov')?'':`<div class="row" style="margin:0 0 8px;align-items:center;gap:10px"><div class="seg opseg" role="group" aria-label="Která strana se brousí"><button data-op="P">1. strana</button><button data-op="K">2. strana</button></div><span class="muted" style="font-size:.82rem">${fz()?`malé fazetky · délka má být ${pct(mxL0(op()))} ± ${pct(mxTol(op()))}`:op()==='P'?`z kuličky · nástroj 1 · úběr má být ${Ln(G.S.cut1)} ± ${Lm(G.tol.h)}`:'po přetmelení · nástroj 2 · vzorek'}</span></div>`}${G.S.mx?`<div class="row" style="margin:0 0 8px;align-items:center;gap:10px"><span class="muted" style="font-size:.82rem">Brousí se</span><div class="seg"><button data-mxf="0" class="${fz()?'':'on'}">9 velkých</button><button data-mxf="1" class="${fz()?'on':''}">6 malých</button></div></div>`:''}<div id="rovVzdy" style="margin-bottom:8px">
     ${document.body.classList.contains('fs-rov')?'':'<button id="rovFull" class="pri" style="width:100%;min-height:42px;font-size:1.08rem;font-weight:800">⛶ Rovina přes celé okno</button>'}
     <div id="rovHdr" title="Klepni – přes celé okno" style="text-align:center;font-size:.9rem;margin:6px 0 2px;padding:4px 6px;background:var(--accent-soft);border-radius:7px">${rovLabel()}</div></div>
-  <div class="box"><h3>Vybraný kámen · ${kName(sel)}${kName(sel)==='1 střed'?'':' ze '+kKraj()}</h3>
-    <div class="row chipsR" style="flex-wrap:nowrap;gap:4px">${chips}</div>
-    <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px"><div class="baSvg" style="flex:0 0 auto;cursor:pointer" title="Klepni na kámen">${svg}</div><div id="toolMtbl" style="flex:1 1 230px;min-width:0">${mtbl}</div></div>
-    ${t.prOn?'':'<div class="muted" style="text-align:center;font-size:.72rem;margin-top:3px">A = záporné svalení · V = kladné svalení</div>'}</div>
-  <div class="box"><h3>Rovina nástroje · střed = 0</h3>
-    <div class="row" style="gap:6px">${seg('prOn',[['3','Ze 3 míst'],['1','Body'],['0','Jen kraj']],t.prOn?t.m3?'3':'1':'0')}${t.prOn?'<span class="muted">mm</span>':''}${nulB()}</div>
+  ${fsr?'':krokBar()}
+  <div class="box krok"><h3 class="krH">${rk()}. ${KROKY[rk()-1]}</h3>
+  ${rk()===1?`<p class="krP">Zapiš, co jsi na nástroji naměřil.${op()==='P'?' Brousí se 1. strana, tedy nástroj 1.':' Brousí se 2. strana, tedy nástroj 2.'} Graf se hned překreslí.</p>
+    <div class="row" style="gap:6px">${seg('prOn',[['3','Ze 3 míst'],['1','Body'],['0','Jen kraj']],t.prOn?t.m3?'3':'1':'0')}${t.prOn?'<span class="muted">mm</span>':''}</div>
     ${t.prOn&&t.m3?mistTab():t.prOn?`<div class="profG"><div><span>střed</span><input class="num" value="0" disabled aria-label="střed"></div>${[0,1,2,3,4].map(i=>`<div><span>${i===4?'5. kraj':(i+1)+'. bod'}</span><input class="num" data-prof="${i}" value="${profVal(i)}" inputmode="decimal" autocomplete="off" aria-label="bod ${i+1}"></div>`).join('')}</div>
     <div class="muted" style="font-size:.78rem">${setH} Platí pro obě sekce. Od středu ke kraji, body stejně daleko od sebe. + je výš (brousí víc), − je níž. Měříš jen 4 body? Poslední nech prázdný.</div>`:`
     <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><button class="pm" data-trov="-1" title="−1 µm">−</button><input class="num" data-tnum="rov" value="${mstT(rovU())}" inputmode="decimal" autocomplete="off" style="flex:0 0 5em"><button class="pm" data-trov="1" title="+1 µm">+</button><span class="muted">mm</span><span class="note" id="rovRead" style="margin:0;font-size:.88rem">= <b style="color:var(--ink)">${umV0(rovU())} µm</b></span><span class="muted" style="font-size:.78rem">±1 µm</span></div>
     <div class="row" style="gap:8px;align-items:center;margin-top:6px"><span class="muted" style="font-family:var(--f-mono);font-size:.78rem">−${sMax}</span><input type="range" data-tslider min="${-sMax}" max="${sMax}" step="${sStep}" value="${t.rov}" style="flex:1"><span class="muted" style="font-family:var(--f-mono);font-size:.78rem">+${sMax}</span></div>
     <div class="muted" style="font-size:.78rem">${setH} Kraj je o tolik výš (+), nebo níž (−) než střed.</div>`}
-    ${vlnaRow()}
-    <div class="row" style="gap:8px;align-items:center;margin-top:6px;justify-content:flex-end"><button class="rfn" data-nn="1" style="margin-right:auto">🔧 Nový nástroj</button><label style="display:flex;gap:8px;align-items:center;margin:0"><span class="muted" style="font-size:.8rem">Výlisků na BA</span><input class="num" data-tnum="nPieces" value="${t.nPieces}" inputmode="numeric" step="1" style="flex:0 0 4.5em;width:4.5em"></label></div>
-    ${document.body.classList.contains('fs-rov')?'':`<div class="row nshow" style="gap:8px;align-items:center;margin-top:6px;justify-content:flex-end"><span class="muted" style="font-size:.8rem">Zobrazit pozic na BA</span>${seg('nShow',NSH,t.nShow)}</div>`}</div>
-  ${kamBox()}
-  <div class="box"><h3>Reference BA · sekce ${side()}${G.S.mx?fz()?' · malé fazetky':' · velké fazety':''}</h3>
-    <div class="row" style="gap:6px;align-items:center"><button class="pm" data-tstep="ref|-1" title="dál o 1 µm" aria-label="dál">−</button><input class="num" data-tin="ref" value="${kVal('ref')}" inputmode="decimal" aria-label="Reference BA" style="flex:0 0 4.4em"><button class="pm" data-tstep="ref|1" title="blíž o 1 µm" aria-label="blíž">+</button><span class="muted">${t.runit==='mm'?'mm':'µm'}</span><button class="z0" data-tzero="ref" title="Zpět na nulu" aria-label="Zpět na nulu">⟲</button><b id="vysRead" style="font-size:.88rem">${vysTxt()}</b></div>
+    <label style="display:flex;gap:8px;align-items:center;margin:10px 0 0"><span>Kolik výlisků je na BA</span><input class="num" data-tnum="nPieces" value="${t.nPieces}" inputmode="numeric" step="1" style="flex:0 0 4.5em;width:4.5em"></label>
+    `:rk()===2?`<p class="krP"><b>Můj OK bod</b> je reference, při které jsou kameny podle tebe dobré. Zapiš ji${fsr?' nahoře':''} jen jednou. Pak tlačítky − a + zkoušej, co udělá změna.</p>
+    ${fsr?'':krokRef()}
     <div class="row" style="gap:8px;align-items:center;margin-top:6px;flex-wrap:nowrap"><span class="muted" style="font-size:.78rem">dál</span><input type="range" data-tsl="ref" min="-100" max="100" step="1" value="${+t.ref||0}" style="flex:1;min-width:0" aria-label="Reference BA"><span class="muted" style="font-size:.78rem">blíž</span></div>
-    <div class="okRead2" style="font-size:1.02rem">${okHTML()}</div>
-    <div class="row"><button id="vysBest" class="pri">Najít nejlepší referenci</button></div>
-    <div class="muted" style="font-size:.78rem">${op()==='P'||fz()?'Blíž (+) = ubere víc, úběr je větší. Dál (−) = ubere míň, úběr je menší.':'Blíž (+) = ubere víc, kameny jsou menší. Dál (−) = ubere míň, kameny jsou větší.'}</div></div>
-  <div class="box"><h3>Náklon BA · sekce ${side()}</h3>
+    <div class="muted" style="font-size:.85rem">${op()==='P'||fz()?'Blíž (+) = ubere víc, úběr je větší. Dál (−) = ubere míň, úběr je menší.':'Blíž (+) = ubere víc, kameny jsou menší. Dál (−) = ubere míň, kameny jsou větší.'}</div>
+    <div class="row" style="margin-top:8px"><button id="vysBest">Najít nejlepší referenci</button></div>
+    `:`<p class="krP" id="krV">${krokVeta()}</p>
+    <div style="margin:8px 0 2px"><b>Vybraný kámen: ${kName(sel)}${kName(sel)==='1 střed'?'':' ze '+kKraj()}</b> <span class="muted" style="font-size:.85rem">jiný vybereš klepnutím</span></div>
+    <div class="row chipsR" style="flex-wrap:nowrap;gap:4px">${chips}</div>
+    <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px"><div class="baSvg" style="flex:0 0 auto;cursor:pointer" title="Klepni na kámen">${svg}</div><div id="toolMtbl" style="flex:1 1 230px;min-width:0">${mtbl}</div></div>
+    ${t.prOn?'':'<div class="muted" style="text-align:center;font-size:.72rem;margin-top:3px">A = záporné svalení · V = kladné svalení</div>'}
+        ${document.body.classList.contains('fs-rov')?'':`<div class="row nshow" style="gap:8px;align-items:center;margin-top:6px;justify-content:flex-end"><span class="muted" style="font-size:.8rem">Zobrazit pozic na BA</span>${seg('nShow',NSH,t.nShow)}</div>`}
+    ${fsr?'':`<div class="row" style="margin-top:8px">${nulB().replace('margin-left:auto','')}</div>`}`}
+  <div class="krN">${rk()>1?`<button data-rk="${rk()-1}">◂ Zpět</button>`:''}${rk()<3?`<button data-rk="${rk()+1}" class="pri">Dál: ${KROKY[rk()]} ▸</button>`:''}</div></div>
+  <button id="krD" data-rkd="1" aria-expanded="${!!G.rd}">${G.rd?'▾':'▸'} Další nastavení<small>${op()==='P'&&!fz()?'náklon BA, kamera, vlna, nový nástroj':'náklon BA, vlna, nový nástroj'}</small></button>
+  ${G.rd?`  <div class="box"><h3>Náklon BA · sekce ${side()}</h3>
     <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><button class="pm" data-tstep="nak|-1" title="levá níž" aria-label="levá níž">−</button><input class="num" id="nakIn" data-tin="nak" value="${kVal('nak')}" inputmode="decimal" aria-label="Náklon BA" style="flex:0 0 4.4em"><button class="pm" data-tstep="nak|1" title="pravá níž" aria-label="pravá níž">+</button><span class="muted">${t.runit==='mm'?'mm':'µm'}</span><button class="z0" data-tzero="nak" title="Srovnat BA" aria-label="Srovnat BA">⟲</button><span class="muted" id="nakRead" style="font-size:.84rem">${nakRead()}</span></div>
     <div class="row" style="gap:8px;align-items:center;margin-top:6px;flex-wrap:nowrap"><span class="muted" style="font-size:.78rem">levá níž</span><input type="range" data-tsl="nak" min="-200" max="200" step="1" value="${+t.nak||0}" style="flex:1;min-width:0"><span class="muted" style="font-size:.78rem">pravá níž</span></div>
     <div class="muted" style="font-size:.78rem">Rozdíl výšky mezi levým a pravým krajem BA. Nižší strana brousí víc, vyšší míň, střed se nemění.</div></div>
-  <div class="row" style="justify-content:flex-end"><button id="metodBtn" style="font-weight:700">📄 Metodika</button></div>
-  ${ui.metod?methodHTML():''}`;
+  ${kamBox()}
+  <div class="box"><h3>Obvodová vlna</h3>${vlnaRow().replace('<b>Obvodová vlna</b>','')}</div>
+  <div class="row" style="justify-content:space-between"><button class="rfn" data-nn="1">🔧 Nový nástroj</button><button id="metodBtn" style="font-weight:700">📄 Metodika</button></div>
+  ${ui.metod?methodHTML():''}`:''}`;
 }
 // ---------- trénink ----------
 function newTrain(){const o={...G.trOpt,P:part()!=='K',K:part()!=='P'},s=G.S.D/1.8/1000,p=blank(),truth=[],used=new Set();
@@ -1415,7 +1442,7 @@ function facStateTr(id){const v=(tr.pc.e[id]||0),t=facTol(id);return v>t?'mala':
 // ---------- vlastní malý číselník na tabletu a mobilu (klávesnice systému se neotevře) ----------
 const KP=matchMedia('(any-pointer:coarse)').matches&&!/Windows|Macintosh/.test(navigator.userAgent);
 // velikost jednoho kroku podle toho, co pole měří
-function numStep(i){const d=i.dataset;if(d.tin||d.prk||i.id==='vlnaIn'||i.id==='vlnaMax')return G.tool.runit==='mm'?.001:1;if(d.mx)return d.mx[0]==='l'||um()?1:.001;if(d.val||d.len)return um()?1:.001;if(d.num)return .05;if(d.vrch)return .1;if(i.id==='selD')return .01;if(d.vzr||d.vzr0||i.id==='rbAbs'||i.id==='rbOk')return .001;return 1}
+function numStep(i){const d=i.dataset;if(d.tin||d.prk||i.id==='vlnaIn'||i.id==='vlnaMax')return G.tool.runit==='mm'?.001:1;if(d.mx)return d.mx[0]==='l'||um()?1:.001;if(d.val||d.len)return um()?1:.001;if(d.num)return .05;if(d.vrch)return .1;if(i.id==='selD')return .01;if(d.vzr||d.vzr0||/^(rb|k)(Abs|Ok)$/.test(i.id))return .001;return 1}
 // pole, kam se píše i záporné číslo; rovina nástroje se píše v setinách
 const setPole=i=>!!(i.dataset.mst||i.dataset.prof!=null||i.dataset.tnum==='rov'),sgPole=i=>setPole(i)||!!(i.dataset.prk||i.dataset.tin||i.dataset.val);
 function numMove(i,dir){if(setPole(i)){i.value=mstT(Math.max(-200,Math.min(200,(mstN(i.value)||0)+dir*10)))||'0';i._sg=true;i._ch=false;return}
@@ -1576,23 +1603,24 @@ const PRUV=[
  {i:'kam-kat',part:'K',t:'Vada z katalogu: vybereš, kde vzniká a která to je. Uvidíš popis a návod, většinu vad i přímo na kameni.',z:'#pbody details:has(#catSec)',pre:()=>{const s=G.catalog.find(x=>x.items.length);if(s){ui.catSec=s.id;ui.catDef=s.items[0].id}pvE({pol:{K1:'nedolesteno'}},'K1')}},
  {i:'kam-kon',part:'K',t:RO?'To je všechno. Klepej na fazety a prohlížej si kámen, nic nepokazíš.':'To je všechno. Zkoušej, nic nepokazíš. „Vše vynulovat“ dole v panelu vrátí dobrý kámen.',z:null}]},
 {id:'rov',n:'1. strana: Rovina a BA',l:'rov',st:pvPrvni,k:[
- {i:'str-1',t:'1. strana se brousí z kuličky na nástroji 1. Má svoji rovinu, dva BA, reference i OK body.',z:'#rovBigV .opseg'},
- {i:'rov-ba',t:'Nahoře je BA (přípravek) s kameny, pod ním brusný nástroj. Uprostřed je střed 0, doleva i doprava je to stejné.',z:'#rovBigS'},
- {i:'rov-sek',t:'Na jednom nástroji jsou dva BA: sekce A a B. Rovinu mají společnou, referenci, OK bod a náklon má každá svoje.',z:'#rbSide'},
- {i:'rov-nas',t:'Nástroj nikdy není úplně rovný. Bílé body jsou naměřené hodnoty od středu ke kraji.',z:'NASTROJ'},
- {i:'rov-mist',l:'pan',t:'Rovinu změříš na 3 místech nástroje, od vnitřního kraje ven. Píšeš v setinách, 5 = 0,05 mm. Z každého sloupce platí nejvyšší číslo, to kámen dobrousí. Hned ho vidíš v grafice.',z:'.mst',pre:()=>{G.tool.m3=true;G.tool.mist=[[null,null,null,null],[null,null,null,null],[null,null,null,null]];render()},d:4,a:p=>{const V=[[-4,-6,-1,6],[-6,-8,-4,3],[-5,-7,-4,6]],n=Math.floor(p*12.01);if(PV.dal===n)return;PV.dal=n;G.tool.mist=V.map((x,m)=>x.map((v,i)=>m*4+i<n?v:null));mistDo();render()}},
+ {i:'str-1',kr:1,t:'1. strana se brousí z kuličky na nástroji 1. Má svoji rovinu, dva BA, reference i OK body.',z:'#rovBigV .opseg'},
+ {i:'rov-kroky',kr:1,t:'Nahoře jsou tři kroky: zapíšeš rovinu, nastavíš referenci a OK bod a podíváš se, co to udělá. Jdi po nich zleva doprava.',z:'#rovKr .krB'},
+ {i:'rov-ba',kr:1,t:'Nahoře je BA (přípravek) s kameny, pod ním brusný nástroj. Uprostřed je střed 0, doleva i doprava je to stejné.',z:'#rovBigS'},
+ {i:'rov-sek',kr:2,t:'Na jednom nástroji jsou dva BA: sekce A a B. Rovinu mají společnou, referenci, OK bod a náklon má každá svoje.',z:'#rbSide'},
+ {i:'rov-nas',kr:1,t:'Nástroj nikdy není úplně rovný. Bílé body jsou naměřené hodnoty od středu ke kraji.',z:'NASTROJ'},
+ {i:'rov-mist',kr:1,l:'pan',t:'Rovinu změříš na 3 místech nástroje, od vnitřního kraje ven. Píšeš v setinách, 5 = 0,05 mm. Z každého sloupce platí nejvyšší číslo, to kámen dobrousí. Hned ho vidíš v grafice.',z:'.mst',pre:()=>{G.tool.m3=true;G.tool.mist=[[null,null,null,null],[null,null,null,null],[null,null,null,null]];render()},d:4,a:p=>{const V=[[-4,-6,-1,6],[-6,-8,-4,3],[-5,-7,-4,6]],n=Math.floor(p*12.01);if(PV.dal===n)return;PV.dal=n;G.tool.mist=V.map((x,m)=>x.map((v,i)=>m*4+i<n?v:null));mistDo();render()}},
  {i:'rov-bar',t:'BA je zelený tam, kde jsou kameny OK, a červený tam, kde jsou mimo toleranci. U každého úseku je počet kusů.',z:'#rovBigS',pre:()=>pvRef(14)},
  {i:'str-ub',t:'1. strana se posuzuje podle úběru, vzorek se z ní nebere. Proto tu čteš moc a málo ubráno.',z:'#rbCnt',pre:()=>pvRef(14)},
- {i:'rov-ok',t:'OK bod je reference, při které jsou kameny dobré. Určuje ho člověk, ne appka.',z:'.rbO'},
- {i:'rov-bliz',t:'Dáme BA blíž k nástroji, po 1 mikronu. Nástroj ubere víc.',z:'.rbR',d:4,a:p=>pvRef(Math.round(p*14)),f:'[data-rfs="1"]'},
- {i:'rov-veta',t:'Moc ubráno je nejdřív na krajích, protože tam je nástroj nejvýš. Tahle věta to vždycky řekne.',z:'#rbV',pre:()=>pvRef(14)},
- {i:'rov-dal',t:'A opačně: BA dál od nástroje. Ubere se míň a přibývá málo ubraných kamenů.',z:'.rbR',pre:()=>pvRef(14),d:4.5,a:p=>pvRef(Math.round(14-p*24)),f:'[data-rfs="-1"]'},
+ {i:'rov-ok',kr:2,t:'OK bod je reference, při které jsou kameny dobré. Určuje ho člověk, ne appka.',z:'.rbO'},
+ {i:'rov-bliz',kr:2,t:'Dáme BA blíž k nástroji, po 1 mikronu. Nástroj ubere víc.',z:'.rbR',d:4,a:p=>pvRef(Math.round(p*14)),f:'[data-rfs="1"]'},
+ {i:'rov-veta',kr:2,t:'Moc ubráno je nejdřív na krajích, protože tam je nástroj nejvýš. Tahle věta to vždycky řekne.',z:'#rbV',pre:()=>pvRef(14)},
+ {i:'rov-dal',kr:2,t:'A opačně: BA dál od nástroje. Ubere se míň a přibývá málo ubraných kamenů.',z:'.rbR',pre:()=>pvRef(14),d:4.5,a:p=>pvRef(Math.round(14-p*24)),f:'[data-rfs="-1"]'},
  {i:'rov-kam',t:'Klepnutím na kámen uvidíš jeho úběr. Číslo je skutečné pořadí na BA: 1 je uprostřed, tady 68 na kraji.',z:'#rovBigS',pre:()=>pvRef(1),d:4,a:p=>{const i=4+Math.min(4,Math.floor(p*5));if(G.tool.sel!==i){G.tool.sel=i;render()}},f:()=>`#rbA g[data-sel="${G.tool.sel}"] circle`},
- {i:'rov-bod',t:'Rovina nástroje se časem mění. Chyť bod a posuň ho na nově naměřenou hodnotu, všechno se hned přepočítá.',z:'NASTROJ',pre:()=>{G.tool.sel=4;pvRef(1)},d:3.5,a:p=>{ui.pt=4;ptSet(4,Math.round(5+p*17));ptFull()},f:()=>[...document.querySelectorAll('#rbA circle[fill="var(--accent)"]')].pop()},
+ {i:'rov-bod',kr:1,t:'Rovina nástroje se časem mění. Chyť bod a posuň ho na nově naměřenou hodnotu, všechno se hned přepočítá.',z:'NASTROJ',pre:()=>{G.tool.sel=4;pvRef(1)},d:3.5,a:p=>{ui.pt=4;ptSet(4,Math.round(5+p*17));ptFull()},f:()=>[...document.querySelectorAll('#rbA circle[fill="var(--accent)"]')].pop()},
  {i:'rov-nul',t:'„Svalení na 0“ ukáže, jak by to vypadalo s úplně rovným nástrojem. Dalším klepnutím svalení vrátíš.',z:'#rbNul',pre:()=>{ptSet(4,22);ptFull()},d:3,a:p=>{const v=p>.45?0:22;if(G.tool.prof[4]!==v){G.tool.prof=v?[-5,-7,-3,1,22]:[0,0,0,0,0];render()}},f:'#rbNul button'},
- {i:'rov-nak',t:'BA může dosednout i nakřivo. Tady je níž pravá strana: vpravo ubere víc, vlevo míň. Nastavíš to v sekci Náklon BA.',z:'#rovBigS',d:3.5,a:p=>{const v=Math.round(p*36);if(G.tool.nak!==v){G.tool.nak=v;ptFull()}}},
+ {i:'rov-nak',t:'BA může dosednout i nakřivo. Tady je níž pravá strana: vpravo ubere víc, vlevo míň. Nastavíš to v Dalším nastavení.',z:'#rovBigS',d:3.5,a:p=>{const v=Math.round(p*36);if(G.tool.nak!==v){G.tool.nak=v;ptFull()}}},
  {i:'rov-kon',t:'To je všechno. Appka jen ukáže, co se stane. Kdy zasáhnout a kdy nechat být, rozhoduje člověk.',z:null}]},
-{id:'str',n:'1. strana: kamera',l:'pan',st:pvPrvni,k:[
+{id:'str',rd:1,n:'1. strana: kamera',l:'pan',st:pvPrvni,k:[
  {i:'kam-vloz',t:'Kameny z kamery: sem vložíš z Excelu sloupec s výškou nebo úběrem, zleva doprava podle BA.',z:'#kamI'},
  {i:'kam-graf',t:'Každá tečka je jeden kámen. Modrá čára je svalení nástroje, oranžová náklon BA. Tohle jsou vymyšlená data.',z:()=>document.querySelector('#pbody svg[aria-label="Kameny z kamery"]'),pre:()=>pvKam()},
  {i:'kam-rozb',t:'Appka je od sebe oddělí a řekne, kolik dělá svalení a kolik náklon.',z:()=>document.querySelector('#pbody svg[aria-label="Kameny z kamery"]').closest('.box').querySelector('table'),pre:()=>pvKam()},
@@ -1600,8 +1628,8 @@ const PRUV=[
  {i:'kam-sim',t:'„Zadat do simulace“ přenese svalení a náklon do Roviny. Reference a OK bod zůstanou, jak jsou.',z:'[data-kam="sim"]',pre:()=>pvKam()},
  {i:'kam-kon2',t:'To je všechno. Výsledky jsou výpočet, vždycky je porovnej se skutečně změřenými kameny.',z:null}]},
 {id:'vz',n:'2. strana, vzorek a nový nástroj',l:'pan',st:()=>{G.mode='tool';ui.tab='vz';const q=new Date(),w=()=>[null,null,null,null];G.vzD={A:{w:w(),ref:12.345,ref0:12.345,rs:12.345,log:[]},B:{w:w(),ref:12.41,ref0:12.41,rs:12.41,log:[]},note:'',day:`${q.getFullYear()}-${q.getMonth()+1}-${q.getDate()}`,last:+q};G.vz=pvVz(5);G.okRef={A:12.345,B:12.41};G.kor=[];G.prK=5},k:[
- {i:'vz-2',l:'rov',tab:'main',t:'Po přetmelení se brousí 2. strana na nástroji 2. Má zase svoji rovinu, dva BA, reference i OK body.',z:'#rovBigV .opseg'},
- {i:'vz-prum',l:'rov',tab:'main',t:'Tady rozhoduje průměr. BA blíž (+) = menší kámen, BA dál (−) = větší kámen.',z:'#rbCnt',d:5,a:p=>pvRef(Math.round(p<.5?p*18:9-(p-.5)*36)),f:()=>`[data-rfs="${G.tool.ref>=9||PV.dal?(PV.dal=1,-1):1}"]`},
+ {i:'vz-2',kr:1,l:'rov',tab:'main',t:'Po přetmelení se brousí 2. strana na nástroji 2. Má zase svoji rovinu, dva BA, reference i OK body.',z:'#rovBigV .opseg'},
+ {i:'vz-prum',kr:2,l:'rov',tab:'main',t:'Tady rozhoduje průměr. BA blíž (+) = menší kámen, BA dál (−) = větší kámen.',z:'#rbCnt',d:5,a:p=>pvRef(Math.round(p<.5?p*18:9-(p-.5)*36)),f:()=>`[data-rfs="${G.tool.ref>=9||PV.dal?(PV.dal=1,-1):1}"]`},
  {i:'vz-ref',t:'Vzorek patří ke 2. straně. Nahoře jsou reference sekcí A a B, vždy v mm.',z:'#pbody .box:has([data-vzr])'},
  {i:'vz-ted',t:'Výchozí = s čím začal den. Teď = po korekcích. Měníš ji jen ty, appka nikdy.',z:'.rfc',d:3,a:p=>{const v=r3(12.345+Math.round(p*3)/1000);if(G.vzD.A.ref!==v){setRef('A',v);refUI()}},f:'[data-vzst="A|1"]'},
  {i:'vz-prep',t:'Přepočet: napíšeš posun reference a vidíš změnu průměru. BA blíž (+) = menší kámen. Funguje i obráceně.',z:'.prg'},
@@ -1615,7 +1643,7 @@ const PRUV=[
  {i:'mx-1',t:'Maxima má na každé straně 9 velkých fazet a 6 malých.',z:'.canvasWrap',d:4,a:pvTocit},
  {i:'mx-mala',t:'Malá fazeta se brousí pod stejným úhlem jako velká. Na kameni má číslo s písmenem.',z:'.selbox2',pre:()=>pvE({},'N1')},
  {i:'mx-vyb',l:'pan',st:1,t:'V Rovině si vybereš, jestli řešíš velké, nebo malé fazety. Každé broušení má svoji referenci i OK bod.',z:'#pbody .seg:has([data-mxf])'},
- {i:'mx-dal',l:'rov',st:1,t:'BA dál od nástroje: ubere se málo a malé fazetky se zkracují, až zmizí.',z:'#rovBigS',d:4,a:p=>pvRef(-Math.round(p*16))},
+ {i:'mx-dal',kr:2,l:'rov',st:1,t:'BA dál od nástroje: ubere se málo a malé fazetky se zkracují, až zmizí.',z:'#rovBigS',d:4,a:p=>pvRef(-Math.round(p*16))},
  {i:'mx-nak',l:'rov',st:1,t:'Když BA dosedne nakřivo, můžou fazetky zmizet jen na jednom kraji.',z:'#rovBigS',d:4,a:p=>{const v=Math.round(p*36);if(G.tool.nak!==v){G.tool.nak=v;ptFull()}}},
  {i:'mx-kon',t:'To je všechno. Délka malých fazet je zatím odhad z nákresu.'+(RO?'':' Změníš ji v Nastavení, v části Maxima.'),z:null}]}];
 let PV=null;
@@ -1634,7 +1662,7 @@ function pvStop(){if(!PV)return;const p=PV;cancelAnimationFrame(p.raf);PV=null;d
 // každý krok začíná ze stejného čistého stavu, takže funguje i Zpět
 function pvStav(k){const c=PV.c;G=JSON.parse(PV.zal);Object.assign(G.tool,JSON.parse(JSON.stringify(PV0)));Object.assign(G,{unit:'um',op:'K',part:'K',okRef:{A:96.5},okDen:{},vzD:null,vz:[],kamP:{},col:{'tool:Kameny z kamery':false},sb:{},mag:5,bezZalohy:true,labels:{},S:{...DEFAULTS.S,mx:false},tol:{...DEFAULTS.tol,tabD:.3,h:.3}});
   demo=blank();kamT='';kamC=null;kamE='';Object.assign(ui,{tab:'main',pt:null,hEd:null,sel:null,catSec:null,catDef:null,yaw:-25,pitch:28,zoom:1,view:'free',panX:0,panY:0,nums:true,koty:false,meas:false,metod:false});
-  c.st();if(k.st)G.mode='tool';if(k.part)G.part=k.part;if(k.tab)ui.tab=k.tab;document.getElementById('zLbl').textContent='1,0×';markView();rebuild()}
+  c.st();if(k.st)G.mode='tool';if(k.part)G.part=k.part;if(k.tab)ui.tab=k.tab;G.rk=k.kr||c.kr||3;G.rd=!!c.rd;document.getElementById('zLbl').textContent='1,0×';markView();rebuild()}
 function pvLay(l){const B=document.body.classList;B.toggle('pv-kam',l==='kam');B.toggle('pv-pan',l==='pan');if(l==='rov'){if(!B.contains('fs-rov'))toggleFull('rov')}else if(B.contains('fs'))closeFull();resize()}
 const pvCil=z=>typeof z==='function'?z():document.querySelector(z==='NASTROJ'?'#rovBigS':z);
 function pvRam(posun){if(!PV)return;const g=document.getElementById('pvR'),z=PV.c.k[PV.i].z,e=z&&pvCil(z);if(!e){g.style.display='none';return}
@@ -1697,7 +1725,7 @@ function helpTab(){const cur=ui.help||(ui.zTab==='vz'?'vz':G.mode==='tool'?'rov'
     RO?'Vpravo (na mobilu dole) uvidíš, jestli je fazeta malá, velká nebo OK.':'Tlačítky <b>+</b> a <b>−</b> ji změň. + = málo ubráno, − = moc ubráno.',
     'Nahoře v panelu čteš výsledek: '+c('good','OK ✓')+' nebo '+c('big','ŠPATNĚ ✗')+' a co je mimo toleranci.',
     'Chceš vidět hotovou vadu? V části <b>Vada z katalogu</b> vyber, kde vzniká a která to je. Uvidíš návod, jak ji odstranit, a většinu vad i nasimuluješ.'])+(RO?'':'<p>Zpátky na dobrý kámen: <b>Vše vynulovat</b> dole.</p>'))}
-  ${sec('rov','Rovina: jak nástroj ovlivní celý BA',ol(['Vyber <b>1. stranu</b> (z kuličky, nástroj 1), nebo <b>2. stranu</b> (po přetmelení, nástroj 2). Každá má svoji rovinu, dva BA, reference i OK body. 1. strana se posuzuje podle úběru a nemá vzorek, 2. strana podle průměru.','Zadej <b>naměřenou rovinu</b> nástroje. <b>Ze 3 míst</b>: na každém místě jedeš od vnitřního kraje (0) ven a zapíšeš nejvýš 4 čísla v setinách (5 = 0,05 mm = 50 µm), appka z každého sloupce vezme nejvyšší číslo, protože nástroj se točí a kámen dobrousí nejvyšší místo, a hned ho ukáže v grafice. Pod ním je rozptyl míst. <b>Body</b>: zadáš rovnou jednu řadu, taky v setinách. + je výš, − je níž. Když bod posuneš ručně, appka přepne na Body a zápis ze 3 míst si nechá.','Rychleji: chyť bod přímo na čáře nástroje a táhni nahoru nebo dolů, po puštění se srovná na celý µm. Nejlíp to jde v rovině přes celé okno.','Přečti si výsledek: '+c('small','malé')+' · '+c('good','OK')+' · '+c('big','velké')+'.','Uprav <b>referenci BA</b>. Hodně velkých = blíž (+), hodně malých = dál (−). Nebo klepni na <b>Najít nejlepší referenci</b>.','Dosedá BA nakřivo? Nastav <b>náklon</b>: která strana je níž a o kolik.','Klepni na <b>⛶ Rovina přes celé okno</b>. Nahoře měníš referenci po mikronech, věta pod ní říká, co se děje. Čára BA je zelená, kde jsou kameny OK, a červená, kde jsou mimo rozměr, s počtem kusů. Křivka nástroje a hodnoty svalení pod ní mají stejné barvy. <b>Kameny z kamery</b> (jen 1. strana): vlož z Excelu sloupec s výškou nebo úběrem zleva doprava a uvidíš, co dělá svalení a co náklon BA. <b>Svalení na 0</b> vynuluje všechny body, dalším klepnutím je vrátíš. Klepni na číslo kamene a uvidíš jeho průměr. Střed je 1, ke krajům 2, 3, 4… na obě strany.','<b>Můj OK bod</b> určuješ jen ty (napíšeš ho, nebo klepneš na <b>Nový OK bod</b>): reference, při které jsou kameny podle tebe dobré. Od něj se počítá posun. Při jiném sortimentu, nástroji nebo BA ho změň. Skutečná reference se změní, až dáš <b>Do Vzorku</b>.'])
+  ${sec('rov','Rovina: jak nástroj ovlivní celý BA',ol(['Jdi po třech krocích nahoře: <b>1 Rovina nástroje</b>, <b>2 Reference a OK bod</b>, <b>3 Co to udělá</b>. Hotový krok má ✓. Kamera, náklon, obvodová vlna a nový nástroj jsou pod tlačítkem <b>Další nastavení</b>.','Vyber <b>1. stranu</b> (z kuličky, nástroj 1), nebo <b>2. stranu</b> (po přetmelení, nástroj 2). Každá má svoji rovinu, dva BA, reference i OK body. 1. strana se posuzuje podle úběru a nemá vzorek, 2. strana podle průměru.','Zadej <b>naměřenou rovinu</b> nástroje. <b>Ze 3 míst</b>: na každém místě jedeš od vnitřního kraje (0) ven a zapíšeš nejvýš 4 čísla v setinách (5 = 0,05 mm = 50 µm), appka z každého sloupce vezme nejvyšší číslo, protože nástroj se točí a kámen dobrousí nejvyšší místo, a hned ho ukáže v grafice. Pod ním je rozptyl míst. <b>Body</b>: zadáš rovnou jednu řadu, taky v setinách. + je výš, − je níž. Když bod posuneš ručně, appka přepne na Body a zápis ze 3 míst si nechá.','Rychleji: chyť bod přímo na čáře nástroje a táhni nahoru nebo dolů, po puštění se srovná na celý µm. Nejlíp to jde v rovině přes celé okno.','Přečti si výsledek: '+c('small','malé')+' · '+c('good','OK')+' · '+c('big','velké')+'.','Uprav <b>referenci BA</b>. Hodně velkých = blíž (+), hodně malých = dál (−). Nebo klepni na <b>Najít nejlepší referenci</b>.','Dosedá BA nakřivo? Nastav <b>náklon</b>: která strana je níž a o kolik.','Klepni na <b>⛶ Rovina přes celé okno</b>. Nahoře měníš referenci po mikronech, věta pod ní říká, co se děje. Čára BA je zelená, kde jsou kameny OK, a červená, kde jsou mimo rozměr, s počtem kusů. Křivka nástroje a hodnoty svalení pod ní mají stejné barvy. <b>Kameny z kamery</b> (jen 1. strana): vlož z Excelu sloupec s výškou nebo úběrem zleva doprava a uvidíš, co dělá svalení a co náklon BA. <b>Svalení na 0</b> vynuluje všechny body, dalším klepnutím je vrátíš. Klepni na číslo kamene a uvidíš jeho průměr. Číslo je skutečné pořadí na BA: střed je 1, ke krajům roste na obě strany.','<b>Můj OK bod</b> určuješ jen ty (napíšeš ho, nebo klepneš na <b>Nový OK bod</b>): reference, při které jsou kameny podle tebe dobré. Od něj se počítá posun. Při jiném sortimentu, nástroji nebo BA ho změň. Skutečná reference se změní, až dáš <b>Do Vzorku</b>.'])
     +'<p><b>Obvodová vlna</b> je jen kontrola nástroje, počty nemění.</p><p>Výsledky jsou výpočet. Vždycky je porovnej se skutečně změřenými kameny.</p>')}
   ${sec('vz','Vzorek a reference',ol(['<b>Reference:</b> Výchozí = s čím začal den, Teď = po korekcích. Měníš ji jen ty, appka nikdy. Smažeš ji nulou nebo prázdným polem.','<b>Přepočet korekce:</b> napiš, o kolik posuneš referenci, a uvidíš, o kolik se změní průměr. Funguje i obráceně. Počítá se podle nastaveného úhlu 2. strany.','Váhy napiš zvlášť pro <b>sekci A</b> a <b>sekci B</b>, každá má i svoji referenci. OK v číselníku skočí na další. Appka ukáže, jestli převažují velké, nebo malé.','Rozhodni se a ulož, jestli jsi zasáhl, nebo nechal být. Dole vidíš vývoj.','<b>🔧 Nový nástroj:</b> je společný pro obě sekce. Vynuluje reference a OK body A i B a naměřenou rovinu a výměnu zapíše do vývoje. Pak zadej nová čísla.','<b>Mazání:</b> ve vývoji zaškrtni záznamy, zadej kód správce a vyber, jestli chceš před vymazáním zálohu.'])+'<p>+ = BA blíž k nástroji = menší kámen. − = dál = větší kámen.</p><p>Nadpisem každou sekci schováš.</p>')}
   ${sec('barvy','Co znamenají barvy',`<p><b>Ukázka</b> – barva jedné fazety:</p>${ul([c('small','modrá')+' = fazeta malá, málo ubráno',c('big','růžová')+' = fazeta velká, moc ubráno',c('warn','oranžová')+' = fazeta křivá nebo spálená','šrafy = špatné leštění'])}<p><b>Rovina</b> – barva celého kamene:</p>${ul([c('good','zelená')+' = průměr OK',c('bad','červená')+' = průměr mimo toleranci',c('warn','oranžová')+' = průměr sedí, ale výška nebo tabulka ne'])}<p>Počty nahoře na <b>1. straně</b> a u malých fazet Maximy: ${c('small','modrá')} = málo ubráno, ${c('big','růžová')} = moc ubráno. Stejně jako u fazety.</p><p>Počty nahoře na <b>2. straně</b> jsou podle průměru: ${c('small','modrá')} = malé kameny, ${c('big','růžová')} = velké kameny.</p><p>Pozor na 2. straně: když ubereš moc, fazeta je velká, ale kámen malý.</p><p><b>Vady zvětšené ×${G.mag}</b> znamená, že vady na obrázku jsou schválně přehnané, aby byly vidět. Čísla jsou skutečná.</p>`)}
