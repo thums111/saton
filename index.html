@@ -408,7 +408,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.id[0]==='P').map(f=>pPlane(D,p
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='17.9';
+const VERSION='18.0';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -1548,7 +1548,8 @@ const VKROKY=['Zapiš váhy','Rozhodni se','Ulož'];
 const vzAny=()=>['A','B'].some(k=>vzRada(vzD()[k].w));
 const vzZm=k=>{const o=vzD()[k];return o.ref==null?0:Math.round((o.ref-(vzRada(o.w)?o.rw??o.ref:o.rs??o.ref0))*1000)}; // změna reference, která se uloží: s váhami od začátku vzorku, bez vah od posledního uložení
 const vk=()=>[1,2,3].includes(ui.vk)?ui.vk:vzAny()?2:1;
-function vzTab(){const d=vzD(),any=vzAny(),H=G.vz||[],K=vk(),zm=['A','B'].filter(vzZm);
+function vzTab(){ui.vk=vk(); // otevřený krok se sám nezmění, jen tlačítkem
+  const d=vzD(),any=vzAny(),H=G.vz||[],K=vk(),zm=['A','B'].filter(vzZm);
   const vahy=k=>`<div class="box vzc"><h2>Sekce ${k}</h2>${VK.map((n,i)=>`<label><span style="color:${i===3?'var(--muted)':VC[i]}">${n}</span><input class="num" data-vz="${k}|${i}" value="${d[k].w[i]==null?'':String(d[k].w[i]).replace('.',',')}" inputmode="decimal" autocomplete="off"></label>`).join('')}</div>`;
   const rozh=k=>`<div class="box vzc"><h2>Sekce ${k}</h2><div data-vzo="${k}">${vzVysl(k)}</div><div class="rfc" style="margin-top:10px">${d[k].ref0==null?'<div style="font-size:.9rem;color:var(--accent);font-weight:600">Zapiš výchozí referenci, s čím začal den.</div>':''}${refPole(k,d[k].ref0==null,d[k].ref0!=null)}</div></div>`;
   const sou=k=>{const y=vzRada(d[k].w),z=vzZm(k);return !y&&!z?'':`<div><b>Sekce ${k}:</b> ${y?`OK ${Math.round(y.ok)} %`:'bez vah'} · ${z?`reference změněna o <b>${umT(z)}</b>`:'reference beze změny'}</div>`};
