@@ -400,7 +400,7 @@ function runout(D,pc){const X=lsq(D.F.filter(f=>f.id[0]==='P').map(f=>pPlane(D,p
   return 2*Math.hypot(X[0]-s[0]-X[2]*w[1],X[1]-s[1]+X[2]*w[0])}
 
 // ===================== APLIKACE v2 =====================
-const VERSION='17.4';
+const VERSION='17.5';
 // samostatný soubor pro předání: SEED = moje úpravy zabalené v souboru; na běžné adrese je prázdný
 const SEED=null;
 // kód správce není v appce čitelně, jen jeho otisk (SHA-256 mnohokrát za sebou, aby se nedal rychle hádat)
@@ -738,7 +738,7 @@ function render(){sbSync();opSync();fzSync();jednSync();if(G.mode==='tool')compu
   if(ui.tab==='set')colBoxes(body,'set');else if(ui.tab==='vz')colBoxes(body,'vz');else if(ui.tab==='main'&&G.mode==='tool')colBoxes(inStage?sc2:body,'tool');
   document.querySelectorAll('[data-op]').forEach(b=>b.classList.toggle('on',b.dataset.op===op()));
   bind();vzDelUI();body.scrollTop=_sc}
-// sekce jdou zavřít klepnutím na nadpis; zavřená ukazuje hodnotu, stav se pamatuje
+// grafika roviny (#rovVzdy) v žádné sekci není, aby nešla schovat; sekce jdou zavřít klepnutím na nadpis; zavřená ukazuje hodnotu, stav se pamatuje
 const COLOPEN={vz:['Reference','Přepočet korekce','Vývoj'],tool:['Vybraný kámen','Rovina nástroje'],set:['Záloha','Propojit zařízení','Soubor pro ostatní','Maxima']};
 const colVal=n=>{const t=G.tool;return n==='Přepočet korekce'?prP()+' průměru':n==='Reference'?refHead():n==='Maxima'?pct(G.S.mL)+' / '+pct(G.S.mL2):n==='Reference BA'?vysTxt():n==='Náklon BA'?nakTxt():n==='Rovina nástroje'?rovTxt().replace(/^[^:]*: /,''):''};
 function colBoxes(root,g){if(!root)return;for(const b of root.querySelectorAll(':scope > .box')){const h=b.firstElementChild;if(!h||!/^H[23]$/.test(h.tagName))continue;
@@ -1230,10 +1230,11 @@ function toolTab(){const t=G.tool,low=(+t.rov)>=0,n=toolN(),sel=toolSel();
     <rect x="${cx-barHalf-8}" y="${cyB-bw/2}" width="${2*barHalf+16}" height="${bw}" fill="rgba(138,150,166,.18)" stroke="var(--line)" stroke-width="1.5"/>
     ${marks}</svg>`;
   const mtbl=mtblHTML();
-  return `${document.body.classList.contains('fs-rov')?'':`<div class="row" style="margin:0 0 8px;align-items:center;gap:10px"><div class="seg opseg" role="group" aria-label="Která strana se brousí"><button data-op="P">1. strana</button><button data-op="K">2. strana</button></div><span class="muted" style="font-size:.82rem">${fz()?`malé fazetky · délka má být ${pct(mxL0(op()))} ± ${pct(mxTol(op()))}`:op()==='P'?`z kuličky · nástroj 1 · úběr má být ${Ln(G.S.cut1)} ± ${Lm(G.tol.h)}`:'po přetmelení · nástroj 2 · vzorek'}</span></div>`}${G.S.mx?`<div class="row" style="margin:0 0 8px;align-items:center;gap:10px"><span class="muted" style="font-size:.82rem">Brousí se</span><div class="seg"><button data-mxf="0" class="${fz()?'':'on'}">9 velkých</button><button data-mxf="1" class="${fz()?'on':''}">6 malých</button></div></div>`:''}<div class="box"><h3>Vybraný kámen · ${kName(sel)}</h3>
+  return `${document.body.classList.contains('fs-rov')?'':`<div class="row" style="margin:0 0 8px;align-items:center;gap:10px"><div class="seg opseg" role="group" aria-label="Která strana se brousí"><button data-op="P">1. strana</button><button data-op="K">2. strana</button></div><span class="muted" style="font-size:.82rem">${fz()?`malé fazetky · délka má být ${pct(mxL0(op()))} ± ${pct(mxTol(op()))}`:op()==='P'?`z kuličky · nástroj 1 · úběr má být ${Ln(G.S.cut1)} ± ${Lm(G.tol.h)}`:'po přetmelení · nástroj 2 · vzorek'}</span></div>`}${G.S.mx?`<div class="row" style="margin:0 0 8px;align-items:center;gap:10px"><span class="muted" style="font-size:.82rem">Brousí se</span><div class="seg"><button data-mxf="0" class="${fz()?'':'on'}">9 velkých</button><button data-mxf="1" class="${fz()?'on':''}">6 malých</button></div></div>`:''}<div id="rovVzdy" style="margin-bottom:8px">
+    ${document.body.classList.contains('fs-rov')?'':'<button id="rovFull" class="pri" style="width:100%;min-height:42px;font-size:1.08rem;font-weight:800">⛶ Rovina přes celé okno</button>'}
+    <div id="rovHdr" title="Klepni – přes celé okno" style="text-align:center;font-size:.9rem;margin:6px 0 2px;padding:4px 6px;background:var(--accent-soft);border-radius:7px">${rovLabel()}</div></div>
+  <div class="box"><h3>Vybraný kámen · ${kName(sel)}</h3>
     <div class="row chipsR" style="flex-wrap:nowrap;gap:4px">${chips}</div>
-    ${document.body.classList.contains('fs-rov')?'':'<button id="rovFull" class="pri" style="width:100%;margin-top:6px;min-height:42px;font-size:1.08rem;font-weight:800">⛶ Rovina přes celé okno</button>'}
-    <div id="rovHdr" title="Klepni – přes celé okno" style="text-align:center;font-size:.9rem;margin:6px 0 2px;padding:4px 6px;background:var(--accent-soft);border-radius:7px">${rovLabel()}</div>
     <div class="row" style="align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px"><div class="baSvg" style="flex:0 0 auto;cursor:pointer" title="Klepni na kámen">${svg}</div><div id="toolMtbl" style="flex:1 1 230px;min-width:0">${mtbl}</div></div>
     ${t.prOn?'':'<div class="muted" style="text-align:center;font-size:.72rem;margin-top:3px">A = záporné svalení · V = kladné svalení</div>'}</div>
   <div class="box"><h3>Rovina nástroje · střed = 0</h3>
